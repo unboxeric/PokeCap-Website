@@ -13,6 +13,8 @@ export const siteConfig = {
     "PokeCap sells Pokémon singles, sealed product and graded slabs, and buys collections. Every order is sleeved, top-loaded and tracked.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "en",
+  /** Locale used to format prices and dates. */
+  formatLocale: "en-CA",
 
   contact: {
     email: "hello@pokecap.example", // TODO(owner): real support address
@@ -29,9 +31,9 @@ export const siteConfig = {
 
   commerce: {
     /** ISO 4217 currency code used for every price on the site. */
-    currency: "USD", // TODO(owner): confirm selling currency
+    currency: "CAD",
     /** ISO country codes Stripe Checkout will accept for shipping. */
-    shipsTo: ["US", "CA"] as string[], // TODO(owner): confirm shipping countries
+    shipsTo: ["CA", "US"] as string[],
     /** Flat shipping rates in minor units (cents). */
     shipping: {
       standard: { label: "Tracked letter (singles)", amount: 499, minDays: 3, maxDays: 7 },

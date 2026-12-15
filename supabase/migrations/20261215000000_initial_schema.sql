@@ -81,7 +81,7 @@ create table public.products (
   compare_at_cents integer check (compare_at_cents is null or compare_at_cents >= 0),
   -- what the shop paid for one unit; private, used for the profit report
   cost_cents integer check (cost_cents is null or cost_cents >= 0),
-  currency text not null default 'USD' check (currency ~ '^[A-Z]{3}$'),
+  currency text not null default 'CAD' check (currency ~ '^[A-Z]{3}$'),
   stock integer not null default 0 check (stock >= 0),
   -- units held by open (unpaid) checkouts
   reserved integer not null default 0 check (reserved >= 0),
@@ -171,7 +171,7 @@ create table public.orders (
   clerk_user_id text check (char_length(clerk_user_id) <= 64),
   email text check (char_length(email) <= 320),
   status public.order_status not null default 'pending',
-  currency text not null default 'USD' check (currency ~ '^[A-Z]{3}$'),
+  currency text not null default 'CAD' check (currency ~ '^[A-Z]{3}$'),
   subtotal_cents integer not null default 0 check (subtotal_cents >= 0),
   shipping_cents integer not null default 0 check (shipping_cents >= 0),
   tax_cents integer not null default 0 check (tax_cents >= 0),

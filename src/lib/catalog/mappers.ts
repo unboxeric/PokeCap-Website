@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import type { CardCondition, CardElement, Product, ProductCategory } from "./types";
 import { CARD_ELEMENTS } from "./types";
 
@@ -50,7 +51,7 @@ export function mapProductRow(row: ProductRow): Product {
     element: isElement(row.element) ? row.element : "colorless",
     priceCents: row.price_cents,
     compareAtCents: row.compare_at_cents,
-    currency: (row.currency ?? "USD").toUpperCase(),
+    currency: (row.currency ?? siteConfig.commerce.currency).toUpperCase(),
     available: Math.max(0, row.available),
     imageUrls: row.image_urls ?? [],
     featured: Boolean(row.featured),

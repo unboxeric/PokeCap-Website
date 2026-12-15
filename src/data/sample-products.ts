@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import type { Product } from "@/lib/catalog/types";
 
 /**
@@ -324,7 +325,7 @@ const seeds: Seed[] = [
 export const sampleProducts: Product[] = seeds.map((seed, index) => ({
   ...seed,
   id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
-  currency: "USD",
+  currency: siteConfig.commerce.currency,
   imageUrls: [],
   language: seed.language ?? "English",
   compareAtCents: seed.compareAtCents ?? null,

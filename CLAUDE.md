@@ -49,7 +49,7 @@ The site must build and run with an EMPTY environment. Each integration has a fl
 5. **Rate limit everything a visitor can submit** with `rateLimit(bucket, identifier)` from `src/lib/security/rate-limit.ts`. Public forms also carry a honeypot field.
 6. **Money**: the client sends product IDs and quantities only. The server reads prices and stock from the database (`create_pending_order`), and an order is only marked paid by the signature-verified Stripe webhook.
 7. **Secrets** live in `src/lib/env.server.ts` (`server-only`). Nothing secret gets a `NEXT_PUBLIC_` name. Never log secrets or full request bodies.
-8. **New tables**: enable RLS, write policies with `(select auth.jwt() ->> 'sub')` (Clerk IDs are text; never `auth.uid()`), name the role with `to anon` / `to authenticated`, grant privileges explicitly, and index policy columns.
+8. **New tables**: enable RLS, write policies with `((select auth.jwt()) ->> 'sub')` (Clerk IDs are text; never `auth.uid()`), name the role with `to anon` / `to authenticated`, grant privileges explicitly, and index policy columns.
 9. No `dangerouslySetInnerHTML` with user or database content (JSON-LD built from our own data is the one exception, and it must escape `<`).
 
 ## Next.js 16 rules that bite

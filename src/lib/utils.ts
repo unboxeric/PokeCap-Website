@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { siteConfig } from "@/config/site";
 
 /** Merge class names, letting later Tailwind utilities win. */
 export function cn(...inputs: ClassValue[]) {
@@ -7,7 +8,11 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /** Format an amount held in minor units (cents) as a localised price. */
-export function formatMoney(amountMinor: number, currency = "USD", locale = "en-US") {
+export function formatMoney(
+  amountMinor: number,
+  currency: string = siteConfig.commerce.currency,
+  locale: string = siteConfig.formatLocale,
+) {
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,

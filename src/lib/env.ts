@@ -15,8 +15,24 @@ const clean = (value: string | undefined) => {
   return trimmed ? trimmed : undefined;
 };
 
+/**
+ * Where the site lives. An explicit NEXT_PUBLIC_SITE_URL wins (set it once a
+ * custom domain is connected). Otherwise, on Vercel, production uses the
+ * project's production address and every preview uses its own address, so
+ * links and payment return URLs always point back at the deployment in use.
+ */
+function resolveSiteUrl(): string {
+  const explicit = clean(process.env.NEXT_PUBLIC_SITE_URL);
+  if (explicit) return explicit.replace(/\/+$/, "");
+  const production = clean(process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL);
+  const deployment = clean(process.env.NEXT_PUBLIC_VERCEL_URL);
+  if (process.env.NEXT_PUBLIC_VERCEL_ENV === "production" && production) return `https://${production}`;
+  if (deployment) return `https://${deployment}`;
+  return "http://localhost:3000";
+}
+
 export const publicEnv = {
-  siteUrl: clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000",
+  siteUrl: resolveSiteUrl(),
   storeMode: (clean(process.env.NEXT_PUBLIC_STORE_MODE) === "live" ? "live" : "preview") as "live" | "preview",
   clerkPublishableKey: clean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY),
   supabaseUrl: clean(process.env.NEXT_PUBLIC_SUPABASE_URL),
