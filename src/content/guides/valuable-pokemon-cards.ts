@@ -242,7 +242,7 @@ export const sell = {
       `, bring your cards to our table at a card show, or arrange a meetup with us in ${siteConfig.inPerson.meetupArea}.`,
     ),
     p(
-      "If your cards are something we can buy, we make you an offer: the amount we would pay for those cards. If they are not, we tell you that too. You are free to say no, and nothing is agreed until you say yes.",
+      "If your cards are something we can buy, we make you an offer: the amount we would pay for those cards on the day we make it. If they are not, we tell you that too. You are free to say no, and nothing is agreed until you say yes.",
     ),
     p(
       strong("An offer is not an appraisal. "),
