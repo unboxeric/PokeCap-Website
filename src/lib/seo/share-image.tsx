@@ -37,23 +37,19 @@ const COLOR = {
   teal: "#017574",
 } as const;
 
-const fromRoot = (...parts: string[]) => join(process.cwd(), ...parts);
-
-/** Read once per build, shared by every share image. */
-let assets: Promise<{ display: Buffer; body: Buffer; wordmark: string }> | undefined;
-
-function loadAssets() {
-  assets ??= Promise.all([
-    readFile(fromRoot("src/lib/seo/fonts/DynaPuff-SemiBold.ttf")),
-    readFile(fromRoot("src/lib/seo/fonts/AtkinsonHyperlegibleNext-Medium.ttf")),
-    readFile(fromRoot("public/brand/pokecap-wordmark.png")),
-  ]).then(([display, body, wordmark]) => ({
-    display,
-    body,
-    wordmark: `data:image/png;base64,${wordmark.toString("base64")}`,
-  }));
-  return assets;
-}
+/*
+ * The fonts and the wordmark are read once, when this file is first loaded
+ * (top-level await, as in the Next.js docs). Reading them inside shareImage()
+ * instead would make the build treat each image as "needs a server", rather
+ * than drawing it once. The paths are written out in full so the build copies
+ * only these three files to the server, not the whole project.
+ */
+const [displayFont, bodyFont, wordmarkFile] = await Promise.all([
+  readFile(join(process.cwd(), "src/lib/seo/fonts/DynaPuff-SemiBold.ttf")),
+  readFile(join(process.cwd(), "src/lib/seo/fonts/AtkinsonHyperlegibleNext-Medium.ttf")),
+  readFile(join(process.cwd(), "public/brand/pokecap-wordmark.png")),
+]);
+const wordmark = `data:image/png;base64,${wordmarkFile.toString("base64")}`;
 
 export interface ShareImageInput {
   /** The page's title, drawn large. Leave out for the site's own card. */
@@ -62,8 +58,7 @@ export interface ShareImageInput {
   subtitle?: string;
 }
 
-export async function shareImage({ title, subtitle }: ShareImageInput = {}): Promise<ImageResponse> {
-  const { display, body, wordmark } = await loadAssets();
+export function shareImage({ title, subtitle }: ShareImageInput = {}): ImageResponse {
   const line = subtitle ?? siteConfig.shareImageTagline;
   // The wordmark file is 889 by 276; keep that shape at whatever width we draw it.
   const wordmarkWidth = title ? 330 : 760;
@@ -135,8 +130,8 @@ export async function shareImage({ title, subtitle }: ShareImageInput = {}): Pro
     {
       ...SHARE_IMAGE_SIZE,
       fonts: [
-        { name: "DynaPuff", data: display, weight: 600, style: "normal" },
-        { name: "Atkinson", data: body, weight: 500, style: "normal" },
+        { name: "DynaPuff", data: displayFont, weight: 600, style: "normal" },
+        { name: "Atkinson", data: bodyFont, weight: 500, style: "normal" },
       ],
     },
   );

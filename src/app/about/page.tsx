@@ -244,12 +244,7 @@ export default function AboutPage() {
                 return (
                   <li key={id}>
                     {href ? (
-                      <a
-                        className="link [overflow-wrap:anywhere]"
-                        href={href}
-                        rel="noopener noreferrer"
-                        target="_blank"
-                      >
+                      <a className="link [overflow-wrap:anywhere]" href={href} rel="noopener noreferrer" target="_blank">
                         {credit.title}. {creditLine(credit, kind)}
                         <span className="visually-hidden"> (opens in a new tab)</span>
                       </a>
