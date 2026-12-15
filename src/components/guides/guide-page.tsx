@@ -36,8 +36,9 @@
  *             add any other page by hand. Left out, it shows the other guides in the same group.
  *   crumb     a shorter name for the last breadcrumb. Defaults to the registry's `heading`.
  *   art       decoration beside the title on wide screens (for example a CardArt). Mark it aria-hidden.
- *   sell      wording for the closing panel: { heading?, body? }. Pass false to leave the panel out
- *             (only when the guide's last section already ends with its own way to /sell).
+ *   sell      wording for the closing panel: { heading?, body?, id? }. `body` is a string or your own paragraphs;
+ *             `id` (default "sell-panel") lets "On this page" link to it: toc={[...tocOf(sections), { id, title }]}.
+ *             Pass false to leave the panel out (only when the guide already ends with its own way to /sell).
  *
  * Also exported from this file
  *   guideMetadata(slug)      the page's `metadata`, built with pageMetadata() from the registry entry.
@@ -127,7 +128,7 @@ export interface GuidePageProps {
   /** Decoration beside the title on wide screens. */
   art?: ReactNode;
   /** Wording for the closing "Sell us your cards" panel, or false to leave it out. */
-  sell?: false | Pick<SellPanelProps, "heading" | "body">;
+  sell?: false | Pick<SellPanelProps, "heading" | "body" | "id">;
   children: ReactNode;
 }
 
