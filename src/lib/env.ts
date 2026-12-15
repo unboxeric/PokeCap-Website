@@ -22,7 +22,7 @@ export const publicEnv = {
   supabaseUrl: clean(process.env.NEXT_PUBLIC_SUPABASE_URL),
   supabasePublishableKey:
     clean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) ?? clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
-  posthogKey: clean(process.env.NEXT_PUBLIC_POSTHOG_KEY),
+  posthogKey: clean(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) ?? clean(process.env.NEXT_PUBLIC_POSTHOG_KEY),
   posthogHost: clean(process.env.NEXT_PUBLIC_POSTHOG_HOST) ?? "https://us.i.posthog.com",
   sentryDsn: clean(process.env.NEXT_PUBLIC_SENTRY_DSN),
 } as const;

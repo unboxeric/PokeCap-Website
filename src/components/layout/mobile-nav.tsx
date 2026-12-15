@@ -6,6 +6,7 @@ import { Dialog } from "radix-ui";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { siteConfig } from "@/config/site";
 import { Logo } from "@/components/brand/logo";
+import { useScrollLock } from "@/components/providers/smooth-scroll";
 import { capClass } from "@/components/ui/button";
 import { NavLinks, NavLinksStatic } from "./nav-links";
 
@@ -20,6 +21,7 @@ const secondary = [
 export function MobileNav() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  useScrollLock(open);
   const listClass = "flex flex-col gap-1 text-xl";
 
   return (

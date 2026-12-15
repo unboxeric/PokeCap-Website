@@ -642,19 +642,10 @@
   }
 }
 
-/* Lenis smooth scrolling (the library's recommended base rules). */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: clip;
+/* Lenis smooth scrolling: base rules are imported from the package in smooth-scroll.tsx. */
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-top: 6rem;
 }
 
 /* Respect the reader's motion setting everywhere. */

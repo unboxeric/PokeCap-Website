@@ -6,7 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "brand:assets": "node scripts/build-brand-assets.mjs",
+    "db:seed-sql": "node scripts/generate-seed-sql.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.15.0",

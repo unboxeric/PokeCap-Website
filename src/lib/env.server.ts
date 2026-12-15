@@ -18,6 +18,8 @@ export const serverEnv = {
   stripeWebhookSecret: clean(process.env.STRIPE_WEBHOOK_SECRET),
   upstashUrl: clean(process.env.UPSTASH_REDIS_REST_URL) ?? clean(process.env.KV_REST_API_URL),
   upstashToken: clean(process.env.UPSTASH_REDIS_REST_TOKEN) ?? clean(process.env.KV_REST_API_TOKEN),
+  /** Shared secret for scheduled jobs (Vercel Cron sends it as a bearer token). */
+  cronSecret: clean(process.env.CRON_SECRET),
   /** Comma-separated Clerk user IDs that may open /admin (in addition to role metadata). */
   adminUserIds: (clean(process.env.ADMIN_USER_IDS) ?? "")
     .split(",")
