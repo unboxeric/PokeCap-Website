@@ -61,28 +61,25 @@ export default function ContactPage() {
             <h2 id="contact-details-heading" className="display-sm">
               Contact details
             </h2>
+            {/* Each pair sits in one plain <div>, the only wrapper a <dl> allows. pl-9 lines the answer up under the label. */}
             <dl className="mt-4 flex flex-col gap-4">
-              <div className="flex gap-3">
-                <EnvelopeSimpleIcon
-                  aria-hidden="true"
-                  weight="duotone"
-                  className="mt-0.5 size-6 shrink-0 text-teal-deep"
-                />
-                <div className="min-w-0">
-                  <dt className="font-bold">Email</dt>
-                  <dd>
-                    <a className="link inline-block py-1 [overflow-wrap:anywhere]" href={`mailto:${email}`}>
-                      {email}
-                    </a>
-                  </dd>
-                </div>
+              <div>
+                <dt className="flex items-center gap-3 font-bold">
+                  <EnvelopeSimpleIcon aria-hidden="true" weight="duotone" className="size-6 shrink-0 text-teal-deep" />
+                  Email
+                </dt>
+                <dd className="pl-9">
+                  <a className="link inline-block py-1 [overflow-wrap:anywhere]" href={`mailto:${email}`}>
+                    {email}
+                  </a>
+                </dd>
               </div>
-              <div className="flex gap-3">
-                <ClockIcon aria-hidden="true" weight="duotone" className="mt-0.5 size-6 shrink-0 text-teal-deep" />
-                <div className="min-w-0">
-                  <dt className="font-bold">When we reply</dt>
-                  <dd>{sentenceCase(responseTime)}</dd>
-                </div>
+              <div>
+                <dt className="flex items-center gap-3 font-bold">
+                  <ClockIcon aria-hidden="true" weight="duotone" className="size-6 shrink-0 text-teal-deep" />
+                  When we reply
+                </dt>
+                <dd className="pl-9">{sentenceCase(responseTime)}</dd>
               </div>
             </dl>
           </section>

@@ -57,15 +57,13 @@ export function CartView({ checkoutOpen, shipsTo }: CartViewProps) {
 
   if (!hydrated) {
     return (
-      <p role="status" className="text-ink-soft py-16 text-center">
+      <p role="status" className="py-16 text-center text-ink-soft">
         Loading your cart…
       </p>
     );
   }
 
-  const notices = (
-    <ChangeNotice changes={changes} onDismiss={() => setChanges([])} />
-  );
+  const notices = <ChangeNotice changes={changes} onDismiss={() => setChanges([])} />;
 
   if (isEmpty) {
     return (
@@ -95,10 +93,15 @@ export function CartView({ checkoutOpen, shipsTo }: CartViewProps) {
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <section aria-labelledby="cart-items-heading" className="sticker p-5 sm:p-7">
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 id="cart-items-heading" ref={headingRef} tabIndex={-1} className="display-sm rounded focus:outline-none">
+            <h2
+              id="cart-items-heading"
+              ref={headingRef}
+              tabIndex={-1}
+              className="display-sm rounded focus:outline-none"
+            >
               {plural(count, "item")} in your cart
             </h2>
-            <p className="text-ink-soft text-[0.92rem]" role="status">
+            <p className="text-[0.92rem] text-ink-soft" role="status">
               {check.state === "checking"
                 ? "Checking prices and stock…"
                 : check.state === "done"
@@ -108,7 +111,7 @@ export function CartView({ checkoutOpen, shipsTo }: CartViewProps) {
                     : null}
             </p>
           </div>
-          <ul className="divide-pine/20 divide-y-2 divide-dashed">
+          <ul className="divide-y-2 divide-dashed divide-pine/20">
             {lines.map((line) => (
               <CartLineRow
                 key={line.productId}
@@ -121,14 +124,17 @@ export function CartView({ checkoutOpen, shipsTo }: CartViewProps) {
               />
             ))}
           </ul>
-          <p className="border-pine/20 mt-5 border-t-2 border-dashed pt-5">
-            <Link href="/shop" className="link">
+          <p className="mt-5 border-t-2 border-dashed border-pine/20 pt-3">
+            <Link href="/shop" className="link inline-flex min-h-11 items-center">
               Keep shopping
             </Link>
           </p>
         </section>
 
-        <section aria-labelledby="order-summary-heading" className="sticker sticker-cocoa bg-cream p-5 sm:p-6 lg:sticky lg:top-28">
+        <section
+          aria-labelledby="order-summary-heading"
+          className="sticker sticker-cocoa bg-cream p-5 sm:p-6 lg:sticky lg:top-28"
+        >
           <h2 id="order-summary-heading" className="display-sm">
             Order summary
           </h2>
@@ -141,7 +147,7 @@ export function CartView({ checkoutOpen, shipsTo }: CartViewProps) {
               <div className="flex items-baseline justify-between gap-4">
                 <dt>
                   Shipping
-                  <span className="text-ink-soft block text-[0.9rem] leading-snug">
+                  <span className="block text-[0.9rem] leading-snug text-ink-soft">
                     {shipping.label}, {shipping.minDays} to {shipping.maxDays} business days
                   </span>
                 </dt>
@@ -150,7 +156,7 @@ export function CartView({ checkoutOpen, shipsTo }: CartViewProps) {
                 </dd>
               </div>
             ) : null}
-            <div className="border-cocoa/40 mt-1 flex items-baseline justify-between gap-4 border-t-2 border-dashed pt-3">
+            <div className="mt-1 flex items-baseline justify-between gap-4 border-t-2 border-dashed border-cocoa/40 pt-3">
               <dt className="font-display text-[1.15rem] font-semibold">Estimated total</dt>
               <dd className="tabular font-display text-[1.45rem] font-bold">
                 {formatMoney(subtotalCents + shippingCents, currency)}
@@ -160,7 +166,7 @@ export function CartView({ checkoutOpen, shipsTo }: CartViewProps) {
 
           {shipping?.kind === "free" ? (
             <p className="mt-3 flex items-start gap-2 text-[0.95rem] leading-snug font-semibold">
-              <CheckCircleIcon size={20} weight="fill" aria-hidden="true" className="text-leaf mt-0.5 shrink-0" />
+              <CheckCircleIcon size={20} weight="fill" aria-hidden="true" className="mt-0.5 shrink-0 text-leaf" />
               This order ships free.
             </p>
           ) : shipping?.untilFreeCents ? (
@@ -171,7 +177,7 @@ export function CartView({ checkoutOpen, shipsTo }: CartViewProps) {
 
           <CheckoutButton open={checkoutOpen} onCartChanges={setChanges} className="mt-5" />
 
-          <p className="text-ink-soft mt-4 text-[0.9rem] leading-snug">
+          <p className="mt-4 text-[0.9rem] leading-snug text-ink-soft">
             We ship to {shipsTo}. The total is confirmed on the payment page before you pay. Prices are in{" "}
             {siteConfig.commerce.currency}.
           </p>
@@ -187,7 +193,7 @@ function ChangeNotice({ changes, onDismiss }: { changes: CartChange[]; onDismiss
     // The live region is always on the page so that its contents are announced when they appear.
     <div role="status">
       {changes.length > 0 ? (
-        <div className="bg-butter border-cocoa mb-6 flex items-start gap-3 rounded-[1.375rem] border-[2.5px] px-5 py-4">
+        <div className="mb-6 flex items-start gap-3 rounded-[1.375rem] border-[2.5px] border-cocoa bg-butter px-5 py-4">
           <div className="min-w-0 flex-1">
             <p className="font-display text-[1.05rem] font-semibold">We updated your cart</p>
             <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-5 text-[0.98rem]">
@@ -200,7 +206,7 @@ function ChangeNotice({ changes, onDismiss }: { changes: CartChange[]; onDismiss
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss this notice"
-            className="hover:bg-paper -mt-1.5 -mr-2 grid size-11 shrink-0 place-items-center rounded-full"
+            className="-mt-1.5 -mr-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-paper"
           >
             <XIcon size={20} weight="bold" aria-hidden="true" />
           </button>

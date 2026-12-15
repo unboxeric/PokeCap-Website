@@ -41,7 +41,7 @@ export function QuantityStepper({ itemName, value, min = 1, max, onChange, class
     <div
       role="group"
       aria-label={`Quantity of ${itemName}`}
-      className={cn("border-pine bg-paper inline-flex items-center rounded-full border-[2.5px]", className)}
+      className={cn("inline-flex items-center rounded-full border-[2.5px] border-pine bg-paper", className)}
     >
       <button
         type="button"
@@ -52,7 +52,7 @@ export function QuantityStepper({ itemName, value, min = 1, max, onChange, class
       >
         <MinusIcon size={18} weight="bold" aria-hidden="true" />
       </button>
-      <span className="tabular font-display min-w-[2ch] text-center text-[1.05rem] font-semibold">
+      <span className="tabular min-w-[2ch] text-center font-display text-[1.05rem] font-semibold">
         <span className="visually-hidden">Quantity: </span>
         {value}
       </span>

@@ -64,11 +64,16 @@ export function CartLineRow({ line, variant, onNavigate, onRemoved }: CartLineRo
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className={cn("font-display leading-tight font-semibold", page ? "text-[1.15rem]" : "text-[1.05rem]")}>
-              <Link href={href} onClick={onNavigate} className="decoration-lagoon rounded hover:underline">
+              <Link
+                href={href}
+                onClick={onNavigate}
+                // Padding with a matching negative margin: a 44px tall touch target without moving the text.
+                className="-my-[11px] inline-block rounded py-[11px] decoration-lagoon hover:underline"
+              >
                 {line.name}
               </Link>
             </p>
-            {set ? <p className="text-ink-soft mt-0.5 text-[0.92rem] leading-snug">{set}</p> : null}
+            {set ? <p className="mt-0.5 text-[0.92rem] leading-snug text-ink-soft">{set}</p> : null}
             {grade ? (
               <Chip tone={line.gradingCompany ? "caramel" : "aqua"} className="mt-1.5">
                 <span aria-hidden="true">{grade}</span>
@@ -80,7 +85,7 @@ export function CartLineRow({ line, variant, onNavigate, onRemoved }: CartLineRo
             <span className="visually-hidden">Line total: </span>
             {formatMoney(line.priceCents * line.quantity, line.currency)}
             {line.quantity > 1 ? (
-              <span className="text-ink-soft block text-[0.85rem] font-normal">
+              <span className="block text-[0.85rem] font-normal text-ink-soft">
                 {formatMoney(line.priceCents, line.currency)} each
               </span>
             ) : null}
@@ -97,10 +102,10 @@ export function CartLineRow({ line, variant, onNavigate, onRemoved }: CartLineRo
                 onChange={(next) => cartStore.setQuantity(line.productId, next)}
               />
             ) : (
-              <p className="text-ink-soft text-[0.92rem]">Quantity: 1 (the last one we have)</p>
+              <p className="text-[0.92rem] text-ink-soft">Quantity: 1 (the last one we have)</p>
             )}
             {limit > 1 && atLimit ? (
-              <p className="text-ink-soft text-[0.88rem]">
+              <p className="text-[0.88rem] text-ink-soft">
                 {limit === MAX_QUANTITY_PER_LINE && line.maxQuantity > limit
                   ? `${limit} is the most per order`
                   : `That is all ${limit} we have`}
@@ -110,7 +115,8 @@ export function CartLineRow({ line, variant, onNavigate, onRemoved }: CartLineRo
           <button
             type="button"
             onClick={remove}
-            className="text-ink hover:bg-berry-soft hover:text-berry -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[0.95rem] font-semibold underline decoration-2 underline-offset-4"
+            // ml-auto keeps the button on the right-hand edge even when it wraps onto its own row.
+            className="-mr-2 ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[0.95rem] font-semibold text-ink underline decoration-2 underline-offset-4 hover:bg-berry-soft hover:text-berry"
           >
             <TrashIcon size={18} weight="bold" aria-hidden="true" />
             Remove<span className="visually-hidden"> {line.name}</span>

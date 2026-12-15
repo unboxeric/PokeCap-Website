@@ -59,6 +59,8 @@ export interface Product {
   language: string;
   gradingCompany: string | null;
   grade: number | null;
+  /** Certification number printed on a graded slab, when the listing has one. */
+  certNumber?: string | null;
   /** Drives the generated placeholder artwork when a listing has no photos yet. */
   element: CardElement;
   /** Price in minor units (cents). */

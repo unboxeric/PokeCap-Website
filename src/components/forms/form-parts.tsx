@@ -22,7 +22,7 @@ type FocusRef = (element: HTMLElement | null) => void;
  * Server messages name the contact address in plain text. This turns that
  * address into a real email link, without ever treating the message as HTML.
  */
-function WithEmailLink({ text }: { text: string }) {
+export function WithEmailLink({ text, linkClassName }: { text: string; linkClassName?: string }) {
   const email = siteConfig.contact.email;
   const parts = text.split(email);
   return (
@@ -30,7 +30,7 @@ function WithEmailLink({ text }: { text: string }) {
       {parts.map((part, index) => (
         <span key={index}>
           {index > 0 ? (
-            <a className="link [overflow-wrap:anywhere]" href={`mailto:${email}`}>
+            <a className={cn("link [overflow-wrap:anywhere]", linkClassName)} href={`mailto:${email}`}>
               {email}
             </a>
           ) : null}

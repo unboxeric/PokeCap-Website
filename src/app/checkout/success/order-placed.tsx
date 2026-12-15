@@ -10,22 +10,26 @@ interface OrderPlacedProps {
   currency: string;
 }
 
+/** Remembers the last order this browser finished, so a reload does not repeat the work below. */
+const LAST_ORDER_KEY = "pokecap.last-order";
+
 /**
- * Runs once the shopper lands back from a finished checkout: empties the cart
- * (those cards are bought) and records the sale for analytics. Draws nothing.
+ * Runs once when the shopper lands back from a finished checkout: empties the
+ * cart (those cards are bought) and records the sale for analytics. Draws
+ * nothing.
+ *
+ * "Once" matters: someone who comes back to this page later, with new cards
+ * in their cart, must not have that cart emptied.
  */
 export function OrderPlaced({ orderNumber, totalCents, currency }: OrderPlacedProps) {
   useEffect(() => {
-    cartStore.clear();
-
-    // Reloading the page must not count the same order twice.
-    const key = `pokecap.order-tracked.${orderNumber}`;
     try {
-      if (window.sessionStorage.getItem(key)) return;
-      window.sessionStorage.setItem(key, "1");
+      if (window.localStorage.getItem(LAST_ORDER_KEY) === orderNumber) return;
+      window.localStorage.setItem(LAST_ORDER_KEY, orderNumber);
     } catch {
-      // Storage blocked: better to count once too often than to break the page.
+      // Storage blocked: carry on. Clearing or counting once too often beats leaving bought cards in the cart.
     }
+    cartStore.clear();
     track("checkout_completed", { value_cents: totalCents, currency });
   }, [orderNumber, totalCents, currency]);
 

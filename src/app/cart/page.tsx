@@ -21,6 +21,12 @@ export default function CartPage() {
   return (
     <div className="shell py-10 sm:py-14">
       <h1 className="display-lg mb-8">Your cart</h1>
+      <noscript>
+        <p className="sticker mb-6 p-5">
+          Your cart is kept in this browser, and showing it needs JavaScript. Please turn JavaScript on and reload the
+          page.
+        </p>
+      </noscript>
       <CartView checkoutOpen={checkoutOpen} shipsTo={shipsToText()} />
     </div>
   );

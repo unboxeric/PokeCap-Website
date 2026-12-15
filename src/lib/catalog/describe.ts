@@ -41,3 +41,29 @@ export function stockLabel(product: Pick<Describable, "available">): string {
       return "In stock";
   }
 }
+
+export type StockTone = "leaf" | "butter" | "berry";
+
+/** Chip colour for a stock level. The label text always says the same thing in words. */
+export function stockTone(available: number): StockTone {
+  const level = stockLevel(available);
+  if (level === "sold-out") return "berry";
+  return level === "in-stock" ? "leaf" : "butter";
+}
+
+/** Slugs are lowercase words joined by hyphens (the database enforces the same pattern). */
+export function isProductSlug(value: string): boolean {
+  return value.length <= 96 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value);
+}
+
+/** One or two plain sentences for search results and link previews, cut at a word. */
+export function metaDescription(
+  product: Pick<Product, "name" | "description" | "setName" | "cardNumber">,
+  limit = 160,
+): string {
+  const text =
+    product.description.replace(/\s+/g, " ").trim() || [product.name, setLine(product)].filter(Boolean).join(", ");
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), limit - 40)).trimEnd()}…`;
+}

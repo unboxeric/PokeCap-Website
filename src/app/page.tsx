@@ -1,37 +1,56 @@
-import { PuffText } from "@/components/brand/puff-text";
-import { ProductCard } from "@/components/cards/product-card";
-import { Button, ButtonLink } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
-import { InputField } from "@/components/ui/field";
-import { getFeaturedProducts, listProducts } from "@/lib/catalog/queries";
+import type { Metadata } from "next";
+import { CategoryTiles, type CategorySummary } from "@/components/home/category-tiles";
+import { Hero } from "@/components/home/hero";
+import { NewArrivals } from "@/components/home/new-arrivals";
+import { NewsletterSection } from "@/components/home/newsletter-section";
+import { buildReasons } from "@/components/home/reasons";
+import { SellBand } from "@/components/home/sell-band";
+import { organizationJsonLd, websiteJsonLd } from "@/components/home/structured-data";
+import { WhyBuy } from "@/components/home/why-buy";
+import { JsonLd } from "@/components/shop/json-ld";
+import { siteConfig } from "@/config/site";
+import { getFeaturedProducts, getNewArrivals, listProducts } from "@/lib/catalog/queries";
+import { PRODUCT_CATEGORIES } from "@/lib/catalog/types";
+import { shipsToText } from "@/lib/checkout/ships-to";
+import { publicEnv } from "@/lib/env";
 
-/** Temporary design-system check page. Replaced by the real landing page. */
-export default async function Page() {
-  const featured = await getFeaturedProducts(4);
-  const more = await listProducts({ pageSize: 8, sort: "price-asc" });
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+/**
+ * The home page. It reads nothing from the request (no cookies, no search
+ * parameters), and every catalogue read below is cached, so the whole page is
+ * prerendered and refreshes when the catalogue changes.
+ */
+export default async function HomePage() {
+  const [featured, arrivals, categories] = await Promise.all([
+    getFeaturedProducts(5),
+    getNewArrivals(8),
+    Promise.all(
+      PRODUCT_CATEGORIES.map(async (category): Promise<CategorySummary> => {
+        const page = await listProducts({ category, sort: "newest", pageSize: 2 });
+        return { category, total: page.total, samples: page.items };
+      }),
+    ),
+  ]);
+
+  // With nothing marked as featured yet, the hero shows the newest listings instead.
+  const hand = featured.length > 0 ? featured : arrivals.slice(0, 5);
+  // A loose (ungraded) single to draw inside the top loader in the "why buy" block.
+  const raw = [...hand, ...arrivals].find((product) => product.category === "singles");
+  const shipsTo = siteConfig.commerce.shipsTo.length > 0 ? shipsToText() : null;
+
   return (
-    <div className="shell py-12">
-      <PuffText as="h1" text="Rip. Collect. Repeat." animate className="display-xl" />
-      <p className="lede mt-6">Singles, sealed product and graded slabs, sleeved and tracked from our binder to yours.</p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <ButtonLink href="/shop" tone="lagoon" size="lg">Shop the binder</ButtonLink>
-        <ButtonLink href="/sell" tone="paper" size="lg">Sell your cards</ButtonLink>
-        <Button tone="teal">Teal</Button>
-        <Button tone="caramel">Caramel</Button>
-        <Button tone="berry" size="sm">Remove</Button>
-        <Button disabled>Sold out</Button>
-      </div>
-      <div className="mt-6 flex flex-wrap gap-2">
-        <Chip>Paper</Chip><Chip tone="aqua">NM</Chip><Chip tone="butter">Last one</Chip><Chip tone="caramel">PSA 10</Chip><Chip tone="leaf">In stock</Chip><Chip tone="berry">Sold out</Chip>
-      </div>
-      <div className="sticker mt-8 max-w-md p-6"><InputField label="Email" type="email" name="email" placeholder="you@example.com" hint="We reply within a day." /></div>
-      <h2 className="display-lg mt-14">Fresh in the binder</h2>
-      <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-        {featured.map((product) => <ProductCard key={product.id} product={product} />)}
-      </div>
-      <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-        {more.items.map((product) => <ProductCard key={product.id} product={product} />)}
-      </div>
-    </div>
+    <>
+      <JsonLd data={organizationJsonLd(siteConfig, publicEnv.siteUrl)} />
+      <JsonLd data={websiteJsonLd(siteConfig, publicEnv.siteUrl)} />
+      <Hero featured={hand} />
+      <CategoryTiles summaries={categories} />
+      <NewArrivals products={arrivals} />
+      <WhyBuy reasons={buildReasons(siteConfig, shipsTo)} sample={raw} />
+      <SellBand />
+      <NewsletterSection />
+    </>
   );
 }

@@ -22,6 +22,9 @@ export async function syncCart(): Promise<SyncResult> {
     if (!result.ok) return result;
     return { ok: true, changes: cartStore.refresh(result.products, ids) };
   } catch {
-    return { ok: false, message: "We could not check the latest prices and stock just now. Checkout will check them again." };
+    return {
+      ok: false,
+      message: "We could not check the latest prices and stock just now. Checkout will check them again.",
+    };
   }
 }

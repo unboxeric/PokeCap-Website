@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ShoppingBagIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonSize } from "@/components/ui/button";
 import { track } from "@/lib/analytics/track";
 import { MAX_QUANTITY_PER_LINE, quantityLimit } from "@/lib/cart/limits";
 import { cartStore } from "@/lib/cart/store";
@@ -25,7 +25,7 @@ const FAILURES = {
  * The limits here are a courtesy. Stock is checked again, for real, when a
  * checkout is created on the server.
  */
-export function AddToCart({ product, size = "lg" }: { product: Product; size?: "md" | "lg" }) {
+export function AddToCart({ product, size = "lg" }: { product: Product; size?: ButtonSize }) {
   const [wanted, setWanted] = useState(1);
   const hydrated = useHydrated();
   const { lines } = useCart();
@@ -41,7 +41,7 @@ export function AddToCart({ product, size = "lg" }: { product: Product; size?: "
         <Button size={size} disabled>
           Sold out
         </Button>
-        <p className="text-ink-soft text-[0.95rem]">This listing is not available right now.</p>
+        <p className="text-[0.95rem] text-ink-soft">This listing is not available right now.</p>
       </div>
     );
   }
@@ -54,7 +54,7 @@ export function AddToCart({ product, size = "lg" }: { product: Product; size?: "
           <ShoppingBagIcon size={22} weight="fill" aria-hidden="true" />
           View cart
         </Button>
-        <p className="text-ink-soft text-[0.95rem]">
+        <p className="text-[0.95rem] text-ink-soft">
           {capped
             ? `You have ${inCart} in your cart, which is the most one order can hold.`
             : inCart === 1
@@ -97,7 +97,7 @@ export function AddToCart({ product, size = "lg" }: { product: Product; size?: "
           Add to cart
         </Button>
       </div>
-      {inCart > 0 ? <p className="text-ink-soft text-[0.95rem]">{inCart} already in your cart.</p> : null}
+      {inCart > 0 ? <p className="text-[0.95rem] text-ink-soft">{inCart} already in your cart.</p> : null}
     </div>
   );
 }

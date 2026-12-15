@@ -85,7 +85,9 @@ export function parseStoredLine(value: unknown): CartLine | null {
     element: (CARD_ELEMENTS as readonly unknown[]).includes(raw.element) ? (raw.element as CardElement) : "colorless",
     setName: text(raw.setName, 120),
     cardNumber: text(raw.cardNumber, 24),
-    condition: ["NM", "LP", "MP", "HP", "DMG"].includes(raw.condition as string) ? (raw.condition as CardCondition) : null,
+    condition: ["NM", "LP", "MP", "HP", "DMG"].includes(raw.condition as string)
+      ? (raw.condition as CardCondition)
+      : null,
     gradingCompany: text(raw.gradingCompany, 12),
     grade: typeof raw.grade === "number" && Number.isFinite(raw.grade) ? raw.grade : null,
     // Only web addresses: this value ends up in an <img src>.

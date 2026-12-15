@@ -36,7 +36,7 @@ export default function CheckoutCancelledPage() {
             Keep shopping
           </ButtonLink>
         </div>
-        <p className="text-ink-soft mt-6 text-[0.95rem]">
+        <p className="mt-6 text-[0.95rem] text-ink-soft">
           Something went wrong on the payment page? Tell us at{" "}
           <a className="link" href={`mailto:${siteConfig.contact.email}`}>
             {siteConfig.contact.email}

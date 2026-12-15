@@ -27,6 +27,9 @@ export async function refreshCart(productIds: unknown): Promise<RefreshCartResul
     return { ok: true, products: await getProductsByIdsFresh(parsed.data) };
   } catch {
     // Never throw to the browser: the cart keeps working with the prices it already has.
-    return { ok: false, message: "We could not check the latest prices and stock just now. Checkout will check them again." };
+    return {
+      ok: false,
+      message: "We could not check the latest prices and stock just now. Checkout will check them again.",
+    };
   }
 }

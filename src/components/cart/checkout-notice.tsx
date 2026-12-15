@@ -7,7 +7,7 @@ export function CheckoutClosedNotice({ id, className }: { id?: string; className
     <p
       id={id}
       className={cn(
-        "bg-butter border-cocoa flex items-start gap-2.5 rounded-2xl border-2 px-3.5 py-3 text-[0.95rem] leading-snug",
+        "flex items-start gap-2.5 rounded-2xl border-2 border-cocoa bg-butter px-3.5 py-3 text-[0.95rem] leading-snug",
         className,
       )}
     >

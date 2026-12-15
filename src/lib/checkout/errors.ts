@@ -52,7 +52,8 @@ export function orderErrorMessage(error: OrderError, product?: OrderErrorProduct
 
   switch (error.code) {
     case "insufficient_stock": {
-      if (!product) return `${name} is no longer available. We have updated your cart, so please check it and try again.`;
+      if (!product)
+        return `${name} is no longer available. We have updated your cart, so please check it and try again.`;
       if (product.available <= 0) {
         return `${name} just sold out, or the last copy is being held in someone else's checkout. We have taken it out of your cart.`;
       }

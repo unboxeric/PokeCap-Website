@@ -5,10 +5,10 @@ import Link from "next/link";
 import { CheckCircleIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { track } from "@/lib/analytics/track";
 import { subscribeToNewsletter } from "@/lib/forms/actions";
-import { NEWSLETTER_FIELDS } from "@/lib/forms/schemas";
+import { FORM_LIMITS, NEWSLETTER_FIELDS } from "@/lib/forms/schemas";
 import { quickEmailProblem } from "@/lib/forms/form-data";
 import { cn } from "@/lib/utils";
-import { SubmitButton } from "./form-parts";
+import { SubmitButton, WithEmailLink } from "./form-parts";
 import { Honeypot } from "./honeypot";
 import { useFormSubmission } from "./use-form-submission";
 
@@ -30,6 +30,8 @@ export function NewsletterForm({ source = "footer", tone = "light", className }:
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const dark = tone === "dark";
+  // On the dark footer, links need a pale underline and a pale focus ring to stay visible.
+  const darkLink = dark ? "decoration-aqua hover:decoration-white focus-visible:outline-aqua" : undefined;
 
   const { state, values, formAction, pending, handleSubmit, focusResultRef } = useFormSubmission({
     action: subscribeToNewsletter,
@@ -80,7 +82,7 @@ export function NewsletterForm({ source = "footer", tone = "light", className }:
           inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
-          maxLength={320}
+          maxLength={FORM_LIMITS.email}
           defaultValue={values.email}
           aria-invalid={fieldError ? true : undefined}
           aria-describedby={error ? `${errorId} ${hintId}` : hintId}
@@ -106,15 +108,12 @@ export function NewsletterForm({ source = "footer", tone = "light", className }:
         className={cn("mt-2 flex items-start gap-1.5 text-[0.95rem] font-semibold", dark ? "text-paper" : "text-berry")}
       >
         <WarningCircleIcon aria-hidden="true" weight="fill" className="mt-0.5 size-5 shrink-0" />
-        <span>{error}</span>
+        <span className="min-w-0">{error ? <WithEmailLink text={error} linkClassName={darkLink} /> : null}</span>
       </p>
 
       <p id={hintId} className={cn("mt-2 text-[0.9rem]", dark ? "text-white/80" : "text-ink-soft")}>
         By signing up you agree to get emails from PokeCap. You can unsubscribe at any time.{" "}
-        <Link
-          href="/privacy"
-          className={cn("link", dark && "decoration-aqua hover:decoration-white focus-visible:outline-aqua")}
-        >
+        <Link href="/privacy" className={cn("link", darkLink)}>
           Privacy
         </Link>
       </p>

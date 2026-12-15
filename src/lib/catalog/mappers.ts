@@ -4,7 +4,7 @@ import { CARD_ELEMENTS } from "./types";
 
 /** Columns the storefront reads. Keep in sync with supabase/migrations. */
 export const PRODUCT_COLUMNS =
-  "id, slug, name, category, description, set_name, card_number, rarity, condition, finish, language, grading_company, grade, element, price_cents, compare_at_cents, currency, available, image_urls, featured, created_at";
+  "id, slug, name, category, description, set_name, card_number, rarity, condition, finish, language, grading_company, grade, cert_number, element, price_cents, compare_at_cents, currency, available, image_urls, featured, created_at";
 
 export interface ProductRow {
   id: string;
@@ -20,6 +20,7 @@ export interface ProductRow {
   language: string | null;
   grading_company: string | null;
   grade: number | string | null;
+  cert_number?: string | null;
   element: string | null;
   price_cents: number;
   compare_at_cents: number | null;
@@ -48,6 +49,7 @@ export function mapProductRow(row: ProductRow): Product {
     language: row.language ?? "English",
     gradingCompany: row.grading_company,
     grade: row.grade === null ? null : Number(row.grade),
+    certNumber: row.cert_number ?? null,
     element: isElement(row.element) ? row.element : "colorless",
     priceCents: row.price_cents,
     compareAtCents: row.compare_at_cents,

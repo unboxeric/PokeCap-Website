@@ -29,12 +29,19 @@ interface CheckoutButtonProps {
  * page. When the shop is not taking payments the button stays visible but
  * inert, with the reason next to it.
  */
-export function CheckoutButton({ open = features.checkoutOpen, onCartChanges, className }: CheckoutButtonProps) {
+export function CheckoutButton({
+  open: openProp = features.checkoutOpen,
+  onCartChanges,
+  className,
+}: CheckoutButtonProps) {
   const { lines, count, subtotalCents, currency, isEmpty } = useCart();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The server has the last word: it also knows whether Stripe and the database are connected.
+  const [closedByServer, setClosedByServer] = useState(false);
   const noticeId = useId();
   const errorId = useId();
+  const open = openProp && !closedByServer;
   const blocked = !open || isEmpty;
 
   async function checkout() {
@@ -51,13 +58,20 @@ export function CheckoutButton({ open = features.checkoutOpen, onCartChanges, cl
         window.location.assign(result.url);
         return;
       }
+      if (result.reason === "closed") {
+        // The notice above the button says the same thing, so no separate error.
+        setClosedByServer(true);
+        return;
+      }
       setError(result.message);
       if (result.refreshCart) {
         const synced = await syncCart();
         if (synced.ok && synced.changes.length > 0) onCartChanges?.(synced.changes);
       }
     } catch {
-      setError("We could not reach the shop just now, and you have not been charged. Check your connection and try again.");
+      setError(
+        "We could not reach the shop just now, and you have not been charged. Check your connection and try again.",
+      );
     } finally {
       // Stay "busy" while the browser is on its way to the payment page.
       if (!leaving) setPending(false);
@@ -80,8 +94,12 @@ export function CheckoutButton({ open = features.checkoutOpen, onCartChanges, cl
       <p id={errorId} role="alert" className="field-error mt-0" hidden={!error}>
         {error}
       </p>
+      {/* Spoken only: the notice above appears silently, so screen reader users are told why nothing happened. */}
+      <p role="alert" className="visually-hidden">
+        {closedByServer ? "Checkout is not open yet. No payment can be taken." : null}
+      </p>
       {open ? (
-        <p className="text-ink-soft text-[0.9rem] leading-snug">
+        <p className="text-[0.9rem] leading-snug text-ink-soft">
           You pay on Stripe&apos;s secure page. Card details never touch this site.
         </p>
       ) : null}

@@ -72,6 +72,7 @@ export const siteConfig = {
           { href: "/sell", label: "Sell your cards" },
           { href: "/contact", label: "Contact" },
           { href: "/faq", label: "Questions" },
+          { href: "/condition-guide", label: "Condition guide" },
         ],
       },
       {
@@ -84,6 +85,47 @@ export const siteConfig = {
         ],
       },
     ],
+  },
+
+  /**
+   * How orders are sent out. A null value means "not confirmed yet": the pages
+   * that use it say so honestly instead of guessing.
+   */
+  fulfilment: {
+    /** TODO(owner): where parcels are posted from, for example "Ontario, Canada". */
+    shipsFrom: null as string | null,
+    /** TODO(owner): how many business days it takes you to post an order after payment, for example 2. */
+    dispatchBusinessDays: null as number | null,
+    /** TODO(owner): confirm this matches how you really pack cards. Taken from the site description above. */
+    packing: "Every order is sleeved, top-loaded and sent with tracking.",
+    /** TODO(owner): one or two sentences on how you check that cards are genuine before listing them. */
+    authenticity: null as string | null,
+  },
+
+  /** Returns policy values, shown on /shipping-returns, /faq and /terms. */
+  returns: {
+    /** TODO(owner): how many days after delivery a buyer has to ask for a return, for example 14. */
+    windowDays: null as number | null,
+    /** TODO(owner): who pays the postage on a change-of-mind return: "buyer" or "seller". */
+    changeOfMindPostage: null as "buyer" | "seller" | null,
+    /** TODO(owner): can opened sealed product be returned? Most card shops say no. */
+    acceptsOpenedSealed: null as boolean | null,
+  },
+
+  /** Details for the legal pages: /privacy, /terms and /shipping-returns. */
+  legal: {
+    /**
+     * While this is true, the legal pages show a "this is a draft" note.
+     * TODO(owner): have the three pages checked (ideally by a lawyer), fill in
+     * the values below, then set this to false.
+     */
+    draft: true as boolean,
+    /** Date the policies were last changed, as YYYY-MM-DD. Update it whenever you edit them. */
+    lastUpdated: "2026-12-15",
+    /** TODO(owner): the postal address of the business, shown on the privacy and terms pages. */
+    businessAddress: null as string | null,
+    /** TODO(owner): the law that governs sales, for example "the Province of Ontario, Canada". */
+    governingLaw: null as string | null,
   },
 
   legalNotice:

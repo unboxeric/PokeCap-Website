@@ -119,14 +119,14 @@ function Placed({
           : "Your order is placed, and your payment is still being processed by your bank. We will start packing as soon as it clears."}
       </p>
 
-      <dl className="border-pine/25 mt-6 grid gap-x-8 gap-y-4 border-y-2 border-dashed py-5 sm:grid-cols-2">
+      <dl className="mt-6 grid gap-x-8 gap-y-4 border-y-2 border-dashed border-pine/25 py-5 sm:grid-cols-2">
         <div>
-          <dt className="text-ink-soft text-[0.95rem]">Order number</dt>
-          <dd className="font-display tabular text-[1.35rem] font-semibold">{orderNumber}</dd>
+          <dt className="text-[0.95rem] text-ink-soft">Order number</dt>
+          <dd className="tabular font-display text-[1.35rem] font-semibold">{orderNumber}</dd>
         </div>
         <div>
-          <dt className="text-ink-soft text-[0.95rem]">{paid ? "Total paid" : "Order total"}</dt>
-          <dd className="font-display tabular text-[1.35rem] font-semibold">{formatMoney(totalCents, currency)}</dd>
+          <dt className="text-[0.95rem] text-ink-soft">{paid ? "Total paid" : "Order total"}</dt>
+          <dd className="tabular font-display text-[1.35rem] font-semibold">{formatMoney(totalCents, currency)}</dd>
         </div>
       </dl>
 

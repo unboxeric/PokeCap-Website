@@ -1,0 +1,103 @@
+/*
+ * The fanned hand of cards in the home page hero.
+ *
+ * This is the page's one orchestrated motion moment: the cards are dealt in
+ * once (the "deal-in" keyframe from globals.css), then the foil glints across
+ * them once. Nothing loops. Each card's final position is also its resting
+ * transform, and every card is absolutely placed inside a box with a fixed
+ * shape, so the animation can never push other content around.
+ *
+ * People who ask for reduced motion get the finished hand straight away:
+ * globals.css shortens every animation to nothing.
+ */
+.fan {
+  position: relative;
+  aspect-ratio: 100 / 68;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --fan-x, --fan-y, --fan-rotate and --deal-delay are set per card in card-fan.tsx. */
+.slot {
+  position: absolute;
+  top: 11%;
+  left: 35%;
+  width: 30%;
+  transform: translate3d(var(--fan-x), var(--fan-y), 0) rotate(var(--fan-rotate));
+  animation: var(--animate-deal-in);
+  animation-delay: var(--deal-delay);
+}
+
+/* Keyboard focus brings the card to the front so its focus ring is never hidden.
+   Hover only lifts it, like picking a card from a hand, so its neighbours stay easy to reach.
+   !important because each card's stacking order is set inline. */
+.slot:focus-within {
+  z-index: 20 !important;
+}
+
+.lift {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-card);
+  text-decoration: none;
+  transition: transform 0.28s var(--ease-settle);
+}
+.lift:hover,
+.lift:focus-visible {
+  transform: translateY(-9%);
+}
+.lift:focus-visible {
+  border-radius: 0.9rem;
+}
+
+/* A card face needs an edge to stand out against its neighbours. */
+.face {
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 2px var(--color-pine),
+    3px 5px 0 2px rgb(18 59 59 / 0.28);
+}
+
+.tag {
+  position: absolute;
+  top: -5%;
+  left: -4%;
+  z-index: 1;
+  font-size: clamp(0.72rem, 1.5vw, 1rem);
+  transform: rotate(-7deg);
+}
+.tag[data-corner="right"] {
+  right: -4%;
+  left: auto;
+  transform: rotate(6deg);
+}
+
+/* Foil: visible at rest, with one sweep after the card lands. Scoped to
+   data-active="false" so the pointer takes over the moment it touches a card. */
+.slot :global(.holo[data-active="false"]) {
+  --foil-opacity: 0.55;
+  animation: glint 2.2s var(--ease-settle) both;
+  animation-delay: calc(var(--deal-delay) + 0.75s);
+}
+
+@keyframes glint {
+  from {
+    --mx: 0%;
+    --my: 8%;
+  }
+  to {
+    --mx: 64%;
+    --my: 40%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift:hover,
+  .lift:focus-visible {
+    transform: none;
+  }
+  .slot :global(.holo[data-active="false"]) {
+    --foil-opacity: 0.3;
+  }
+}

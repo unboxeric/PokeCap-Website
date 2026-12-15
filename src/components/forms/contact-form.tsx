@@ -61,7 +61,8 @@ function ContactFormFields({
   }
 
   return (
-    <form action={formAction} onSubmit={handleSubmit} noValidate className="relative">
+    // overflow-wrap: a long word (a web address in a message, say) breaks instead of pushing the page sideways on a phone.
+    <form action={formAction} onSubmit={handleSubmit} noValidate className="relative [overflow-wrap:anywhere]">
       {connected ? null : <NotConnectedNotice what="your message will not reach us" />}
       <ErrorSummary state={state} fields={FIELDS} focusRef={focusResultRef} />
 

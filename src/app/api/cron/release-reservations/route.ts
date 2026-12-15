@@ -1,4 +1,5 @@
 import { revalidateTag } from "next/cache";
+import { connection } from "next/server";
 import { CATALOG_TAG } from "@/lib/catalog/queries";
 import { reportCheckoutProblem } from "@/lib/checkout/report";
 import { serverEnv } from "@/lib/env.server";
@@ -18,6 +19,10 @@ const json = (body: Record<string, unknown>, status: number) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function GET(request: Request): Promise<Response> {
+  // Always answer at request time. Without this, a build made before CRON_SECRET
+  // was set could bake the "not configured" reply into a static response.
+  await connection();
+
   const secret = serverEnv.cronSecret;
   if (!secret) return json({ error: "Scheduled jobs are not configured." }, 503);
 
