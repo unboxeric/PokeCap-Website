@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { siteConfig } from "@/config/site";
 import { PRIVATE_PATHS, STATIC_PAGES } from "@/content/site-map";
 import { DESCRIPTION_LIMIT, TITLE_LIMIT } from "@/lib/seo/page-metadata";
+import { PAGES_WITH_OWN_SHARE_IMAGE } from "@/lib/seo/share-pages";
 
 /**
  * Every page in the sitemap, checked through the `metadata` its page file
@@ -68,11 +69,27 @@ describe("page metadata, for every page in the sitemap", () => {
     expect(new Set(canonicals).size).toBe(canonicals.length);
   });
 
-  it("never names a share image, so each page's opengraph-image file wins", () => {
-    for (const { metadata } of pages) {
-      expect(metadata.openGraph).not.toHaveProperty("images");
-      expect(metadata.twitter).not.toHaveProperty("images");
+  it("leaves the image to a page's own opengraph-image file, and names the site's image for every other page", () => {
+    for (const { path, metadata } of pages) {
+      if (PAGES_WITH_OWN_SHARE_IMAGE.has(path)) {
+        expect(metadata.openGraph, path).not.toHaveProperty("images");
+        expect(metadata.twitter, path).not.toHaveProperty("images");
+      } else {
+        expect(metadata.openGraph?.images, path).toMatchObject([{ url: "/opengraph-image", width: 1200, height: 630 }]);
+        expect(metadata.twitter?.images, path).toMatchObject([{ url: "/opengraph-image" }]);
+      }
     }
+  });
+});
+
+describe("share image files", () => {
+  /** Keys look like "../../../src/app/sell/opengraph-image.tsx". */
+  const imageFiles = Object.keys(import.meta.glob("../../../src/app/**/opengraph-image.tsx")).map(
+    (key) => key.replace("../../../src/app", "").replace("/opengraph-image.tsx", "") || "/",
+  );
+
+  it("agree with the list of pages that have their own image", () => {
+    expect([...imageFiles].sort()).toEqual([...PAGES_WITH_OWN_SHARE_IMAGE].sort());
   });
 });
 

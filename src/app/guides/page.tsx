@@ -3,6 +3,7 @@ import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { ContentPage, ContentSection, type RelatedLink } from "@/components/content/content-page";
 import { JsonLd } from "@/components/content/json-ld";
 import { GUIDES_CRUMB, SellPanel } from "@/components/guides/guide-page";
+import { ActionDivider, ShelfArt, foilClass, tileClass } from "@/components/motion/action-sticker-art";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@/config/site";
 import { guideGroups, guidePath, guidesIn, type GuideGroup } from "@/content/guides/registry";
@@ -59,6 +60,13 @@ function itemsIn(group: GuideGroup): HubItem[] {
   ];
 }
 
+/** Each shelf gets its own colour tab along the top of its guide cards. */
+const groupTab: Record<GuideGroup, string> = {
+  "before-you-sell": "bg-caramel",
+  "know-your-cards": "bg-lagoon",
+  "looking-after-cards": "bg-aqua",
+};
+
 const related: readonly RelatedLink[] = [
   { href: "/faq", label: "Questions", detail: "Quick answers about selling, offers and meeting us." },
   { href: "/buy", label: "Where to buy cards", detail: "Buying from us in person, and the other kinds of place." },
@@ -80,21 +88,26 @@ export default function GuidesPage() {
       lede={LEDE}
       related={related}
       breadcrumbs={<Breadcrumbs trail={[GUIDES_CRUMB]} />}
+      art={<ShelfArt className="mx-auto w-full max-w-[17rem] lg:w-[19rem] lg:max-w-none" />}
     >
-      {groups.map((group) => (
+      {groups.map((group, groupIndex) => (
         <ContentSection key={group} id={group} title={guideGroups[group]} measure={false} className="max-w-4xl">
           <p className="prose-measure text-ink-soft">{groupIntro[group]}</p>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {itemsIn(group).map((item) => (
               <li
                 key={item.href}
-                className="sticker sticker-flat relative flex flex-col gap-1.5 p-5 transition-colors hover:bg-foam"
+                className={`sticker sticker-flat relative flex flex-col gap-1.5 p-5 pt-7 ${tileClass} ${foilClass}`}
               >
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 top-0 h-2.5 border-b-2 border-pine ${groupTab[group]}`}
+                />
                 <h3 className="display-sm">
                   {/* The link's ::after covers the whole tile, so the tile is one big target named by the guide's title. */}
                   <Link
                     href={item.href}
-                    className="flex items-start justify-between gap-3 after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-ink"
+                    className="flex items-start justify-between gap-3 after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-[-7px] focus-visible:after:outline-ink"
                   >
                     {item.title}
                     <ArrowRightIcon aria-hidden="true" weight="bold" className="mt-1 size-5 shrink-0 text-teal-deep" />
@@ -104,6 +117,7 @@ export default function GuidesPage() {
               </li>
             ))}
           </ul>
+          {groupIndex < groups.length - 1 ? <ActionDivider className="mt-6" /> : null}
         </ContentSection>
       ))}
       <SellPanel />

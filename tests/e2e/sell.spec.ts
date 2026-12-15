@@ -1,5 +1,15 @@
 import type { Page } from "@playwright/test";
-import { expect, expectFieldError, honeypot, submitAndWait, test } from "./support/fixtures";
+import {
+  expect,
+  expectFieldError,
+  fillPastMaxLength,
+  formWith,
+  honeypot,
+  mainAlert,
+  submitAndWait,
+  test,
+  uniqueIp,
+} from "./support/fixtures";
 
 /** Selling cards: the main thing a visitor does on the site. Runs in demo mode, so nothing is ever saved. */
 
@@ -51,14 +61,14 @@ async function expectStillFilledIn(page: Page) {
 
 /** The honest answer in demo mode: not sent, and here is the email address to use instead. */
 async function expectNotConnected(page: Page) {
-  const alert = page.getByRole("alert");
+  const alert = mainAlert(page);
   await expect(alert).toContainText("This was not sent");
   await expect(alert).toContainText("not connected yet, so your request was not sent");
   // The same address as the notice above the form, as a real email link.
-  const address = await page.getByRole("note").getByRole("link").getAttribute("href");
+  const address = await formWith(page, "Send request").getByRole("note").getByRole("link").getAttribute("href");
   expect(address).toMatch(/^mailto:.+@.+/);
   await expect(alert.getByRole("link")).toHaveAttribute("href", address!);
-  await expect(page.getByRole("status").filter({ hasText: "Request sent" })).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("status").filter({ hasText: "Request sent" })).toHaveCount(0);
 }
 
 test.describe("selling cards", () => {
@@ -67,7 +77,7 @@ test.describe("selling cards", () => {
   });
 
   test("says up front that the form is not connected, with the email address", async ({ page }) => {
-    const notice = page.getByRole("note").filter({ hasText: "This form is not connected yet" });
+    const notice = formWith(page, "Send request").getByRole("note").filter({ hasText: "This form is not connected yet" });
     await expect(notice).toBeVisible();
     await expect(notice.getByRole("link")).toHaveAttribute("href", /^mailto:/);
   });
@@ -78,7 +88,7 @@ test.describe("selling cards", () => {
     const form = fields(page);
     await form.send.click();
 
-    const alert = page.getByRole("alert");
+    const alert = mainAlert(page);
     await expect(alert.getByRole("heading")).toContainText("need another look");
     // Focus lands on the summary, so a keyboard or screen reader user hears it straight away.
     await expect(page.locator("form div[tabindex='-1']").filter({ has: alert })).toBeFocused();
@@ -111,14 +121,14 @@ test.describe("selling cards", () => {
 
     await expectFieldError(form.description, /Description must be 4,000 characters or fewer\./);
     await expectFieldError(form.photos, /Enter one link that starts with https:\/\//);
-    await expect(page.getByRole("alert").getByRole("heading")).toHaveText("2 fields need another look");
+    await expect(mainAlert(page).getByRole("heading")).toHaveText("2 fields need another look");
 
     // Other schemes that could do harm when the owner clicks them are refused too.
     await form.description.fill(VALID.description);
     await form.photos.fill("javascript://photos.example.com/%0Aalert(1)");
     await form.send.click();
     await expectFieldError(form.photos, /Enter one link that starts with https:\/\//);
-    await expect(page.getByRole("alert").getByRole("heading")).toHaveText("One field needs another look");
+    await expect(mainAlert(page).getByRole("heading")).toHaveText("One field needs another look");
   });
 
   test("a count that is not a whole number is refused", async ({ page }) => {
@@ -140,10 +150,10 @@ test.describe("selling cards", () => {
     await submitAndWait(page, form.send);
 
     // Looks exactly like a real success, so the script learns nothing.
-    const result = page.getByRole("status").filter({ hasText: "Request sent" });
+    const result = page.getByRole("main").getByRole("status").filter({ hasText: "Request sent" });
     await expect(result).toContainText("Thanks, we have your request.");
     await expect(result).toBeFocused();
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(mainAlert(page)).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Tell us about more cards" })).toBeVisible();
   });
 
@@ -152,23 +162,24 @@ test.describe("selling cards", () => {
     context,
   }) => {
     test.slow();
-    await context.setExtraHTTPHeaders({ "x-real-ip": "2001:db8:5e11:5e11::" + Date.now().toString(16).slice(-4) });
+    // An address of its own, used by no other test, so this test's five submits only count against itself.
+    await context.setExtraHTTPHeaders({ "x-real-ip": uniqueIp() });
     const form = await fillValid(page);
 
     for (let attempt = 1; attempt <= 5; attempt += 1) {
       await submitAndWait(page, form.send);
-      await expect(page.getByRole("alert"), `submit ${attempt}`).toContainText("not connected yet");
+      await expect(mainAlert(page), `submit ${attempt}`).toContainText("not connected yet");
     }
 
     await submitAndWait(page, form.send);
-    const alert = page.getByRole("alert");
+    const alert = mainAlert(page);
     await expect(alert).toContainText("That was a lot of tries in a short time.");
     await expect(alert).not.toContainText("not connected yet");
     // Nothing typed is lost while waiting.
     await expectStillFilledIn(page);
 
     // The limit is per address: a different visitor is not affected.
-    await context.setExtraHTTPHeaders({ "x-real-ip": "2001:db8:0ther:1::1".replace("0ther", Date.now().toString(16).slice(-4)) });
+    await context.setExtraHTTPHeaders({ "x-real-ip": uniqueIp() });
     await submitAndWait(page, form.send);
     await expect(alert).toContainText("not connected yet");
   });
@@ -185,7 +196,7 @@ test.describe("selling cards with JavaScript switched off", () => {
     const form = fields(page);
     await form.send.click();
 
-    const alert = page.getByRole("alert");
+    const alert = mainAlert(page);
     await expect(alert.getByRole("heading")).toContainText("need another look");
     await expectFieldError(form.name, /Enter your name\./);
     await expectFieldError(form.email, /Enter your email address\./);
@@ -206,8 +217,8 @@ test.describe("selling cards with JavaScript switched off", () => {
 
   test("the server itself refuses text that is too long and a link that is not https", async ({ page }) => {
     const form = await fillValid(page);
-    // fill() sets the value directly, so this gets past the browser's own maxlength, as a script would.
-    await form.name.fill("n".repeat(121));
+    // Past the browser's own maxlength, as a script posting straight to the server would be.
+    await fillPastMaxLength(form.name, "n".repeat(121));
     await form.description.fill("a".repeat(4001));
     await form.photos.fill("http://photos.example.com/my-album");
     await form.send.click();
@@ -225,8 +236,8 @@ test.describe("selling cards with JavaScript switched off", () => {
     await honeypot(page).fill("https://spam.example.com", { force: true });
     await form.send.click();
 
-    const result = page.getByRole("status").filter({ hasText: "Request sent" });
+    const result = page.getByRole("main").getByRole("status").filter({ hasText: "Request sent" });
     await expect(result).toContainText("Thanks, we have your request.");
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(mainAlert(page)).toHaveCount(0);
   });
 });

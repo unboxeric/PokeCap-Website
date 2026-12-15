@@ -17,6 +17,8 @@ export interface FaqAccordionItem {
 export interface FaqAccordionGroup {
   id: string;
   title: string;
+  /** Optional decorative sticker shown beside the group's heading (hidden from screen readers). */
+  icon?: ReactNode;
   items: readonly FaqAccordionItem[];
 }
 
@@ -90,7 +92,8 @@ export function FaqAccordion({ groups }: { groups: readonly FaqAccordionGroup[] 
             aria-labelledby={`${group.id}-heading`}
             className="prose-measure scroll-mt-28"
           >
-            <h2 id={`${group.id}-heading`} className="display-md">
+            <h2 id={`${group.id}-heading`} className="faq-group-heading group display-md flex items-center gap-3">
+              {group.icon}
               {group.title}
             </h2>
             <Accordion.Root

@@ -3,7 +3,9 @@ import { ArrowRightIcon, CalendarBlankIcon, CheckCircleIcon } from "@phosphor-ic
 import { ContentPage, ContentSection, type RelatedLink } from "@/components/content/content-page";
 import { RichLine } from "@/components/content/prose";
 import { SellPanel } from "@/components/guides/guide-page";
+import { ActionDivider, ShowTableArt, tileClass } from "@/components/motion/action-sticker-art";
 import { EventCard } from "@/components/schedule/event-card";
+import { NextShowCountdown } from "@/components/schedule/next-show-countdown";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
 import {
@@ -64,6 +66,8 @@ export default async function BuyPage() {
       lede={buyLede}
       toc={buyToc}
       related={related}
+      meta={shown.length > 0 ? <NextShowCountdown events={events} today={today} /> : undefined}
+      art={<ShowTableArt className="mx-auto w-full max-w-[17rem] lg:w-[20rem] lg:max-w-none" />}
       breadcrumbs={<Breadcrumbs trail={[{ label: "Buy from us", path: buyMeta.path }]} />}
     >
       <ContentSection id={fromUsSection.id} title={fromUsSection.title} blocks={fromUs} />
@@ -105,11 +109,16 @@ export default async function BuyPage() {
         </p>
       </ContentSection>
 
+      <ActionDivider tone="cocoa" />
+
       <ContentSection id={otherSection.id} title={otherSection.title} measure={false} className="max-w-4xl">
         <p className="prose-measure">{otherPlacesIntro}</p>
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {placeKinds.map((kind) => (
-            <li key={kind.id} className="sticker sticker-flat flex flex-col gap-2 p-5 sm:last:odd:col-span-2">
+            <li
+              key={kind.id}
+              className={`sticker sticker-flat flex flex-col gap-2 p-5 sm:last:odd:col-span-2 ${tileClass}`}
+            >
               <h3 className="display-sm">{kind.title}</h3>
               <p>{kind.body}</p>
               <p className="text-ink-soft">

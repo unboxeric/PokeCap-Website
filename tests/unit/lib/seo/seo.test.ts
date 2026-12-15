@@ -58,6 +58,13 @@ describe("page metadata", () => {
     expect(siteConfig.shareImageAlt).not.toBe("");
   });
 
+  it("gives a page without its own image file the site's share image, on both cards", () => {
+    const faq = pageMetadata({ title: "Questions", description: "Answers.", path: "/faq" });
+    const image = { url: "/opengraph-image", width: 1200, height: 630, alt: siteConfig.shareImageAlt };
+    expect(faq.openGraph?.images).toEqual([image]);
+    expect(faq.twitter?.images).toEqual([image]);
+  });
+
   it("uses a title exactly as written when asked to, for pages that already name PokeCap", () => {
     const home = pageMetadata({ title: "PokeCap: we buy Pokémon cards", description: "d", path: "/", absoluteTitle: true });
     expect(home.title).toEqual({ absolute: "PokeCap: we buy Pokémon cards" });

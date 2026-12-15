@@ -44,6 +44,30 @@ export function isNarrow(page: Page): boolean {
   return (page.viewportSize()?.width ?? 1280) < 1024;
 }
 
+/**
+ * The form that holds the given submit button. Scoping to it keeps the tests
+ * away from the page copy around the form, which is being redesigned, and from
+ * Next.js's own route announcer (an empty role="alert" at the end of <body>).
+ */
+export function formWith(page: Page, submitLabel: string): Locator {
+  return page.locator("form").filter({ has: page.getByRole("button", { name: submitLabel, exact: true }) });
+}
+
+/** The page's alerts, minus Next.js's route announcer, which sits outside <main>. */
+export function mainAlert(page: Page): Locator {
+  return page.getByRole("main").getByRole("alert");
+}
+
+/**
+ * Types past the browser's own maxlength, as a script posting straight to the
+ * server would. (fill() respects maxlength, so the attribute goes first.)
+ * Works with JavaScript switched off: Playwright's own scripts still run.
+ */
+export async function fillPastMaxLength(field: Locator, value: string): Promise<void> {
+  await field.evaluate((element) => element.removeAttribute("maxlength"));
+  await field.fill(value);
+}
+
 /** The spam trap. People never see it; a script that fills in every input does. */
 export function honeypot(page: Page): Locator {
   return page.locator('input[name="website"]');
@@ -51,7 +75,9 @@ export function honeypot(page: Page): Locator {
 
 /** Waits for the POST a form submit makes (a server action with JavaScript, a plain form post without). */
 export async function submitAndWait(page: Page, button: Locator): Promise<void> {
-  const answered = page.waitForResponse((response) => response.request().method() === "POST");
+  const answered = page.waitForResponse(
+    (response) => response.request().method() === "POST" && response.url().startsWith(new URL(page.url()).origin),
+  );
   await button.click();
   await answered;
 }

@@ -19,7 +19,7 @@ function isCurrent(item: NavItem, pathname: string, search: URLSearchParams) {
 }
 
 const linkClass =
-  "font-display rounded-full px-3 py-2 text-[1.02rem] font-semibold transition-colors hover:bg-white/70 aria-[current=page]:bg-aqua aria-[current=page]:shadow-[inset_0_0_0_2px_var(--color-pine)]";
+  "nav-link font-display rounded-full px-3 py-2 text-[1.02rem] font-semibold hover:bg-white/70 aria-[current=page]:bg-aqua aria-[current=page]:shadow-[inset_0_0_0_2px_var(--color-pine)]";
 
 /** Primary navigation with the current page marked. Reads the URL, so render it inside <Suspense>. */
 export function NavLinks({ items, className, onNavigate }: { items: readonly NavItem[]; className?: string; onNavigate?: () => void }) {

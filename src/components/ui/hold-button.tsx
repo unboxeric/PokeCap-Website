@@ -208,6 +208,7 @@ export function HoldButton({
   const onHoldCompleteRef = useRef(onHoldComplete);
   const lastPressAtRef = useRef(0);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
+  const holdButtonRef = useRef<HTMLButtonElement | null>(null);
   const alternativeRef = useRef<HTMLButtonElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const clipPath = useTransform(progress, (p) => `inset(0 ${(1 - p) * 100}% 0 0)`);
@@ -303,6 +304,13 @@ export function HoldButton({
     setAnnouncement("");
   };
 
+  // "Yes" removes the question, and the button that was pressed with it. Focus goes back to the hold
+  // button (still focusable while done), so keyboard and screen reader users are not dropped to the top.
+  const confirmYes = () => {
+    holdButtonRef.current?.focus();
+    complete();
+  };
+
   const closeConfirm = () => {
     setConfirming(false);
     alternativeRef.current?.focus();
@@ -381,6 +389,7 @@ export function HoldButton({
       <span className={cn("inline-flex max-w-full flex-col items-start gap-2", wrapperClassName)}>
         <button
           {...props}
+          ref={holdButtonRef}
           aria-describedby={describedBy ? `${describedBy} ${hintId}` : hintId}
           aria-disabled={phase === "complete" || undefined}
           className={cn(BASE_CLASS, toneClasses.button, className)}
@@ -475,7 +484,7 @@ export function HoldButton({
               <button
                 type="button"
                 className={capClass({ tone: tone === "berry" ? "berry" : "teal", size: "sm" })}
-                onClick={complete}
+                onClick={confirmYes}
               >
                 {confirmLabel ?? defaults.confirmLabel}
               </button>

@@ -397,19 +397,20 @@ export async function getOverview(admin: AdminSession): Promise<Overview> {
   const timeZone = siteConfig.timeZone;
   const windows = weekWindows(day, CHART_WEEKS);
   const recentFrom = startOfDayIn(addDays(day, -(RECENT_DAYS - 1)), timeZone);
-  const schedule = await listEvents(admin);
-  const shared = {
+  // Started now and awaited later, so the schedule is read at the same time as the counts below, not before them.
+  const schedulePromise = listEvents(admin);
+  const shared = (schedule: AdminSchedule) => ({
     today: day,
     upcomingDates: schedule.upcoming.length,
     nextEvents: schedule.upcoming.slice(0, NEXT_DATES),
-  };
+  });
 
-  if (schedule.source === "sample") {
+  if (dataSource() === "sample") {
     const requests = sampleSellRequests(day);
     const messages = sampleMessages(day);
     return {
       source: "sample",
-      ...shared,
+      ...shared(await schedulePromise),
       newSellRequests: requests.filter((request) => request.status === "new").length,
       unreadMessages: messages.filter((message) => message.status === "new").length,
       recentSellRequests: requests.filter((request) => new Date(request.createdAt) >= recentFrom).length,
@@ -427,7 +428,7 @@ export async function getOverview(admin: AdminSession): Promise<Overview> {
   if (!supabase) {
     return {
       source: "none",
-      ...shared,
+      ...shared(await schedulePromise),
       newSellRequests: 0,
       unreadMessages: 0,
       recentSellRequests: 0,
@@ -448,27 +449,29 @@ export async function getOverview(admin: AdminSession): Promise<Overview> {
     return count ?? 0;
   };
 
-  const [newSellRequests, recentSellRequests, unread, latestSell, latestMessages, weekCounts] = await Promise.all([
-    countSell("the number of new sell requests", null, null, "new"),
-    countSell("the number of recent sell requests", recentFrom, null),
-    supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new"),
-    supabase
-      .from("sell_submissions")
-      .select(SELL_LIST_COLUMNS)
-      .order("created_at", { ascending: false })
-      .limit(OVERVIEW_ROWS),
-    supabase
-      .from("contact_messages")
-      .select(MESSAGE_COLUMNS)
-      .order("created_at", { ascending: false })
-      .limit(OVERVIEW_ROWS),
-    Promise.all(
-      windows.map((window) => {
-        const { start, end } = windowBounds(window, timeZone);
-        return countSell("the weekly sell request numbers", start, end);
-      }),
-    ),
-  ]);
+  const [schedule, newSellRequests, recentSellRequests, unread, latestSell, latestMessages, weekCounts] =
+    await Promise.all([
+      schedulePromise,
+      countSell("the number of new sell requests", null, null, "new"),
+      countSell("the number of recent sell requests", recentFrom, null),
+      supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new"),
+      supabase
+        .from("sell_submissions")
+        .select(SELL_LIST_COLUMNS)
+        .order("created_at", { ascending: false })
+        .limit(OVERVIEW_ROWS),
+      supabase
+        .from("contact_messages")
+        .select(MESSAGE_COLUMNS)
+        .order("created_at", { ascending: false })
+        .limit(OVERVIEW_ROWS),
+      Promise.all(
+        windows.map((window) => {
+          const { start, end } = windowBounds(window, timeZone);
+          return countSell("the weekly sell request numbers", start, end);
+        }),
+      ),
+    ]);
 
   if (unread.error) fail("the number of unread messages", unread.error);
   if (latestSell.error) fail("the newest sell requests", latestSell.error);
@@ -476,7 +479,7 @@ export async function getOverview(admin: AdminSession): Promise<Overview> {
 
   return {
     source: "database",
-    ...shared,
+    ...shared(schedule),
     newSellRequests,
     unreadMessages: unread.count ?? 0,
     recentSellRequests,

@@ -1,5 +1,14 @@
 import type { Page } from "@playwright/test";
-import { expect, expectFieldError, honeypot, submitAndWait, test } from "./support/fixtures";
+import {
+  expect,
+  expectFieldError,
+  fillPastMaxLength,
+  formWith,
+  honeypot,
+  mainAlert,
+  submitAndWait,
+  test,
+} from "./support/fixtures";
 
 /** The contact form. Same promises as the sell form: clear errors, an honest answer, nothing typed is lost. */
 
@@ -40,17 +49,17 @@ async function expectStillFilledIn(page: Page) {
 }
 
 async function expectNotConnected(page: Page) {
-  const alert = page.getByRole("alert");
+  const alert = mainAlert(page);
   await expect(alert).toContainText("This was not sent");
   await expect(alert).toContainText("not connected yet, so your message was not sent");
-  const address = await page
+  const address = await formWith(page, "Send message")
     .getByRole("note")
     .filter({ hasText: "This form is not connected yet" })
     .getByRole("link")
     .getAttribute("href");
   expect(address).toMatch(/^mailto:.+@.+/);
   await expect(alert.getByRole("link")).toHaveAttribute("href", address!);
-  await expect(page.getByRole("status").filter({ hasText: "Message sent" })).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("status").filter({ hasText: "Message sent" })).toHaveCount(0);
 }
 
 test.describe("contact form", () => {
@@ -70,7 +79,7 @@ test.describe("contact form", () => {
     const form = fields(page);
     await form.send.click();
 
-    const alert = page.getByRole("alert");
+    const alert = mainAlert(page);
     await expect(alert.getByRole("heading")).toHaveText("3 fields need another look");
     await expect(page.locator("form div[tabindex='-1']").filter({ has: alert })).toBeFocused();
 
@@ -110,10 +119,10 @@ test.describe("contact form", () => {
     await honeypot(page).fill("spam", { force: true });
     await submitAndWait(page, form.send);
 
-    const result = page.getByRole("status").filter({ hasText: "Message sent" });
+    const result = page.getByRole("main").getByRole("status").filter({ hasText: "Message sent" });
     await expect(result).toContainText("Thanks, your message is with us.");
     await expect(result).toBeFocused();
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(mainAlert(page)).toHaveCount(0);
 
     // "Send another message" starts a clean form, with the cursor in the first field.
     await page.getByRole("button", { name: "Send another message" }).click();
@@ -133,11 +142,11 @@ test.describe("contact form with JavaScript switched off", () => {
     const form = fields(page);
     await form.send.click();
 
-    await expect(page.getByRole("alert").getByRole("heading")).toHaveText("3 fields need another look");
+    await expect(mainAlert(page).getByRole("heading")).toHaveText("3 fields need another look");
     await expectFieldError(form.name, /Enter your name\./);
     await expectFieldError(form.email, /Enter your email address\./);
     await expectFieldError(form.message, /Enter your message\./);
-    await expect(page.getByRole("alert").getByRole("link", { name: "Enter your name." })).toHaveAttribute(
+    await expect(mainAlert(page).getByRole("link", { name: "Enter your name." })).toHaveAttribute(
       "href",
       "#contact-name",
     );
@@ -153,15 +162,32 @@ test.describe("contact form with JavaScript switched off", () => {
     await expectStillFilledIn(page);
   });
 
-  test("the server itself refuses text that is too long and a topic that is not on the list", async ({ page }) => {
+  test("the server itself refuses text that is too long, and keeps the topic that was chosen", async ({ page }) => {
     const form = await fillValid(page);
-    await form.name.fill("n".repeat(121));
+    // Past the browser's own maxlength, as a script posting straight to the server would be.
+    await fillPastMaxLength(form.name, "n".repeat(121));
     await form.message.fill("m".repeat(4001));
     await form.send.click();
 
     await expectFieldError(form.name, /Name must be 120 characters or fewer\./);
     await expectFieldError(form.message, /Message must be 4,000 characters or fewer\./);
     await expect(form.topic.locator("option:checked")).toHaveText(VALID.topic);
+    await expect(form.email).toHaveValue(VALID.email);
+  });
+
+  test("the server itself refuses a topic that is not on the list", async ({ page }) => {
+    const form = await fillValid(page);
+    // A script can post any value; add one the list does not offer and pick it.
+    await form.topic.evaluate((select: HTMLSelectElement) => {
+      select.add(new Option("Not a real topic", "not-a-topic", true, true));
+    });
+    await form.send.click();
+
+    await expectFieldError(form.topic, /Choose what your message is about\./);
+    await expect(mainAlert(page).getByRole("heading")).toHaveText("One field needs another look");
+    // Only the four real topics come back, and nothing typed elsewhere is lost.
+    await expect(form.topic.getByRole("option")).toHaveText(TOPICS);
+    await expect(form.message).toHaveValue(VALID.message);
   });
 
   test("a filled spam trap gets the usual thank-you", async ({ page }) => {
@@ -169,9 +195,9 @@ test.describe("contact form with JavaScript switched off", () => {
     await honeypot(page).fill("spam", { force: true });
     await form.send.click();
 
-    await expect(page.getByRole("status").filter({ hasText: "Message sent" })).toContainText(
+    await expect(page.getByRole("main").getByRole("status").filter({ hasText: "Message sent" })).toContainText(
       "Thanks, your message is with us.",
     );
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(mainAlert(page)).toHaveCount(0);
   });
 });

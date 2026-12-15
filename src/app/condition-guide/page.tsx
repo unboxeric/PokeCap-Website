@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { CapBadge } from "@/components/motion/cap-badge";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRightIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
 import { CardArt } from "@/components/cards/card-art";
 import { CheckFigure } from "@/components/content/check-figure";
 import { ContentPage, ContentSection, type RelatedLink, type TocEntry } from "@/components/content/content-page";
@@ -73,8 +74,11 @@ function GradeScale() {
     <div>
       <ol role="list" className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5 sm:gap-x-4">
         {conditionDetails.map((grade) => (
-          <li key={grade.code} className="relative flex flex-col items-center gap-2 text-center">
-            <WornCard name={grade.label} wear={grade.wear} className="w-full max-w-36" />
+          <li key={grade.code} className="grade-tile relative flex flex-col items-center gap-2 text-center">
+            {/* Lifts and leans on hover or focus (`.grade-tile` in globals.css); still under reduced motion. */}
+            <div className="grade-tile-card w-full max-w-36">
+              <WornCard name={grade.label} wear={grade.wear} className="w-full" />
+            </div>
             <Chip tone={gradeTones[grade.code]} aria-hidden="true">
               {grade.code}
             </Chip>
@@ -162,6 +166,11 @@ export default function ConditionGuidePage() {
   return (
     <ContentPage
       title="Pokémon card condition guide"
+      badge={
+        <CapBadge tone="caramel" tilt={-10}>
+          <MagnifyingGlassIcon weight="duotone" />
+        </CapBadge>
+      }
       lede={`Condition is one of the things an offer from ${siteConfig.name} depends on most. This guide shows how to check your own cards and how to describe what you find.`}
       toc={toc}
       related={related}

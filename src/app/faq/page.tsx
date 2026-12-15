@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { HandCoinsIcon, LockKeyIcon, MagnifyingGlassIcon, MapPinIcon, QuestionIcon } from "@phosphor-icons/react/dist/ssr";
+import { CapBadge } from "@/components/motion/cap-badge";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { ContentPage, ContentSection, type RelatedLink } from "@/components/content/content-page";
 import { FaqAccordion, type FaqAccordionGroup } from "@/components/content/faq-accordion";
@@ -16,10 +19,35 @@ export const metadata: Metadata = pageMetadata({
   path: "/faq",
 });
 
+/** A little bottle cap sticker beside each group's heading, so the groups are easy to tell apart at a glance. */
+const groupIcons: Record<string, ReactNode> = {
+  selling: (
+    <CapBadge size="sm" tone="caramel" tilt={-10}>
+      <HandCoinsIcon weight="duotone" />
+    </CapBadge>
+  ),
+  describing: (
+    <CapBadge size="sm" tone="aqua" tilt={8}>
+      <MagnifyingGlassIcon weight="duotone" />
+    </CapBadge>
+  ),
+  shows: (
+    <CapBadge size="sm" tone="butter" tilt={-6}>
+      <MapPinIcon weight="duotone" />
+    </CapBadge>
+  ),
+  website: (
+    <CapBadge size="sm" tone="leaf" tilt={10}>
+      <LockKeyIcon weight="duotone" />
+    </CapBadge>
+  ),
+};
+
 /** The answers are turned into HTML here, on the server, and handed to the accordion ready to show. */
 const groups: readonly FaqAccordionGroup[] = faqGroups.map((group) => ({
   id: group.id,
   title: group.title,
+  icon: groupIcons[group.id],
   items: group.items.map((item) => ({
     id: item.id,
     question: item.question,
@@ -41,6 +69,11 @@ export default function FaqPage() {
   return (
     <ContentPage
       title="Questions and answers"
+      badge={
+        <CapBadge tone="aqua" tilt={10}>
+          <QuestionIcon weight="bold" />
+        </CapBadge>
+      }
       lede={`The things people ask before they sell cards to us, or before they meet us at a show or a meetup in ${siteConfig.location.city}. Pick a question to see its answer.`}
       toc={faqGroups.map(({ id, title }) => ({ id, title }))}
       related={related}

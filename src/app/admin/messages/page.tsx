@@ -40,8 +40,8 @@ export default function MessagesPage({ searchParams }: { searchParams: SearchPar
 }
 
 async function Messages({ searchParams }: { searchParams: SearchParams }) {
-  const admin = await adminPage(PATH);
-  const query = await searchParams;
+  // Independent, so both are read at once.
+  const [admin, query] = await Promise.all([adminPage(PATH), searchParams]);
   const wanted = firstValue(query.status);
   const status = isMessageStatus(wanted) ? wanted : null;
   const listing = await listMessages(admin, { status, page: parsePage(query.page) });

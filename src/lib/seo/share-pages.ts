@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { buyHeading } from "@/content/buy";
-import { guide } from "@/content/guides/registry";
+import { guide, guidePath, guides } from "@/content/guides/registry";
 
 /**
  * The words on each page's own share image, and the matching description
@@ -31,3 +31,14 @@ export const SHARE_PAGES = {
 export function guideSharePage(slug: string): SharePage {
   return card(guide(slug).heading);
 }
+
+/**
+ * Pages with an opengraph-image.tsx file in their own folder. The home page
+ * counts: the site's own image sits in its folder (src/app). Keep this in
+ * step with the files; a unit test checks the two agree.
+ */
+export const PAGES_WITH_OWN_SHARE_IMAGE: ReadonlySet<string> = new Set([
+  "/",
+  ...Object.keys(SHARE_PAGES),
+  ...guides.map((entry) => guidePath(entry.slug)),
+]);

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { SignIn } from "@clerk/nextjs";
 import { AuthLoading, AuthScreen } from "@/components/auth/auth-screen";
 import { ClerkBoundary } from "@/components/auth/clerk-boundary";
 import { SignInOffNotice } from "@/components/auth/sign-in-off-notice";
+import { BackDoorArt, doorFrameClass } from "@/components/motion/action-sticker-art";
 import { SIGN_IN_PATH, returnPathFrom } from "@/lib/auth/paths";
 import { getSession } from "@/lib/auth/session";
 import { serverFeatures } from "@/lib/env.server";
@@ -27,17 +28,41 @@ type SearchParams = Promise<{ redirect_url?: string | string[] }>;
  * components cannot be rendered without them.
  */
 export default function SignInPage({ searchParams }: { searchParams: SearchParams }) {
-  if (!serverFeatures.clerk) return <SignInOffNotice />;
+  if (!serverFeatures.clerk) {
+    return (
+      <BackRoom>
+        <SignInOffNotice />
+      </BackRoom>
+    );
+  }
 
   return (
-    <ClerkBoundary>
-      <AuthScreen>
-        {/* The address and the session are only known per request, so this part streams in. */}
-        <Suspense fallback={<AuthLoading />}>
-          <SignInForm searchParams={searchParams} />
-        </Suspense>
-      </AuthScreen>
-    </ClerkBoundary>
+    <BackRoom>
+      <ClerkBoundary>
+        <AuthScreen>
+          {/* The address and the session are only known per request, so this part streams in. */}
+          <Suspense fallback={<AuthLoading />}>
+            <SignInForm searchParams={searchParams} />
+          </Suspense>
+        </AuthScreen>
+      </ClerkBoundary>
+    </BackRoom>
+  );
+}
+
+/**
+ * The visual frame: sign-in is the door to PokeCap's back room, so a door
+ * (which opens a crack under the pointer) stands above whatever is inside.
+ * Decoration only; the form or notice below carries the page's heading.
+ */
+function BackRoom({ children }: { children: ReactNode }) {
+  return (
+    <div className={`relative ${doorFrameClass}`}>
+      <div className="shell flex justify-center pt-8 sm:pt-12">
+        <BackDoorArt className="w-28 sm:w-32" />
+      </div>
+      <div className="-mt-6 sm:-mt-8">{children}</div>
+    </div>
   );
 }
 

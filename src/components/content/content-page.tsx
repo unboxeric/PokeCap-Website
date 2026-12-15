@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRightIcon, NotePencilIcon } from "@phosphor-icons/react/dist/ssr";
 import { PuffText } from "@/components/brand/puff-text";
+import { SquiggleRule } from "@/components/motion/squiggle-rule";
 import { siteConfig } from "@/config/site";
 import { formatPolicyDate } from "@/content/facts";
 import type { Block } from "@/content/rich-text";
@@ -40,6 +41,8 @@ interface ContentPageProps {
   meta?: ReactNode;
   /** Decorative artwork shown beside the title on wide screens. */
   art?: ReactNode;
+  /** A small decorative sticker stuck to the corner of the title, such as a <CapBadge>. Hidden from screen readers. */
+  badge?: ReactNode;
   /** Links to other pages, shown at the foot of the page. */
   related?: readonly RelatedLink[];
   /** The trail back to the home page, shown above the title: pass <Breadcrumbs trail={...} />. */
@@ -47,15 +50,18 @@ interface ContentPageProps {
   children: ReactNode;
 }
 
-export function ContentPage({ title, lede, toc, meta, art, related, breadcrumbs, children }: ContentPageProps) {
+export function ContentPage({ title, lede, toc, meta, art, badge, related, breadcrumbs, children }: ContentPageProps) {
   const hasToc = Boolean(toc && toc.length > 0);
 
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       {breadcrumbs ? <div className="mb-4 sm:mb-6">{breadcrumbs}</div> : null}
       <header className={cn(art && "grid grid-cols-1 items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto]")}>
-        <div className="min-w-0">
+        <div className="page-title relative min-w-0">
+          {/* Floats so a long title wraps around the sticker instead of running under it. */}
+          {badge ? <div className="page-title-badge float-right mb-2 ml-3 sm:mr-2">{badge}</div> : null}
           <PuffText as="h1" text={title} animate className="display-lg" />
+          <SquiggleRule className="page-title-rule clear-both mt-4" />
           <p className="lede mt-5">{lede}</p>
           {meta ? <div className="mt-5 flex flex-col items-start gap-3">{meta}</div> : null}
         </div>
@@ -81,7 +87,7 @@ export function ContentPage({ title, lede, toc, meta, art, related, breadcrumbs,
 /** "On this page": jump links to each section. */
 export function OnThisPage({ entries, className }: { entries: readonly TocEntry[]; className?: string }) {
   return (
-    <nav aria-labelledby="on-this-page-heading" className={cn("sticker sticker-flat bg-foam p-5", className)}>
+    <nav aria-labelledby="on-this-page-heading" className={cn("toc-card sticker sticker-flat bg-foam p-5", className)}>
       <h2 id="on-this-page-heading" className="display-sm">
         On this page
       </h2>
@@ -139,7 +145,7 @@ export function RelatedPages({ links, heading = "Keep reading" }: { links: reado
         {links.map((item) => (
           <li
             key={item.href}
-            className="sticker sticker-flat relative flex flex-col gap-1 p-5 transition-colors hover:bg-foam"
+            className="related-tile sticker sticker-flat relative flex flex-col gap-1 p-5 hover:bg-foam"
           >
             {/* The link's ::after covers the whole tile, so the tile is one big target with one accessible name. */}
             <Link
@@ -147,7 +153,11 @@ export function RelatedPages({ links, heading = "Keep reading" }: { links: reado
               className="display-sm flex items-center justify-between gap-3 after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-ink"
             >
               {item.label}
-              <ArrowRightIcon aria-hidden="true" weight="bold" className="size-5 shrink-0 text-teal-deep" />
+              <ArrowRightIcon
+                aria-hidden="true"
+                weight="bold"
+                className="related-tile-arrow size-5 shrink-0 text-teal-deep"
+              />
             </Link>
             <p className="text-[0.95rem] text-ink-soft">{item.detail}</p>
           </li>

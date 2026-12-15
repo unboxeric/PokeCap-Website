@@ -707,6 +707,166 @@
   .skip-link:focus-visible {
     top: 1rem;
   }
+  /* ------------------------------------------------------------------------
+   * Crafted details (header, footer, reading pages, 404). Everything here
+   * moves with transform or opacity only, runs once or on hover/focus, and is
+   * stilled by the reduced-motion rule at the end of this file.
+   * --------------------------------------------------------------------- */
+
+  /* Site header: tucks in and floats higher once the page scrolls.
+     HeaderScrollWatch sets data-scrolled; the bar keeps its size, so nothing shifts. */
+  .site-header-bar {
+    transition:
+      transform 0.45s var(--ease-settle),
+      box-shadow 0.45s var(--ease-settle);
+  }
+  .site-header[data-scrolled="true"] .site-header-bar {
+    transform: translateY(-4px) scale(0.985);
+    box-shadow: var(--shadow-sticker), var(--shadow-float);
+  }
+  .site-header-logo {
+    transition: transform 0.35s var(--ease-pop);
+  }
+  .site-header-logo:hover,
+  .site-header-logo:focus-visible {
+    transform: rotate(-3deg) scale(1.05);
+  }
+  .nav-link {
+    display: inline-block;
+    transition:
+      background-color 0.2s ease,
+      transform 0.3s var(--ease-pop);
+  }
+  .nav-link:hover {
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+
+  /* Card backs: a teal back with a bottle cap in the middle and a fine dot weave. */
+  .card-back-face {
+    background:
+      radial-gradient(
+        circle at 50% 50%,
+        var(--color-caramel) 0 17%,
+        var(--color-pine) 17.5% 21%,
+        var(--color-butter) 21.5% 25%,
+        var(--color-pine) 25.5% 28%,
+        transparent 28.5%
+      ),
+      radial-gradient(circle, color-mix(in oklab, var(--color-aqua) 40%, transparent) 0 1.4px, transparent 1.9px) 0 0 / 8px
+        8px,
+      linear-gradient(160deg, var(--color-teal), var(--color-teal-deep));
+  }
+
+  /* Footer: a faint pattern of little caps, like the inside of a binder cover. */
+  .card-back-pattern {
+    background-image:
+      radial-gradient(circle, color-mix(in oklab, var(--color-aqua) 9%, transparent) 0 5px, transparent 5.5px),
+      radial-gradient(circle, color-mix(in oklab, var(--color-caramel) 8%, transparent) 0 3px, transparent 3.5px);
+    background-size: 44px 44px;
+    background-position:
+      0 0,
+      22px 22px;
+  }
+  /* The global ink focus ring would vanish on the ink footer. */
+  .card-back-pattern :focus-visible {
+    outline-color: var(--color-aqua);
+  }
+  .footer-link {
+    transition: transform 0.3s var(--ease-pop);
+  }
+  .footer-link:hover,
+  .footer-link:focus-visible {
+    transform: translateX(4px);
+  }
+  .back-to-top {
+    box-shadow: 0 4px 0 0 var(--color-teal);
+    transition:
+      transform 0.3s var(--ease-pop),
+      box-shadow 0.3s var(--ease-pop);
+  }
+  .back-to-top:hover,
+  .back-to-top:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 0 0 var(--color-teal);
+  }
+  .back-to-top-arrow {
+    transition: transform 0.3s var(--ease-pop);
+  }
+  .back-to-top:hover .back-to-top-arrow {
+    transform: translateY(-2px);
+  }
+
+  /* Bottle cap badges: stuck on at a tilt, with a springy twist on hover. */
+  .cap-badge {
+    transform: rotate(var(--cap-tilt, -8deg));
+    transition: transform 0.45s var(--ease-pop);
+  }
+  .cap-badge:hover,
+  .group:hover .cap-badge,
+  .page-title:hover .cap-badge {
+    transform: rotate(calc(var(--cap-tilt, -8deg) + 16deg)) scale(1.07);
+  }
+  /* The title sticker pops on once as the page opens. */
+  .page-title-badge {
+    animation: cap-stick 0.7s var(--ease-pop) 0.25s both;
+  }
+
+  /* "Keep reading" tiles lift off the page like a sticker being peeled. */
+  .related-tile {
+    transition:
+      background-color 0.2s ease,
+      transform 0.35s var(--ease-pop),
+      box-shadow 0.35s var(--ease-pop);
+  }
+  .related-tile:hover,
+  .related-tile:focus-within {
+    transform: translate(-2px, -3px) rotate(-0.6deg);
+    box-shadow: var(--shadow-sticker);
+  }
+  .related-tile-arrow {
+    transition: transform 0.35s var(--ease-pop);
+  }
+  .related-tile:hover .related-tile-arrow,
+  .related-tile:focus-within .related-tile-arrow {
+    transform: translateX(4px);
+  }
+
+  /* Condition guide: each grade's card leans out of the row on hover or focus. */
+  .grade-tile-card {
+    transform-origin: 50% 90%;
+    transition: transform 0.4s var(--ease-pop);
+  }
+  .grade-tile:hover .grade-tile-card,
+  .grade-tile:focus-within .grade-tile-card {
+    transform: translateY(-6px) rotate(-3deg) scale(1.04);
+  }
+  .grade-tile:nth-child(even):hover .grade-tile-card,
+  .grade-tile:nth-child(even):focus-within .grade-tile-card {
+    transform: translateY(-6px) rotate(3deg) scale(1.04);
+  }
+
+  /* 404: the middle card arrives face down and turns over once. */
+  .lost-card-stage {
+    perspective: 700px;
+  }
+  .lost-card {
+    transform-style: preserve-3d;
+    animation: lost-card-turn 1.1s var(--ease-settle) 0.35s both;
+  }
+  .lost-card-face,
+  .lost-card-back {
+    backface-visibility: hidden;
+  }
+  .lost-card-back {
+    transform: rotateY(180deg);
+  }
+  .lost-peek {
+    transition: translate 0.45s var(--ease-pop);
+  }
+  .lost-binder:hover .lost-peek {
+    translate: 8px -12px;
+  }
+
 }
 
 @layer utilities {
@@ -778,5 +938,28 @@ html {
   .holo-glare,
   .glass::before {
     display: none;
+  }
+}
+
+/* Keyframes for the crafted details above. */
+@keyframes cap-stick {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-40deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lost-card-turn {
+  from {
+    transform: rotateY(180deg) translateY(-12px);
+  }
+  65% {
+    transform: rotateY(-14deg) translateY(-4px);
+  }
+  to {
+    transform: none;
   }
 }

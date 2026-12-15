@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { PAGES_WITH_OWN_SHARE_IMAGE } from "./share-pages";
 
 /**
  * The metadata every public page needs, built the same way everywhere:
@@ -16,10 +17,11 @@ import { siteConfig } from "@/config/site";
  * inherits the home page's share title. Going through here gives each page
  * its own share title, description and address.
  *
- * The share IMAGE is deliberately not set here. It comes from the nearest
- * `opengraph-image.tsx` file (the page's own folder first, then its parents,
- * up to src/app/opengraph-image.tsx). Naming an image in `openGraph.images`
- * would override a page's own image file, so this helper never does.
+ * The share image: a page with its own `opengraph-image.tsx` file (listed in
+ * src/lib/seo/share-pages.ts) gets that file's image, so the helper names no
+ * image for it (a named image would override the file). Every other page is
+ * given the site's own image, src/app/opengraph-image.tsx, by name: once a
+ * page sets `openGraph`, Next.js no longer passes the parent's image down.
  */
 export interface PageMetadataInput {
   /** Shown in the browser tab and search results. " | PokeCap" is added unless `absoluteTitle` is true. */
@@ -46,14 +48,19 @@ export function fullTitle(input: Pick<PageMetadataInput, "title" | "absoluteTitl
   return input.absoluteTitle ? input.title : `${input.title} | ${siteConfig.name}`;
 }
 
+/** The site's own share image (src/app/opengraph-image.tsx), as Next.js serves it. */
+const SITE_SHARE_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: siteConfig.shareImageAlt };
+
 export function pageMetadata(input: PageMetadataInput): Metadata {
   const title = fullTitle(input);
+  const ownImage = PAGES_WITH_OWN_SHARE_IMAGE.has(input.path);
   const base = {
     siteName: siteConfig.name,
     locale: "en_CA",
     url: input.path,
     title,
     description: input.description,
+    ...(ownImage ? {} : { images: [SITE_SHARE_IMAGE] }),
   };
 
   return {
@@ -69,7 +76,12 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
             ...(input.updated ? { modifiedTime: input.updated } : {}),
           }
         : { ...base, type: "website" },
-    // No `images` here either: Next.js uses the page's Open Graph image for the X/Twitter card too.
-    twitter: { card: "summary_large_image", title, description: input.description },
+    // X/Twitter card: the same image as Open Graph. For a page with its own image file Next.js fills it in.
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: input.description,
+      ...(ownImage ? {} : { images: [SITE_SHARE_IMAGE] }),
+    },
   };
 }

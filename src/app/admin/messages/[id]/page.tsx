@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArchiveIcon, EnvelopeOpenIcon, EnvelopeSimpleIcon, SparkleIcon } from "@phosphor-icons/react/dist/ssr";
-import { ActionButton } from "@/components/admin/action-button";
+import { ActionForm, ActionSubmit } from "@/components/admin/action-button";
 import { AdminLoading } from "@/components/admin/admin-shell";
 import { DeleteControl } from "@/components/admin/delete-control";
 import { Detail, DetailList } from "@/components/admin/detail-list";
@@ -91,39 +91,34 @@ async function Message({ params }: { params: Params }) {
           </FormSection>
 
           <FormSection title="Keep track" description={MESSAGE_STATUS_INFO[message.status].hint}>
-            <div className="flex flex-wrap items-start gap-2.5">
-              {message.status !== "read" ? (
-                <ActionButton
-                  action={setMessageStatus}
-                  fields={{ id: message.id, status: "read" }}
-                  pendingLabel="Saving"
-                  tone={message.status === "new" ? "aqua" : "paper"}
-                >
-                  <EnvelopeOpenIcon aria-hidden="true" weight="bold" className="size-4" />
-                  {message.status === "archived" ? "Move back to read" : "Mark as read"}
-                </ActionButton>
-              ) : null}
-              {message.status !== "archived" ? (
-                <ActionButton
-                  action={setMessageStatus}
-                  fields={{ id: message.id, status: "archived" }}
-                  pendingLabel="Saving"
-                >
-                  <ArchiveIcon aria-hidden="true" weight="bold" className="size-4" />
-                  Archive
-                </ActionButton>
-              ) : null}
-              {message.status !== "new" ? (
-                <ActionButton
-                  action={setMessageStatus}
-                  fields={{ id: message.id, status: "new" }}
-                  pendingLabel="Saving"
-                >
-                  <SparkleIcon aria-hidden="true" weight="bold" className="size-4" />
-                  Mark as new
-                </ActionButton>
-              ) : null}
-            </div>
+            {/* One form for all three, so the answer is still read out after the button pressed has gone. */}
+            <ActionForm action={setMessageStatus} fields={{ id: message.id }}>
+              <div className="flex flex-wrap items-start gap-2.5">
+                {message.status !== "read" ? (
+                  <ActionSubmit
+                    name="status"
+                    value="read"
+                    pendingLabel="Saving"
+                    tone={message.status === "new" ? "aqua" : "paper"}
+                  >
+                    <EnvelopeOpenIcon aria-hidden="true" weight="bold" className="size-4" />
+                    {message.status === "archived" ? "Move back to read" : "Mark as read"}
+                  </ActionSubmit>
+                ) : null}
+                {message.status !== "archived" ? (
+                  <ActionSubmit name="status" value="archived" pendingLabel="Saving">
+                    <ArchiveIcon aria-hidden="true" weight="bold" className="size-4" />
+                    Archive
+                  </ActionSubmit>
+                ) : null}
+                {message.status !== "new" ? (
+                  <ActionSubmit name="status" value="new" pendingLabel="Saving">
+                    <SparkleIcon aria-hidden="true" weight="bold" className="size-4" />
+                    Mark as new
+                  </ActionSubmit>
+                ) : null}
+              </div>
+            </ActionForm>
           </FormSection>
 
           <FormSection title="Delete this message" description="Removes it for good." tone="danger">

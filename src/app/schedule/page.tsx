@@ -5,6 +5,8 @@ import { HandshakeIcon, MapPinIcon, StorefrontIcon } from "@phosphor-icons/react
 import { PuffText } from "@/components/brand/puff-text";
 import { ScheduleEmpty } from "@/components/schedule/schedule-empty";
 import { ScheduleList } from "@/components/schedule/schedule-list";
+import { NextShowCountdown } from "@/components/schedule/next-show-countdown";
+import { ActionDivider, CalendarStripArt, tileClass, wiggleClass } from "@/components/motion/action-sticker-art";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -65,13 +67,19 @@ export default async function SchedulePage() {
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       <Breadcrumbs trail={[{ label: "Show schedule", path: "/schedule" }]} className="mb-4 sm:mb-6" />
-      <header>
-        <PuffText as="h1" text="Card show schedule" animate className="display-lg" />
-        <p className="lede mt-5">
-          The shows and markets around {city} where we have a table next. Come and say hello, buy in person, and bring
-          any cards you would like an offer on.
-        </p>
+      <header className="grid grid-cols-1 items-center gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          <PuffText as="h1" text="Card show schedule" animate className="display-lg" />
+          <p className="lede mt-5">
+            The shows and markets around {city} where we have a table next. Come and say hello, buy in person, and bring
+            any cards you would like an offer on.
+          </p>
+          <NextShowCountdown events={events} today={today} className="mt-6" />
+        </div>
+        <CalendarStripArt className="mx-auto w-full max-w-[19rem] lg:w-[22rem] lg:max-w-none" />
       </header>
+
+      <ActionDivider className="mt-10 sm:mt-12" />
 
       <div className="mt-10 grid grid-cols-1 items-start gap-x-12 gap-y-14 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {events.length > 0 ? (
@@ -85,8 +93,13 @@ export default async function SchedulePage() {
               </h2>
               <ul className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
                 {betweenShows.map(({ Icon, title, body, href, label }) => (
-                  <li key={title} className="sticker sticker-flat flex flex-col items-start p-5">
-                    <Icon aria-hidden="true" weight="duotone" className="size-9 text-teal-deep" />
+                  <li key={title} className={`sticker sticker-flat flex flex-col items-start p-5 ${tileClass}`}>
+                    <span
+                      aria-hidden="true"
+                      className={`grid size-14 place-items-center rounded-full border-[length:var(--outline-width)] border-pine bg-aqua ${wiggleClass}`}
+                    >
+                      <Icon weight="duotone" className="size-8 text-ink" />
+                    </span>
                     <h3 className="display-sm mt-3">{title}</h3>
                     <p className="mt-1 mb-3 text-ink-soft">{body}</p>
                     <Link href={href} className="link mt-auto inline-flex min-h-11 items-center">

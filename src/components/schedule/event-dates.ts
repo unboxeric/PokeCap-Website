@@ -121,3 +121,14 @@ export function groupByMonth<T extends EventDates>(events: readonly T[], locale:
   }
   return groups;
 }
+
+/**
+ * Whole days from `today` until the event starts: 0 when it starts today
+ * (or has already started), null when either date is not a real date.
+ */
+export function daysUntil(event: EventDates, today: string): number | null {
+  const now = dayNumber(today);
+  const start = dayNumber(event.startsOn);
+  if (now === null || start === null) return null;
+  return Math.max(0, start - now);
+}

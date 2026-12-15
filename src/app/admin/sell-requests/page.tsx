@@ -40,8 +40,8 @@ export default function SellRequestsPage({ searchParams }: { searchParams: Searc
 }
 
 async function SellRequests({ searchParams }: { searchParams: SearchParams }) {
-  const admin = await adminPage(PATH);
-  const query = await searchParams;
+  // Independent, so both are read at once.
+  const [admin, query] = await Promise.all([adminPage(PATH), searchParams]);
   // Only a status from the fixed list narrows the list; anything else in the address is ignored.
   const wanted = firstValue(query.status);
   const status = isSubmissionStatus(wanted) ? wanted : null;

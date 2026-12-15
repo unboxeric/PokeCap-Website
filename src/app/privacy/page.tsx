@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr";
+import { CapBadge } from "@/components/motion/cap-badge";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import {
   ContentPage,
@@ -40,6 +42,11 @@ export default function PrivacyPage() {
   return (
     <ContentPage
       title="Privacy policy"
+      badge={
+        <CapBadge tone="leaf" tilt={-8}>
+          <ShieldCheckIcon weight="duotone" />
+        </CapBadge>
+      }
       lede={`This page explains, in plain words, what the ${siteConfig.name} website knows about you, why, and who else handles it.`}
       meta={<PolicyMeta />}
       toc={toc}

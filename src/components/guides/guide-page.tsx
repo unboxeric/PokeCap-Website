@@ -51,6 +51,8 @@
  */
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { BookOpenTextIcon } from "@phosphor-icons/react/dist/ssr";
+import { CapBadge } from "@/components/motion/cap-badge";
 import { ContentPage, ContentSection, type RelatedLink, type TocEntry } from "@/components/content/content-page";
 import { JsonLd } from "@/components/content/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
@@ -148,6 +150,11 @@ export function GuidePage({ slug, lede, toc, related, crumb, art, sell, children
     <>
       <ContentPage
         title={entry.heading}
+        badge={
+          <CapBadge tone="bluebell" tilt={-8}>
+            <BookOpenTextIcon weight="duotone" />
+          </CapBadge>
+        }
         lede={lede}
         toc={toc}
         art={art}

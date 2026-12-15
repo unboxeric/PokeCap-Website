@@ -14,9 +14,13 @@ import { PuffText } from "@/components/brand/puff-text";
 import { JumpLink } from "@/components/forms/jump-link";
 import { SellForm } from "@/components/forms/sell-form";
 import { JsonLd } from "@/components/content/json-ld";
+import { BottleCap, type CapTone } from "@/components/home/bottle-cap";
+import { ActionSleeve } from "@/components/motion/action-sleeve";
+import { ActionDivider, binderClass, tileClass, wiggleClass } from "@/components/motion/action-sticker-art";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
+import { cardExamples } from "@/data/card-examples";
 import { facts, joinWithOr } from "@/content/facts";
 import { guide, guidePath } from "@/content/guides/registry";
 import { publicEnv } from "@/lib/env";
@@ -160,43 +164,54 @@ function goodToKnow(): { term: string; detail: string }[] {
   return items;
 }
 
+/** One colour per step's bottle cap, so the four read as a row of different caps. */
+const stepCaps: readonly CapTone[] = ["aqua", "butter", "bluebell", "caramel"];
+
 export default function SellPage() {
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       <Breadcrumbs trail={[{ label: "Sell us your cards", path: "/sell" }]} className="mb-4 sm:mb-6" />
       {/* Tells search engines what this page offers: PokeCap buys cards in Ottawa. */}
       <JsonLd data={buyingServiceJsonLd(publicEnv.siteUrl)} />
-      <header>
-        <PuffText as="h1" text="Sell your Pokémon cards in Ottawa" animate className="display-lg" />
-        <p className="lede mt-5">
-          Clearing out a binder, or parting with one special card? Tell us what you have. We take a look, reply by
-          email, and you decide what happens next.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <JumpLink targetId="sell-form" focusId="sell-form-heading" tone="lagoon" size="lg">
-            Start your request
-          </JumpLink>
-          <ButtonLink href="/schedule" tone="paper" size="lg">
-            Find us at a show
-          </ButtonLink>
+      <header className="grid grid-cols-1 items-center gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          <PuffText as="h1" text="Sell your Pokémon cards in Ottawa" animate className="display-lg" />
+          <p className="lede mt-5">
+            Clearing out a binder, or parting with one special card? Tell us what you have. We take a look, reply by
+            email, and you decide what happens next.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <JumpLink targetId="sell-form" focusId="sell-form-heading" tone="lagoon" size="lg">
+              Start your request
+            </JumpLink>
+            <ButtonLink href="/schedule" tone="paper" size="lg">
+              Find us at a show
+            </ButtonLink>
+          </div>
         </div>
+        {cardExamples[0] ? <ActionSleeve card={cardExamples[0]} className="hidden md:block" /> : null}
       </header>
 
-      <section aria-labelledby="sell-steps-heading" className="mt-16">
+      <ActionDivider className="mt-12" />
+
+      <section aria-labelledby="sell-steps-heading" className="mt-12">
         <h2 id="sell-steps-heading" className="display-md">
           How selling to us works
         </h2>
         {/* role="list" keeps the list announced as a list in Safari once the default numbers are styled away. */}
         <ol role="list" className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => (
-            <li key={step.title} className="sticker flex flex-col p-5">
-              <span
-                aria-hidden="true"
-                className="flex size-11 items-center justify-center rounded-full border-[length:var(--outline-width)] border-pine bg-aqua font-display text-xl font-bold"
-              >
-                {index + 1}
+            <li key={step.title} className={`sticker relative flex flex-col p-5 pt-4 ${tileClass}`}>
+              <span className={`-ml-1 inline-flex ${wiggleClass}`}>
+                <BottleCap
+                  tone={stepCaps[index % stepCaps.length]}
+                  cocoa={stepCaps[index % stepCaps.length] === "caramel"}
+                  className="w-16"
+                >
+                  <span className="font-display text-2xl font-bold text-ink">{index + 1}</span>
+                </BottleCap>
               </span>
-              <h3 className="display-sm mt-4">
+              <h3 className="display-sm mt-3">
                 <span className="visually-hidden">Step {index + 1}: </span>
                 {step.title}
               </h3>
@@ -216,8 +231,13 @@ export default function SellPage() {
         </p>
         <ul className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {buying.map(({ Icon, title, body }) => (
-            <li key={title} className="flex gap-3">
-              <Icon aria-hidden="true" weight="duotone" className="mt-0.5 size-8 shrink-0 text-teal-deep" />
+            <li key={title} className={`flex gap-3 ${tileClass}`}>
+              <span
+                aria-hidden="true"
+                className={`grid size-12 shrink-0 place-items-center rounded-2xl border-[length:var(--outline-width)] border-pine bg-paper shadow-[var(--shadow-sticker-sm)] ${wiggleClass}`}
+              >
+                <Icon weight="duotone" className="size-7 text-teal-deep" />
+              </span>
               <div className="min-w-0">
                 <h3 className="display-sm">{title}</h3>
                 <p className="mt-1 text-ink-soft">{body}</p>
@@ -237,8 +257,16 @@ export default function SellPage() {
         </p>
         <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
           {inPersonWays.map(({ Icon, title, body, href, label }) => (
-            <li key={title} className="sticker sticker-flat flex flex-col items-start bg-foam p-5 sm:p-6">
-              <Icon aria-hidden="true" weight="duotone" className="size-9 text-teal-deep" />
+            <li
+              key={title}
+              className={`sticker sticker-flat flex flex-col items-start bg-foam p-5 sm:p-6 ${tileClass}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`grid size-14 place-items-center rounded-full border-[length:var(--outline-width)] border-pine bg-butter ${wiggleClass}`}
+              >
+                <Icon weight="duotone" className="size-8 text-ink" />
+              </span>
               <h3 className="display-sm mt-3">{title}</h3>
               <p className="mt-1 mb-3 text-ink-soft">{body}</p>
               {/* A plain <a> for the jump to the form on this page; Link for another page. */}
@@ -256,8 +284,14 @@ export default function SellPage() {
         </ul>
       </section>
 
-      <div className="mt-16 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
-        <section id="sell-form" aria-labelledby="sell-form-heading" className="sticker scroll-mt-28 p-5 sm:p-8">
+      <ActionDivider tone="cocoa" className="mt-14" />
+
+      <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
+        <section
+          id="sell-form"
+          aria-labelledby="sell-form-heading"
+          className={`sticker scroll-mt-28 py-5 pr-5 pl-12 sm:py-8 sm:pr-8 sm:pl-16 ${binderClass}`}
+        >
           {/* tabIndex -1: "Start your request" at the top of the page moves keyboard focus here. */}
           <h2 id="sell-form-heading" tabIndex={-1} className="display-md mb-5">
             Tell us about your cards

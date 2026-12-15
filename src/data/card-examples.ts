@@ -152,8 +152,19 @@ export const moreCardExamples: readonly CardExample[] = [
   },
 ] as const;
 
-/** The owner's five, then the extra variety: every example card, in the order the home page shows them. */
-export const allCardExamples: readonly CardExample[] = [...cardExamples, ...moreCardExamples];
+/**
+ * Every example card, in the order the home and about pages show them: the
+ * owner's five and the extra variety taken in turn, so the first few cards
+ * on screen already mix eras and languages.
+ */
+export const allCardExamples: readonly CardExample[] = [
+  ...cardExamples.flatMap((card, index) => {
+    const extra = moreCardExamples[index];
+    return extra ? [card, extra] : [card];
+  }),
+  // Any extras beyond the owner's five go at the end.
+  ...moreCardExamples.slice(cardExamples.length),
+];
 
 /** The small label shown with a card: its language if it is not English, otherwise its badge or kind. */
 export function cardBadge(card: CardExample): string {

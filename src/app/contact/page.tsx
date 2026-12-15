@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { PuffText } from "@/components/brand/puff-text";
 import { ContactForm } from "@/components/forms/contact-form";
+import { ActionDivider, MailboxArt, foilClass, tileClass, wiggleClass } from "@/components/motion/action-sticker-art";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@/config/site";
 import { socialProfiles } from "@/content/facts";
@@ -38,18 +39,21 @@ const shortcuts = [
     href: "/sell",
     Icon: CardsThreeIcon,
     title: "Have cards to sell?",
+    badge: "bg-aqua",
     detail: "The sell form asks for what we need to make you an offer.",
   },
   {
     href: "/schedule",
     Icon: CalendarDotsIcon,
     title: "Looking for us in person?",
+    badge: "bg-butter",
     detail: "The vending schedule lists the shows where we have a table next.",
   },
   {
     href: "/buy",
     Icon: StorefrontIcon,
     title: "Want to buy cards?",
+    badge: "bg-bluebell",
     detail: "We sell in person at shows and meetups. Here is how it works.",
   },
 ] as const;
@@ -80,28 +84,35 @@ export default function ContactPage() {
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       <Breadcrumbs trail={[{ label: "Contact", path: "/contact" }]} className="mb-4 sm:mb-6" />
-      <header>
-        <PuffText as="h1" text="Get in touch" animate className="display-lg" />
-        <p className="lede mt-5">
-          Ask us about selling your cards, buying from us, a show we are vending at or a meetup in{" "}
-          {siteConfig.location.city}. We reply{" "}
-          {responseTime}.
-        </p>
+      <header className="grid grid-cols-1 items-center gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="min-w-0">
+          <PuffText as="h1" text="Get in touch" animate className="display-lg" />
+          <p className="lede mt-5">
+            Ask us about selling your cards, buying from us, a show we are vending at or a meetup in{" "}
+            {siteConfig.location.city}. We reply {responseTime}.
+          </p>
+        </div>
+        <MailboxArt className="mx-auto w-40 sm:w-48 md:w-52" />
       </header>
 
-      <section aria-labelledby="contact-shortcuts-heading" className="mt-8">
+      <section aria-labelledby="contact-shortcuts-heading" className="mt-10">
         <h2 id="contact-shortcuts-heading" className="visually-hidden">
           Quicker ways to get what you need
         </h2>
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {shortcuts.map(({ href, Icon, title, detail }) => (
+          {shortcuts.map(({ href, Icon, title, detail, badge }) => (
             <li key={href} className="flex">
               {/* The whole card is one link, so it is one big target and one stop for the Tab key. */}
               <Link
                 href={href}
-                className="group sticker sticker-flat flex w-full items-center gap-4 bg-foam p-4 no-underline transition-transform duration-150 hover:-translate-y-0.5 sm:p-5"
+                className={`group sticker flex w-full items-center gap-4 bg-paper p-4 no-underline sm:p-5 ${tileClass} ${foilClass}`}
               >
-                <Icon aria-hidden="true" weight="duotone" className="size-9 shrink-0 text-teal-deep" />
+                <span
+                  aria-hidden="true"
+                  className={`grid size-14 shrink-0 place-items-center rounded-full border-[length:var(--outline-width)] border-pine ${badge} ${wiggleClass}`}
+                >
+                  <Icon weight="duotone" className="size-8 text-ink" />
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="display-sm block">{title}</span>
                   <span className="mt-1 block text-ink-soft">{detail}</span>
@@ -116,6 +127,8 @@ export default function ContactPage() {
           ))}
         </ul>
       </section>
+
+      <ActionDivider className="mt-12" />
 
       <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
         <section aria-labelledby="contact-form-heading" className="sticker p-5 sm:p-8">

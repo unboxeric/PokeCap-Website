@@ -11,10 +11,10 @@ export const metadata: Metadata = {
   description: `That page is not on the ${siteConfig.name} website. Head back to the home page, or tell us what you were looking for.`,
 };
 
-/** The other ways back in, for people who were not looking for the home page or the sell form. */
 /** A real card (Gengar ex, a ghost) peeks out of the binder where the page should be. Decoration only. */
 const peekingCard = cardExamples.find((card) => card.id === "gengar-ex-firered-leafgreen") ?? cardExamples[0];
 
+/** The other ways back in, for people who were not looking for the home page or the sell form. */
 const otherPlaces = [
   { href: "/buy", label: "Buy from us" },
   { href: "/schedule", label: "Vending schedule" },
@@ -34,14 +34,14 @@ export default function NotFound() {
     <div className="shell py-14 sm:py-20">
       <div className="sticker mx-auto flex max-w-2xl flex-col items-center px-6 py-12 text-center sm:px-10">
         {/* An empty binder pocket where the page should have been: decoration only. */}
-        <div aria-hidden="true" className="relative mb-8 h-40 w-64">
+        <div aria-hidden="true" className="lost-binder relative mb-8 h-40 w-64">
           <div
             className="absolute top-3 left-1/2 aspect-[63/88] w-24 origin-bottom rounded-[0.6rem] border-[2.5px] border-dashed border-pine/45 bg-white/60"
             style={{ transform: "translateX(-50%) rotate(-16deg) translateX(-54px)" }}
           />
           {peekingCard ? (
             <div
-              className="absolute top-3 left-1/2 aspect-[63/88] w-24 origin-bottom overflow-hidden rounded-[0.6rem] border-[length:var(--outline-width)] border-pine shadow-sticker-sm"
+              className="lost-peek absolute top-3 left-1/2 aspect-[63/88] w-24 origin-bottom overflow-hidden rounded-[0.6rem] border-[length:var(--outline-width)] border-pine shadow-sticker-sm"
               style={{ transform: "translateX(-50%) rotate(16deg) translateX(54px)" }}
             >
               <Image
@@ -54,10 +54,20 @@ export default function NotFound() {
               />
             </div>
           ) : null}
-          <div className="absolute top-0 left-1/2 flex aspect-[63/88] w-28 -translate-x-1/2 items-center justify-center rounded-[0.7rem] border-[length:var(--outline-width)] border-pine bg-foam shadow-sticker-sm">
-            <span className="puff text-5xl">
-              <span className="puff-letter [--puff-fill:var(--color-caramel)]">?</span>
-            </span>
+          {/*
+           * The middle card arrives face down and turns over once to show the
+           * question mark (`.lost-card` in globals.css). Under reduced motion it
+           * simply shows its face. Pure CSS, so this page stays script-free.
+           */}
+          <div className="lost-card-stage absolute top-0 left-1/2 aspect-[63/88] w-28 -translate-x-1/2">
+            <div className="lost-card relative size-full">
+              <div className="lost-card-face absolute inset-0 flex items-center justify-center rounded-[0.7rem] border-[length:var(--outline-width)] border-pine bg-foam shadow-sticker-sm">
+                <span className="puff text-5xl">
+                  <span className="puff-letter [--puff-fill:var(--color-caramel)]">?</span>
+                </span>
+              </div>
+              <div className="lost-card-back card-back-face absolute inset-0 rounded-[0.7rem] border-[length:var(--outline-width)] border-pine shadow-sticker-sm" />
+            </div>
           </div>
         </div>
 

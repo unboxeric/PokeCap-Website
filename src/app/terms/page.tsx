@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { HandshakeIcon } from "@phosphor-icons/react/dist/ssr";
+import { CapBadge } from "@/components/motion/cap-badge";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { ContentPage, ContentSection, PolicyMeta, type RelatedLink } from "@/components/content/content-page";
 import { siteConfig } from "@/config/site";
@@ -21,6 +23,11 @@ export default function TermsPage() {
   return (
     <ContentPage
       title="Terms"
+      badge={
+        <CapBadge tone="butter" tilt={8}>
+          <HandshakeIcon weight="duotone" />
+        </CapBadge>
+      }
       lede={`The terms for using this website and for sending ${siteConfig.name} a form. We have kept them short and in plain words.`}
       meta={<PolicyMeta />}
       toc={termsSections.map(({ id, title }) => ({ id, title }))}
