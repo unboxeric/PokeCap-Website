@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import styles from "./data-table.module.css";
 
 export interface Column<Row> {
   /** A stable name for the column. */
@@ -39,7 +40,8 @@ interface DataTableProps<Row> {
  * A real HTML table with a caption and proper heading cells.
  *
  * On a narrow screen the table keeps its columns and scrolls sideways inside
- * its own frame (the page itself never scrolls sideways). The frame can be
+ * its own frame (the page itself never scrolls sideways). A soft shadow at the
+ * edge shows there is more to see (data-table.module.css). The frame can be
  * focused, so keyboard users can scroll it with the arrow keys.
  */
 export function DataTable<Row>({
@@ -57,7 +59,7 @@ export function DataTable<Row>({
       aria-label={`${caption} (table, scrolls sideways on a small screen)`}
       tabIndex={0}
       // "relative" keeps visually hidden text inside the cells from stretching the page itself.
-      className={cn("relative overflow-x-auto rounded-[1.125rem] border-2 border-pine/25 bg-paper", className)}
+      className={cn("relative overflow-x-auto rounded-[1.125rem] border-2 border-pine/25", styles.frame, className)}
     >
       <table className={cn("w-full border-collapse text-left text-[0.97rem]", minWidth)}>
         <caption
@@ -68,7 +70,7 @@ export function DataTable<Row>({
           {caption}
         </caption>
         <thead>
-          <tr className="bg-foam">
+          <tr className="bg-bluebell/10">
             {columns.map((column) => (
               <th
                 key={column.key}
@@ -85,7 +87,7 @@ export function DataTable<Row>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-b border-pine/15 last:border-b-0 hover:bg-foam/60">
+            <tr key={rowKey(row)} className="border-b border-pine/15 last:border-b-0 hover:bg-bluebell/10">
               {columns.map((column) =>
                 column.rowHeader ? (
                   <th

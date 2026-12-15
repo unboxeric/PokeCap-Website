@@ -1,0 +1,18 @@
+/*
+ * The frame around an admin table. On a narrow screen the table is wider than
+ * the frame and scrolls sideways; a soft shadow at an edge says "there is more
+ * this way" and fades out once that edge has been reached.
+ *
+ * How it works: the two "cover" layers move with the table (local) and hide
+ * the shadow at whichever end has been scrolled to; the two shadow layers
+ * stay put (scroll). No JavaScript, and nothing moves by itself.
+ */
+.frame {
+  --edge: color-mix(in srgb, var(--color-pine) 34%, transparent);
+  background:
+    linear-gradient(to right, var(--color-paper) 40%, transparent) left center / 2.75rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-paper) 40%, transparent) right center / 2.75rem 100% no-repeat local,
+    linear-gradient(to right, var(--edge), transparent) left center / 1rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--edge), transparent) right center / 1rem 100% no-repeat scroll,
+    var(--color-paper);
+}

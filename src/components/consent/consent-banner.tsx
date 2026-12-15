@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ChartBarIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/ui/button";
+import { saveConsent, type ConsentChoice } from "@/lib/analytics/consent";
+import styles from "./consent-banner.module.css";
+import { useConsent } from "./use-consent";
+
+/** The banner publishes its height here so the page can leave room for it (see ConsentBannerSpacer). */
+const HEIGHT_VARIABLE = "--consent-banner-height";
+
+const CONFIRMATION: Record<ConsentChoice, string> = {
+  granted: "Analytics is on. You can change this at any time with Privacy choices at the bottom of the page.",
+  denied: "Analytics is off. You can change this at any time with Privacy choices at the bottom of the page.",
+};
+
+/**
+ * Asks whether analytics may run. Rendered by AnalyticsProvider, and only
+ * when PostHog is configured.
+ *
+ * It is a banner, not a dialog: the page behind it stays usable, focus is not
+ * trapped, and the two answers look the same so neither is nudged. It comes
+ * first in the page so keyboard and screen-reader users meet it before the
+ * rest of the content, even though it sits at the bottom of the screen.
+ */
+export function ConsentBanner() {
+  const { bannerOpen, choice, reopened } = useConsent();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [confirmation, setConfirmation] = useState("");
+
+  // Opened from "Privacy choices": take the keyboard to the banner. On a first
+  // visit it appears by itself and must not pull focus away from the page.
+  useEffect(() => {
+    if (bannerOpen && reopened) panelRef.current?.focus();
+  }, [bannerOpen, reopened]);
+
+  // While the banner is up, tell the page how tall it is. The spacer below the
+  // footer uses it, and scroll-padding keeps a focused link from hiding
+  // underneath the banner when someone tabs through the page.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!bannerOpen || !panel) return;
+    const root = document.documentElement;
+    const publish = () => {
+      const height = `${Math.ceil(panel.getBoundingClientRect().height) + 24}px`;
+      root.style.setProperty(HEIGHT_VARIABLE, height);
+      root.style.scrollPaddingBottom = height;
+    };
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(panel);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty(HEIGHT_VARIABLE);
+      root.style.scrollPaddingBottom = "";
+    };
+  }, [bannerOpen]);
+
+  function choose(answer: ConsentChoice) {
+    const opener = reopened ? document.querySelector<HTMLElement>("[data-privacy-choices]") : null;
+    saveConsent(answer);
+    setConfirmation(CONFIRMATION[answer]);
+    // Hand focus back to the button that opened the banner, so it is not lost when the banner goes.
+    opener?.focus();
+  }
+
+  return (
+    <>
+      {/* Read out by screen readers after an answer; never visible. */}
+      <p role="status" className="visually-hidden">
+        {confirmation}
+      </p>
+
+      {bannerOpen ? (
+        <section
+          aria-labelledby="consent-banner-title"
+          // "ph-no-capture": PostHog never records clicks inside the banner, including the answer itself.
+          className="ph-no-capture pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-5 sm:pb-5"
+        >
+          <div
+            ref={panelRef}
+            tabIndex={-1}
+            className={`${styles.panel} sticker pointer-events-auto mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5`}
+          >
+            <div className="flex min-w-0 flex-1 gap-3">
+              <ChartBarIcon aria-hidden="true" weight="duotone" className="text-teal-deep mt-0.5 size-8 shrink-0" />
+              <div className="min-w-0">
+                <p id="consent-banner-title" className="font-display text-ink text-lg leading-tight font-semibold">
+                  Can we count your visit?
+                </p>
+                <p className="text-ink-soft mt-1 text-[0.95rem] leading-snug">
+                  If you say yes, we see which pages get read, so we can improve the site. It keeps a random ID in
+                  this browser and never includes what you type into a form.{" "}
+                  <Link href="/privacy" className="link text-ink">
+                    Privacy policy
+                  </Link>
+                </p>
+                {reopened && choice ? (
+                  <p className="text-ink mt-2 text-[0.95rem] font-bold">
+                    {choice === "granted" ? "Analytics is on at the moment." : "Analytics is off at the moment."}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            {/* Same size, same colour: neither answer is pushed. */}
+            <div className="grid shrink-0 grid-cols-2 gap-3">
+              <Button tone="paper" onClick={() => choose("denied")}>
+                No thanks
+              </Button>
+              <Button tone="paper" onClick={() => choose("granted")}>
+                Accept
+              </Button>
+            </div>
+          </div>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Empty space under the footer, as tall as the banner, so the last lines of
+ * the page can still be scrolled into view while the banner is showing. It is
+ * the footer's colour, so it reads as part of the footer. Zero height otherwise.
+ */
+export function ConsentBannerSpacer() {
+  return <div aria-hidden="true" className="bg-ink h-[var(--consent-banner-height,0px)] shrink-0" />;
+}

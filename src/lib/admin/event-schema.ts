@@ -156,15 +156,20 @@ export const eventSchema = z
     link: linkField,
     published: publishedField,
   })
-  .superRefine((event, context) => {
-    // Dates written as YYYY-MM-DD sort like text, so a plain comparison is enough.
-    if (event.ends_on && event.ends_on < event.starts_on) {
-      context.addIssue({
-        code: "custom",
-        path: ["ends_on"],
-        message: "The last day cannot be before the first day.",
-      });
-    }
+  // Dates written as YYYY-MM-DD sort like text, so a plain comparison is enough.
+  .refine((event) => !event.ends_on || event.ends_on >= event.starts_on, {
+    path: ["ends_on"],
+    message: "The last day cannot be before the first day.",
+    // By default this check is skipped while any other field has a problem, which would hide it until
+    // the next try. Run it whenever both dates themselves are fine, so every slip shows up at once.
+    when: (payload) => {
+      const event = payload.value as { starts_on?: unknown; ends_on?: unknown } | null | undefined;
+      return (
+        typeof event?.starts_on === "string" &&
+        isRealDate(event.starts_on) &&
+        (event.ends_on === null || (typeof event.ends_on === "string" && isRealDate(event.ends_on)))
+      );
+    },
   })
   // The same day twice means a one-day event, which is stored without an end date.
   .transform((event) => ({ ...event, ends_on: event.ends_on === event.starts_on ? null : event.ends_on }));

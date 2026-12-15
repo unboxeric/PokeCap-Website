@@ -1,6 +1,7 @@
 import { formatDateSpan, formatShortDate } from "@/lib/admin/format";
 import { formatAverage, sideOfAverage, summariseWeeks, type WeekPoint } from "@/lib/admin/weekly";
-import { plural } from "@/lib/utils";
+import { cn, plural } from "@/lib/utils";
+import styles from "./data-table.module.css";
 import { EmptyState } from "./empty-state";
 import { SideKey, WeeklyChart, type ChartPoint } from "./weekly-chart";
 
@@ -76,7 +77,7 @@ export function WeeklyRequests({ weeks, headingId }: { weeks: readonly WeekPoint
               role="region"
               aria-label="Sell requests per week (table, scrolls sideways on a small screen)"
               tabIndex={0}
-              className="relative mt-2 overflow-x-auto rounded-xl border-2 border-pine/20"
+              className={cn("relative mt-2 overflow-x-auto rounded-xl border-2 border-pine/20", styles.frame)}
             >
               <table className="w-full min-w-[26rem] border-collapse text-left text-[0.95rem]">
                 <caption className="visually-hidden">
@@ -84,7 +85,7 @@ export function WeeklyRequests({ weeks, headingId }: { weeks: readonly WeekPoint
                   days.
                 </caption>
                 <thead>
-                  <tr className="bg-foam">
+                  <tr className="bg-bluebell/10">
                     <th scope="col" className="px-3.5 py-2 text-[0.88rem] font-bold">
                       Seven days
                     </th>

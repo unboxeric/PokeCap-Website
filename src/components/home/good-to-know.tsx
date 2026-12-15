@@ -41,13 +41,18 @@ export function GoodToKnow() {
           {points.map((point) => {
             const { Icon, tone } = marks[point.id];
             return (
-              <li key={point.id} className="flex items-start gap-4 md:flex-col md:gap-0">
-                <BottleCap tone={tone} cocoa={tone === "caramel"} className="mt-0.5 w-16 md:mt-0 md:w-[4.5rem]">
+              // Phone: cap beside the title, words underneath at full width. Wider: words beside the cap.
+              // From tablet up: cap on top.
+              <li
+                key={point.id}
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2.5 min-[30rem]:items-start min-[30rem]:gap-y-1 md:block"
+              >
+                <BottleCap tone={tone} cocoa={tone === "caramel"} className="w-16 min-[30rem]:row-span-2 md:w-[4.5rem]">
                   <Icon weight="duotone" className="size-7 text-ink md:size-8" />
                 </BottleCap>
-                <div className="min-w-0 md:mt-4">
-                  <h3 className="display-sm">{point.title}</h3>
-                  <p className="mt-1.5 text-[1rem] leading-relaxed text-ink-soft">{point.body}</p>
+                <h3 className="display-sm min-[30rem]:mt-1 md:mt-4">{point.title}</h3>
+                <div className="col-span-2 min-w-0 min-[30rem]:col-span-1 min-[30rem]:col-start-2 md:mt-1.5">
+                  <p className="text-[1rem] leading-relaxed text-ink-soft">{point.body}</p>
                   <p className="mt-1">
                     <Link href={point.link.href} className="link inline-flex min-h-11 items-center">
                       {point.link.label}

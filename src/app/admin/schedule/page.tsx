@@ -76,10 +76,13 @@ function columns(kind: "upcoming" | "draft" | "past"): Column<AdminVendingEvent>
       header: "Name and place",
       rowHeader: true,
       className: "min-w-[12rem]",
-      // The place sits under the name, which leaves room for the buttons without scrolling sideways.
+      // The place sits under the name, which leaves room for the buttons. The name is a link to the
+      // entry, so it can be opened on a phone without scrolling the table sideways to the buttons.
       cell: (event) => (
         <>
-          {event.title}
+          <Link href={`/admin/schedule/${event.id}`} className="link">
+            {event.title}
+          </Link>
           <span className="block text-[0.92rem] font-normal text-ink-soft">
             {[event.venue, event.city].filter(Boolean).join(", ") || "No place filled in"}
           </span>

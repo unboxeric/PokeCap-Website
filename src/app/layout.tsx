@@ -6,6 +6,8 @@ import { AppProviders } from "@/components/providers/app-providers";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { LiquidGlassDefs } from "@/components/ui/glass";
+import { InteractiveBackground } from "@/components/motion/interactive-background";
+import { ScrollProgress } from "@/components/motion/scroll-progress";
 import "./globals.css";
 
 const display = DynaPuff({
@@ -49,17 +51,20 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className="flex min-h-dvh flex-col">
+      {/* `isolate` lets the background canvas (negative z-index) sit above the body's gradient but below the page. */}
+      <body className="isolate flex min-h-dvh flex-col">
         <AppProviders>
           <a href="#main" className="skip-link cap cap-paper">
             Skip to main content
           </a>
           <SiteHeader />
+          <ScrollProgress />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
           <SiteFooter />
           <LiquidGlassDefs />
+          <InteractiveBackground />
         </AppProviders>
       </body>
     </html>

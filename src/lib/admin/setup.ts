@@ -20,7 +20,8 @@ export interface SetupItem {
 }
 
 export function setupItems(): SetupItem[] {
-  const hasAdminList = serverEnv.adminUserIds.length > 0;
+  // Only whether anything is listed: the addresses and ids themselves never leave this file.
+  const hasAdminList = serverEnv.adminEmails.length > 0 || serverEnv.adminUserIds.length > 0;
 
   return [
     {
@@ -51,9 +52,9 @@ export function setupItems(): SetupItem[] {
       purpose: "Signing in is not enough: an account must also be marked as an admin.",
       ready: hasAdminList,
       status: hasAdminList
-        ? "At least one user ID is listed. Accounts given the role “admin” in Clerk get in as well."
-        : "No user IDs are listed. Only accounts given the role “admin” in Clerk can get in. Listing your own Clerk user ID is the simplest way to make sure you can.",
-      settings: ["ADMIN_USER_IDS"],
+        ? "At least one email address or user ID is listed. Accounts given the role “admin” in Clerk get in as well."
+        : "Nobody is listed. Only accounts given the role “admin” in Clerk can get in. The simplest way to make sure you can is to list the email address you sign in with; it must be verified in Clerk.",
+      settings: ["ADMIN_EMAILS", "ADMIN_USER_IDS"],
     },
     {
       key: "rate-limit",

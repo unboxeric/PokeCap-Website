@@ -13,8 +13,8 @@ export function SourceNotice({ source, what }: { source: DataSource; what: strin
   if (source === "sample") {
     return (
       // The banner at the top of the admin area explains the preview; this only labels the rows themselves.
-      <p role="note" className="mb-3 flex items-center gap-2 text-[0.92rem] text-ink-soft">
-        <span className="chip chip-butter text-ink">
+      <p role="note" className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.92rem] text-ink-soft">
+        <span className="chip chip-butter shrink-0 text-ink">
           <FlaskIcon aria-hidden="true" weight="fill" className="size-3.5 text-caramel-deep" />
           Sample data
         </span>

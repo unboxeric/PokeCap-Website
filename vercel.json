@@ -3,5 +3,6 @@
   "framework": "nextjs",
   "regions": [
     "yul1"
-  ]
+  ],
+  "ignoreCommand": "echo \"$VERCEL_GIT_COMMIT_MESSAGE\" | grep -q '\\[wip\\]'"
 }
