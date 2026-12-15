@@ -1,0 +1,81 @@
+import { randomBytes } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
+
+/**
+ * Shared pieces for the browser tests.
+ *
+ * The public forms allow 5 submits per 10 minutes per client address, and in
+ * demo mode the count lives in the dev server's memory, keyed on the
+ * `x-real-ip` header. So every test gets an address of its own (and a new one
+ * on every run), otherwise tests would use up each other's allowance.
+ */
+
+/** A fresh address from the IPv6 documentation range (2001:db8::/32, RFC 3849). Never a real visitor. */
+export function uniqueIp(): string {
+  const hex = randomBytes(6).toString("hex");
+  return `2001:db8:${hex.slice(0, 4)}:${hex.slice(4, 8)}::${hex.slice(8, 12)}`;
+}
+
+export const test = base.extend({
+  // Applies to every request the page makes, including form posts and server actions.
+  extraHTTPHeaders: async ({}, use) => {
+    await use({ "x-real-ip": uniqueIp() });
+  },
+});
+
+export { expect };
+
+export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** Runs axe and returns one readable line per failure, so a failing test says what and where. */
+export async function axeViolations(page: Page): Promise<string[]> {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  return results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+/** How many pixels the page is wider than the window. 0 or less means no sideways scroll. */
+export function sidewaysOverflow(page: Page): Promise<number> {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
+/** True for the layouts that show the menu button instead of the header links (below Tailwind's lg). */
+export function isNarrow(page: Page): boolean {
+  return (page.viewportSize()?.width ?? 1280) < 1024;
+}
+
+/** The spam trap. People never see it; a script that fills in every input does. */
+export function honeypot(page: Page): Locator {
+  return page.locator('input[name="website"]');
+}
+
+/** Waits for the POST a form submit makes (a server action with JavaScript, a plain form post without). */
+export async function submitAndWait(page: Page, button: Locator): Promise<void> {
+  const answered = page.waitForResponse((response) => response.request().method() === "POST");
+  await button.click();
+  await answered;
+}
+
+/**
+ * Checks that a field is marked as wrong in a way assistive technology can
+ * follow: aria-invalid, and the message is the field's description.
+ */
+export async function expectFieldError(field: Locator, message: string | RegExp): Promise<void> {
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await expect(field).toHaveAccessibleDescription(message);
+}
+
+/** Ids of the made-up rows the admin preview shows (src/lib/schedule/sample.ts and src/lib/admin/sample.ts). */
+export const SAMPLE = {
+  publishedEvent: "00000000-0000-4000-8000-000000000001",
+  sellRequestHttps: "00000000-0000-4000-8000-100000000001",
+  sellRequestHttp: "00000000-0000-4000-8000-100000000005",
+  message: "00000000-0000-4000-8000-200000000001",
+} as const;
+
+/** Opens an admin page and waits until the sign-in check has let the page through. */
+export async function gotoAdmin(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Admin" })).toBeVisible();
+}
