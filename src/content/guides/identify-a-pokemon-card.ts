@@ -218,11 +218,11 @@ export const versions: ContentSection = {
       ],
       [
         strong("1st Edition. "),
-        "A small black stamp beside the picture on some early English cards. A card from the same set without the stamp is called unlimited.",
+        "A small black stamp on some early English cards, usually just below the left side of the picture. A card from the same set without the stamp is called unlimited.",
       ],
       [
         strong("Promo. "),
-        "A black star with the word PROMO in place of a set mark, and a number from a series of its own.",
+        "Usually a black star with the word PROMO, often where the set mark would be, and a number from a series of its own.",
       ],
       [
         strong("Stamped. "),

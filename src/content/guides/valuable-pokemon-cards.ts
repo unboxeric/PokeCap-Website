@@ -143,7 +143,7 @@ export const sections: readonly ContentSection[] = [
     title: "Older cards and newer cards",
     blocks: [
       p(
-        "The game began in Japan in 1996, and the first English cards followed in 1999. People often talk about vintage and modern cards, but there is no agreed line between the two. What helps is knowing that the two ends of that span behave differently.",
+        "The game began in Japan in 1996, and the first English cards followed in 1999. People often talk about vintage and modern cards, but there is no agreed line between the two. What helps is knowing that collectors look for different things in the oldest cards and the newest ones, as the table below shows.",
       ),
       p(
         "To see roughly how old a card is, read the copyright line in the small print along its bottom edge. If it lists several years, go by the latest one.",
@@ -185,7 +185,7 @@ export const sections: readonly ContentSection[] = [
         ],
         [
           strong("Look at sold prices, not asking prices. "),
-          "Anyone can ask any price for a card. What tells you something is what copies have actually sold for. Large online marketplaces let you narrow a search to sold or completed listings, and some websites track recent card sales.",
+          "Anyone can ask any price for a card. What tells you something is what copies have actually sold for. Some large online marketplaces let you narrow a search to sold or completed listings, and some websites track recent card sales.",
         ],
         [
           strong("Compare like with like. "),
@@ -242,7 +242,7 @@ export const sell = {
       `, bring your cards to our table at a card show, or arrange a meetup with us in ${siteConfig.inPerson.meetupArea}.`,
     ),
     p(
-      "If your cards are something we can buy, we make you an offer: the amount we would pay for those cards on the day we make it. If they are not, we tell you that too. You are free to say no, and nothing is agreed until you say yes.",
+      "If your cards are something we can buy, we make you an offer: the amount we would pay for those cards. If they are not, we tell you that too. You are free to say no, and nothing is agreed until you say yes.",
     ),
     p(
       strong("An offer is not an appraisal. "),

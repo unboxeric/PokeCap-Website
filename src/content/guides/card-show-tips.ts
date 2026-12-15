@@ -35,7 +35,7 @@ export const sections: readonly ContentSection[] = [
         "An organiser rents a hall for a day or a weekend, and vendors rent tables in it. Each vendor lays out what they have: better cards in glass display cases, others in binders and boxes you can look through, and sometimes sealed packs and boxes.",
       ),
       p(
-        "Shows come in all sizes, from a dozen tables to several hundred. Many cover sports cards and other trading card games as well as Pokémon. Some charge a small entry fee at the door and some are free.",
+        "Shows come in all sizes, from a dozen tables to several hundred. Many cover sports cards and other trading card games as well as Pokémon. Some charge an entry fee at the door and some are free.",
       ),
       p(
         "The organiser's own page is the place to check the hours, the entry fee and the parking. Details change, so look again on the day.",

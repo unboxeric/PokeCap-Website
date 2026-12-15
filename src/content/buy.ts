@@ -153,7 +153,7 @@ export const beforeYouBuy: readonly Line[] = [
   ],
   [
     strong("Look at the wrap on sealed product. "),
-    "The factory wrap should be tight and unbroken. If it is loose, torn or looks re-glued, ask about it or leave it.",
+    "Where a product comes in a clear factory wrap, the wrap should be tight and unbroken. If it is loose, torn or looks re-sealed, ask about it or leave it.",
   ],
   [
     strong("Check a graded card's certification number. "),

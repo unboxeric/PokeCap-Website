@@ -423,3 +423,20 @@ describe("going away mid-hold", () => {
     expect(onHoldComplete).not.toHaveBeenCalled();
   });
 });
+
+describe("being switched off mid-hold", () => {
+  // BUG: a hold that is under way when `disabled` turns true still completes and fires (hold-button.tsx startHold/onComplete only check the phase).
+  it.fails("does not fire if the button is disabled while it is being held", async () => {
+    const { button, onHoldComplete, rerender } = setUp();
+
+    press(button);
+    rerender(
+      <HoldButton holdDuration={HOLD} resetAfter={0} onHoldComplete={onHoldComplete} disabled>
+        Hold to delete
+      </HoldButton>,
+    );
+    await pause(LONGER);
+
+    expect(onHoldComplete).not.toHaveBeenCalled();
+  });
+});

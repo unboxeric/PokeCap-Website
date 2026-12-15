@@ -46,7 +46,7 @@ export const optionsTable: GuideTableData = {
     [
       "Classifieds and groups",
       "Varies",
-      "Whatever you agree, with no fees",
+      "Whatever you agree, usually with no fees",
       "Selling nearby, lots and binders included",
     ],
   ],
@@ -143,7 +143,7 @@ export const sections: readonly ContentSection[] = [
     title: "Local classifieds and community groups",
     blocks: [
       p(
-        "Local classified sites and buy, sell and trade groups let you sell to people nearby, in person, with no selling fees and no postage. They suit lots and binders as well as single cards.",
+        "Local classified sites and buy, sell and trade groups let you sell to people nearby, in person, usually with no selling fees and no postage. They suit lots and binders as well as single cards.",
       ),
       p(
         "Expect haggling and the occasional no-show. Each group has its own rules about how to post, so read them first. And take the usual care when meeting someone you do not know:",
@@ -193,10 +193,10 @@ export const sell = {
   heading: "Selling to PokeCap",
   blocks: [
     p(
-      "PokeCap is the first kind on this page: a card buyer. We buy Pokémon cards and collections, and we also sell cards in person, so what this guide says about buyers applies to us too.",
+      "PokeCap is the first kind on this page: a card buyer. We buy Pokémon cards and collections, and we also sell cards in person. So, like any buyer who sells cards on, we offer less than a collector would pay for the same card.",
     ),
     p(
-      "There are three ways to sell to us: send the form on this site and we reply by email, bring your cards to our table at a card show, or arrange a meetup with us in the Ottawa area. Whichever you pick, our offer commits nobody until you accept it.",
+      "There are three ways to sell to us: send the form on this site and we reply by email, bring your cards to our table at a card show, or arrange a meetup with us in the Ottawa area. Whichever you pick, nothing is agreed until you say yes.",
     ),
   ] satisfies Block[],
 } as const;
