@@ -19,7 +19,13 @@
   position: relative;
   padding-block: calc(var(--crimp) + 0.9rem);
   background:
-    linear-gradient(115deg, rgb(255 255 255 / 0.42) 0%, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0) 72%, rgb(255 255 255 / 0.2) 100%),
+    linear-gradient(
+      115deg,
+      rgb(255 255 255 / 0.42) 0%,
+      rgb(255 255 255 / 0) 30%,
+      rgb(255 255 255 / 0) 72%,
+      rgb(255 255 255 / 0.2) 100%
+    ),
     var(--color-caramel);
   -webkit-mask:
     conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) 0 0 / var(--teeth-size) repeat-x,
@@ -34,7 +40,11 @@
 /* The pressed, ridged strip just inside each crimp. */
 .seal {
   height: 0.7rem;
-  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-cocoa) 50%, transparent) 0 2px, transparent 2px 6px);
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-cocoa) 50%, transparent) 0 2px,
+    transparent 2px 6px
+  );
 }
 
 @media (min-width: 48rem) {
@@ -56,7 +66,11 @@
     width: 0.7rem;
     height: auto;
     flex: none;
-    background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-cocoa) 50%, transparent) 0 2px, transparent 2px 6px);
+    background: repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-cocoa) 50%, transparent) 0 2px,
+      transparent 2px 6px
+    );
   }
 }
 

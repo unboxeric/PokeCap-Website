@@ -34,7 +34,10 @@ export function BuyTape() {
           {buying.map(({ id, title }) => {
             const Icon = icons[id];
             return (
-              <li key={id} className="flex items-center gap-2 font-display text-[1.05rem] font-semibold whitespace-nowrap">
+              <li
+                key={id}
+                className="flex items-center gap-2 font-display text-[1.05rem] font-semibold whitespace-nowrap"
+              >
                 <Icon aria-hidden="true" weight="duotone" className="size-6 text-teal-deep" />
                 {title}
               </li>

@@ -37,19 +37,22 @@ export function NextShows({ events, today }: NextShowsProps) {
       <TextEffect as="h2" id="shows-heading" className="display-lg">
         Where to find us next
       </TextEffect>
-      <p className="lede mt-4">
-        The shows and markets where we have a table. Come and say hello, and bring any cards you would like an offer on.
-      </p>
 
       {shown.length > 0 ? (
-        // The gaps leave room for the bottle caps and bubbles that peek out round each card.
-        <ul role="list" className={cn("mt-12 grid grid-cols-1 items-start gap-x-8 gap-y-11", layouts[shown.length])}>
-          {shown.map((event, index) => (
-            <InView as="li" key={event.id} preset="press" delay={index * 0.09}>
-              <EventCard event={event} today={today} compact backdrop={index} headingLevel={3} />
-            </InView>
-          ))}
-        </ul>
+        <>
+          <p className="lede mt-4">
+            The shows and markets where we have a table. Come and say hello, and bring any cards you would like an offer
+            on.
+          </p>
+          {/* The gaps leave room for the bottle caps and bubbles that peek out round each card. */}
+          <ul role="list" className={cn("mt-12 grid grid-cols-1 items-start gap-x-8 gap-y-11", layouts[shown.length])}>
+            {shown.map((event, index) => (
+              <InView as="li" key={event.id} preset="press" delay={index * 0.09}>
+                <EventCard event={event} today={today} compact backdrop={index} headingLevel={3} />
+              </InView>
+            ))}
+          </ul>
+        </>
       ) : (
         <div className="sticker mt-9 flex max-w-3xl flex-col items-start gap-x-6 gap-y-4 bg-foam p-6 sm:flex-row sm:p-8">
           <BottleCap tone="butter" className="w-16 sm:w-20">

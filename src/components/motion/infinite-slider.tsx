@@ -132,7 +132,8 @@ export function InfiniteSlider({
             ref={firstRef}
             role="list"
             aria-labelledby={labelledBy}
-            className="flex shrink-0 items-center motion-reduce:shrink motion-reduce:flex-wrap"
+            // With reduced motion the list wraps, so the rows sit closer together than the items do.
+            className="flex shrink-0 items-center motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:gap-y-1.5!"
             style={{ gap }}
           >
             {children}

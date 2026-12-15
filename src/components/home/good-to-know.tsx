@@ -5,11 +5,12 @@ import { siteConfig } from "@/config/site";
 import { BottleCap, type CapTone } from "./bottle-cap";
 import { buildGoodToKnow, type GoodToKnowId } from "./good-to-know-points";
 
-const marks: Record<GoodToKnowId, { Icon: ComponentType<{ className?: string; weight?: "duotone" }>; tone: CapTone }> = {
-  replies: { Icon: ChatCircleDotsIcon, tone: "aqua" },
-  area: { Icon: MapTrifoldIcon, tone: "butter" },
-  payment: { Icon: HandshakeIcon, tone: "caramel" },
-};
+const marks: Record<GoodToKnowId, { Icon: ComponentType<{ className?: string; weight?: "duotone" }>; tone: CapTone }> =
+  {
+    replies: { Icon: ChatCircleDotsIcon, tone: "aqua" },
+    area: { Icon: MapTrifoldIcon, tone: "butter" },
+    payment: { Icon: HandshakeIcon, tone: "caramel" },
+  };
 
 /**
  * A few plain facts, and a short word about who PokeCap is. The facts come

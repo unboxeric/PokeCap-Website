@@ -6,8 +6,9 @@ import { cn } from "@/lib/utils";
 import type { NextShowBadge } from "./next-show-badge";
 import styles from "./hero-badge.module.css";
 
+// A 2rem corner is a full pill at the usual height, and stays tidy if the words wrap on a narrow phone.
 const pill =
-  "flex min-h-12 max-w-full items-center gap-2.5 rounded-full py-1.5 pr-5 pl-1.5 leading-tight no-underline shadow-sticker-sm";
+  "flex min-h-12 max-w-full items-center gap-2.5 rounded-[2rem] py-1.5 pr-5 pl-1.5 leading-tight no-underline shadow-sticker-sm";
 
 function Mark({ children }: { children: ReactNode }) {
   return (
@@ -52,8 +53,8 @@ export function HeroBadge({ show, className }: { show: NextShowBadge | null; cla
       </Mark>
       <span className="min-w-0">
         <span className="block text-[0.82rem] font-bold">{show.label}</span>
-        {/* Plain text typed by the owner; a very long place name is cut short with an ellipsis. */}
-        <time dateTime={show.startsOn} className="block truncate font-display font-semibold">
+        {/* Plain text typed by the owner. It may wrap once; a very long place name is cut short after two lines. */}
+        <time dateTime={show.startsOn} className="line-clamp-2 font-display font-semibold [overflow-wrap:anywhere]">
           {show.detail}
         </time>
         <span className="visually-hidden">. See the vending schedule</span>

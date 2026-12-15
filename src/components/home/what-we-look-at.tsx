@@ -82,7 +82,12 @@ export function WhatWeLookAt() {
               backDescription="Showing the back of the card: the four places wear shows."
               className="w-[min(17rem,74vw)]"
               faceClassName="border-[length:var(--outline-width)] border-pine"
-              front={<CardArt product={{ name: "Your card", category: "singles", element: "grass" }} className="h-full w-full" />}
+              front={
+                <CardArt
+                  product={{ name: "Your card", category: "singles", element: "grass" }}
+                  className="h-full w-full"
+                />
+              }
               back={<CardBack />}
             />
           </div>

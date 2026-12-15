@@ -71,18 +71,22 @@ export function WhatWeBuy() {
 
         <ul role="list" className="grid grid-cols-1 gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
           {buying.map(({ id, title, body }) => (
-            <li key={id} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-4 min-[26rem]:grid-cols-[8rem_minmax(0,1fr)] sm:block">
+            // Phone: pocket beside the title, words underneath. Wider: pocket beside both. From tablet up: pocket on top.
+            <li
+              key={id}
+              className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 min-[26rem]:grid-cols-[8rem_minmax(0,1fr)] min-[26rem]:gap-y-1.5 sm:block"
+            >
               {/* The pocket: a clear sleeve with a card tucked in. */}
               <div
                 aria-hidden="true"
-                className="sleeve overflow-hidden rounded-2xl border-2 border-pine/40 bg-white/60 px-[14%] pt-[12%] pb-[9%] sm:px-[20%]"
+                className="sleeve overflow-hidden rounded-2xl border-2 border-pine/40 bg-white/60 px-[14%] pt-[12%] pb-[9%] min-[26rem]:row-span-2 sm:px-[20%]"
               >
                 <div className={drawings[id].tilt}>{drawings[id].art}</div>
               </div>
-              <div className="min-w-0 sm:mt-4">
-                <h3 className="display-sm">{title}</h3>
-                <p className="mt-1.5 text-ink-soft">{body}</p>
-              </div>
+              <h3 className="display-sm min-[26rem]:self-end sm:mt-4">{title}</h3>
+              <p className="col-span-2 text-ink-soft min-[26rem]:col-span-1 min-[26rem]:col-start-2 min-[26rem]:self-start sm:mt-1.5">
+                {body}
+              </p>
             </li>
           ))}
         </ul>

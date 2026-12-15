@@ -68,7 +68,13 @@ export function BottleCap({ tone = "aqua", className, cocoa = false, fine = fals
             : "stroke-pine drop-shadow-[3px_4px_0_var(--color-pine)]",
         )}
       >
-        <path d={fine ? RIM_FINE : RIM} className={fills[tone]} strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path
+          d={fine ? RIM_FINE : RIM}
+          className={fills[tone]}
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
         {/* The flat top of the cap, and the gloss streak the logo letters have. */}
         <circle
           cx={CENTRE}

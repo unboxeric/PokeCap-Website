@@ -49,7 +49,11 @@ export function Hero({ cards, nextShow }: HeroProps) {
 
         <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">
           {/* A giant bottle cap behind the hand of cards. Decoration only. */}
-          <BottleCap tone="butter" fine className="absolute top-1/2 left-1/2 w-[76%] -translate-x-1/2 -translate-y-1/2" />
+          <BottleCap
+            tone="butter"
+            fine
+            className="absolute top-1/2 left-1/2 w-[76%] -translate-x-1/2 -translate-y-1/2"
+          />
           <CardFan cards={cards} className="relative" />
           {/* The badge is placed by this wrapper, so its own transform is free for the pop-in. */}
           <div className="absolute inset-x-0 bottom-[9%] z-10 flex justify-center px-2">

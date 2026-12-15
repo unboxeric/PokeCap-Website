@@ -18,7 +18,9 @@ export function HowItWorks() {
       <h2 id="how-heading" className="display-lg">
         How selling works
       </h2>
-      <p className="lede mt-4">It starts with a short form and ends with your decision. Nothing is agreed until you say yes.</p>
+      <p className="lede mt-4">
+        It starts with a short form and ends with your decision. Nothing is agreed until you say yes.
+      </p>
 
       {/* role="list" keeps the list announced as a list in Safari once the default numbers are styled away. */}
       <ol role="list" className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">

@@ -44,7 +44,10 @@ export function ClosingBand() {
             <div aria-hidden="true" className="hidden justify-center lg:flex">
               {peeking.map((card, index) => (
                 <div key={card.name} className={`-mx-3 w-28 xl:w-32 ${tilts[index]}`}>
-                  <CardArt product={card} className="shadow-[0_0_0_2px_var(--color-cocoa),3px_4px_0_2px_rgb(122_79_61/0.45)]" />
+                  <CardArt
+                    product={card}
+                    className="shadow-[0_0_0_2px_var(--color-cocoa),3px_4px_0_2px_rgb(122_79_61/0.45)]"
+                  />
                 </div>
               ))}
             </div>
