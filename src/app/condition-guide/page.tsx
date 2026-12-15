@@ -2,44 +2,60 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { CardArt } from "@/components/cards/card-art";
+import { CheckFigure } from "@/components/content/check-figure";
 import { ContentPage, ContentSection, type RelatedLink, type TocEntry } from "@/components/content/content-page";
 import { WornCard } from "@/components/content/worn-card";
 import { ButtonLink } from "@/components/ui/button";
-import { Chip } from "@/components/ui/chip";
+import { Chip, type ChipTone } from "@/components/ui/chip";
 import { siteConfig } from "@/config/site";
-import { conditionAnchor, conditionDetails, slabFacts, type ConditionDetail } from "@/content/condition-guide";
+import {
+  checkSteps,
+  checkTips,
+  conditionAnchor,
+  conditionDetails,
+  describeTips,
+  slabFacts,
+  type ConditionDetail,
+} from "@/content/condition-guide";
+import type { CardCondition } from "@/lib/cards/types";
 
 export const metadata: Metadata = {
   title: "Card condition guide",
-  description: `What Near Mint, Lightly Played, Moderately Played, Heavily Played and Damaged mean at ${siteConfig.name}, what to expect of each grade, and how graded slabs differ.`,
+  description: `How to check your own Pokémon cards and describe them when you sell to ${siteConfig.name}: what Near Mint, Lightly Played, Moderately Played, Heavily Played and Damaged mean, and how graded slabs differ.`,
   alternates: { canonical: "/condition-guide" },
 };
 
 const toc: readonly TocEntry[] = [
   { id: "scale", title: "The five grades at a glance" },
+  { id: "check", title: "How to check a card" },
   { id: "grades", title: "Each grade in detail" },
+  { id: "describe", title: "Putting it into words" },
   { id: "graded", title: "How graded slabs differ" },
-  { id: "sealed", title: "Sealed product and supplies" },
-  { id: "before-you-buy", title: "Before you buy" },
+  { id: "sealed", title: "Sealed product" },
 ];
 
 const related: readonly RelatedLink[] = [
-  { href: "/shop?category=singles", label: "Shop singles", detail: "Every single card is listed with its condition grade." },
-  { href: "/shipping-returns", label: "Shipping and returns", detail: "What to do if a card is not as described." },
-  { href: "/faq", label: "Questions", detail: "Quick answers about ordering, shipping and selling." },
+  { href: "/sell", label: "Sell us your cards", detail: "Tell us what you have and we will reply by email." },
+  { href: "/faq", label: "Questions", detail: "Quick answers about offers, photos and getting paid." },
+  { href: "/schedule", label: "Vending schedule", detail: "Find us at a show and bring your cards along." },
 ];
 
-/** The three areas every grade is described by, in the order they are shown. */
-const areas = [
-  { key: "edges", label: "Corners and edges" },
-  { key: "surface", label: "Surface" },
-  { key: "shape", label: "Creases and bends" },
-] as const;
+/**
+ * A colour per grade, from fresh to damaged. The colour is a second cue only:
+ * every chip also carries the grade's code, and the name sits beside it.
+ */
+const gradeTones: Record<CardCondition, ChipTone> = {
+  NM: "leaf",
+  LP: "aqua",
+  MP: "butter",
+  HP: "caramel",
+  DMG: "berry",
+};
 
-/** The same chip a listing shows, with the full name for screen readers. */
+/** A grade's short code as a chip, with the full name for screen readers. */
 function GradeChip({ grade }: { grade: Pick<ConditionDetail, "code" | "label"> }) {
   return (
-    <Chip tone="aqua">
+    <Chip tone={gradeTones[grade.code]}>
       <span aria-hidden="true">{grade.code}</span>
       <span className="visually-hidden">{grade.label}</span>
     </Chip>
@@ -54,7 +70,7 @@ function GradeScale() {
         {conditionDetails.map((grade) => (
           <li key={grade.code} className="relative flex flex-col items-center gap-2 text-center">
             <WornCard name={grade.label} wear={grade.wear} className="w-full max-w-36" />
-            <Chip tone="aqua" aria-hidden="true">
+            <Chip tone={gradeTones[grade.code]} aria-hidden="true">
               {grade.code}
             </Chip>
             {/* The link's ::after covers the tile, so the whole tile is one target named by the grade. */}
@@ -81,6 +97,18 @@ function GradeScale() {
   );
 }
 
+/** The number that ties a step in the list to its marker on the picture. */
+function StepNumber({ number }: { number: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-9 shrink-0 items-center justify-center rounded-full border-[length:var(--outline-width)] border-pine bg-butter font-display text-lg font-bold"
+    >
+      {number}
+    </span>
+  );
+}
+
 function GradeDetail({ grade }: { grade: ConditionDetail }) {
   const anchor = conditionAnchor(grade.code);
   return (
@@ -97,7 +125,7 @@ function GradeDetail({ grade }: { grade: ConditionDetail }) {
         >
           {grade.label}
           {/* Read out with the heading ("Near Mint NM"), so the code is tied to its name for everyone. */}
-          <Chip tone="aqua" className="font-sans tracking-normal">
+          <Chip tone={gradeTones[grade.code]} className="font-sans tracking-normal">
             {grade.code}
           </Chip>
         </h3>
@@ -105,15 +133,15 @@ function GradeDetail({ grade }: { grade: ConditionDetail }) {
         <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
           <p>{grade.summary}</p>
           <dl className="mt-4 flex flex-col gap-3">
-            {areas.map((area) => (
-              <div key={area.key} className="grid gap-x-4 gap-y-0.5 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
-                <dt className="font-bold">{area.label}</dt>
-                <dd className="text-ink-soft">{grade.expect[area.key]}</dd>
+            {checkSteps.map((step) => (
+              <div key={step.area} className="grid gap-x-4 gap-y-0.5 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
+                <dt className="font-bold">{step.label}</dt>
+                <dd className="text-ink-soft">{grade.expect[step.area]}</dd>
               </div>
             ))}
             <div className="grid gap-x-4 gap-y-0.5 border-t-2 border-pine/15 pt-3 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
-              <dt className="font-bold">Usually suits</dt>
-              <dd className="text-ink-soft">{grade.suits}</dd>
+              <dt className="font-bold">The quick test</dt>
+              <dd>{grade.quickTest}</dd>
             </div>
           </dl>
         </div>
@@ -126,22 +154,61 @@ export default function ConditionGuidePage() {
   return (
     <ContentPage
       title="Card condition guide"
-      lede={`Every single card at ${siteConfig.name} is listed with a condition grade. This guide shows what each grade means, so you know what will arrive before you order.`}
+      lede={`Condition is one of the things an offer from ${siteConfig.name} depends on most. This guide shows how to check your own cards and how to describe what you find.`}
       toc={toc}
       related={related}
     >
       <ContentSection id="scale" title="The five grades at a glance" measure={false} className="max-w-3xl">
         <p className="prose-measure">
-          A loose card (collectors call it a raw card, or a single) gets one of five grades. On a listing the grade
-          appears as a short code, like this: <GradeChip grade={conditionDetails[0]} />
+          A loose card (collectors call it a raw card, or a single) is described with one of five grades. Each grade has
+          a short code, which you will see written like this: <GradeChip grade={conditionDetails[0]} />
         </p>
         <GradeScale />
+      </ContentSection>
+
+      <ContentSection id="check" title="How to check a card" measure={false} className="max-w-3xl">
+        <p className="prose-measure">
+          Wear shows up in four places. Go through them in the same order each time and you will not miss anything. The
+          numbers on the picture show where to look.
+        </p>
+        <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 sm:grid-cols-[12rem_minmax(0,1fr)]">
+          <CheckFigure className="mx-auto w-44 sm:mt-2 sm:w-full" />
+          {/* role="list" keeps the list announced as a list in Safari once the default numbers are styled away. */}
+          <ol role="list" className="flex flex-col gap-5">
+            {checkSteps.map((step, index) => (
+              <li key={step.area} className="flex gap-4">
+                <StepNumber number={index + 1} />
+                <div className="min-w-0">
+                  <h3 className="display-sm">
+                    <span className="visually-hidden">{index + 1}. </span>
+                    {step.label}
+                  </h3>
+                  <p className="mt-1">{step.how}</p>
+                  <p className="mt-1 text-ink-soft">
+                    <strong className="text-ink">Look for: </strong>
+                    {step.lookFor}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="sticker sticker-flat prose-measure bg-foam p-5">
+          <h3 className="display-sm">Three things that make it easier</h3>
+          <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 marker:text-teal-deep">
+            {checkTips.map((tip) => (
+              <li key={tip} className="pl-1">
+                {tip}
+              </li>
+            ))}
+          </ul>
+        </div>
       </ContentSection>
 
       <ContentSection id="grades" title="Each grade in detail" measure={false} className="max-w-3xl">
         <p className="prose-measure">
           A grade describes wear: what handling, play and storage have done to the card since it left the pack. For each
-          grade, here is what to expect at the corners and edges, on the surface, and in the shape of the card.
+          grade, here is what you would find in the four places you have just checked.
         </p>
         <ol role="list" className="mt-2 flex flex-col gap-6">
           {conditionDetails.map((grade) => (
@@ -150,13 +217,35 @@ export default function ConditionGuidePage() {
         </ol>
       </ContentSection>
 
+      <ContentSection id="describe" title="Putting it into words" measure={false} className="max-w-3xl">
+        <p className="prose-measure">
+          When you fill in the{" "}
+          <Link href="/sell" className="link">
+            sell form
+          </Link>
+          , the description box is where condition goes. You do not have to be an expert.
+        </p>
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+          {describeTips.map((tip) => (
+            <li key={tip.title}>
+              <h3 className="display-sm">{tip.title}</h3>
+              <p className="mt-2 text-ink-soft">{tip.body}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2">
+          <ButtonLink href="/sell" tone="caramel">
+            Sell us your cards
+          </ButtonLink>
+        </p>
+      </ContentSection>
+
       <ContentSection id="graded" title="How graded slabs differ" measure={false} className="max-w-3xl">
         <div className="grid grid-cols-1 items-start gap-x-8 gap-y-6 sm:grid-cols-[minmax(0,1fr)_11rem]">
           <p>
-            A graded card has been examined by a card grading company, given a grade out of 10 and sealed in a hard
-            plastic case. Collectors call the case a slab. Slabs do not get one of the five grades above. Instead, the
-            listing shows the grading company and its number, in a chip like this:{" "}
-            <Chip tone="caramel">Company 9</Chip>
+            A graded card has been examined by a card grading company, given a grade and sealed in a hard plastic case.
+            Collectors call the case a slab. A slab does not get one of the five grades above. Instead, you describe it
+            by what is printed on its label: the company, the grade and the certification number.
           </p>
           <CardArt
             className="mx-auto w-40 sm:w-full"
@@ -165,7 +254,6 @@ export default function ConditionGuidePage() {
               category: "graded",
               element: "fire",
               setName: "Sealed in its case",
-              cardNumber: null,
               gradingCompany: "Grade",
               grade: 9,
             }}
@@ -181,39 +269,18 @@ export default function ConditionGuidePage() {
         </ul>
       </ContentSection>
 
-      <ContentSection id="sealed" title="Sealed product and supplies">
+      <ContentSection id="sealed" title="Sealed product">
         <p>
-          Sealed product, such as packs and boxes, is sold unopened in the wrap it left the factory in. There is no
-          loose card to grade, so sealed listings have no condition grade.
+          Sealed product, such as booster packs and boxes, has no condition grade, because there is no loose card to
+          look at. Tell us instead whether the factory wrap is intact, and mention any tears in the wrap, dents or
+          crushed corners on the box.
         </p>
-        <p>Sleeves and other supplies are sold new, so they have no condition grade either.</p>
-      </ContentSection>
-
-      <ContentSection id="before-you-buy" title="Before you buy">
-        <ul className="flex list-disc flex-col gap-2.5 pl-6 marker:text-teal-deep">
-          <li className="pl-1">
-            Read the listing&apos;s description as well as its grade. Anything particular to that card is noted there.
-          </li>
-          <li className="pl-1">
-            A listing without photos shows a drawn placeholder, not the card itself. If you would like to see the exact
-            card,{" "}
-            <Link href="/contact" className="link">
-              send us a message
-            </Link>{" "}
-            and ask.
-          </li>
-          <li className="pl-1">
-            If a card arrives and does not match the grade it was sold with, tell us. The{" "}
-            <Link href="/shipping-returns#not-as-described" className="link">
-              shipping and returns page
-            </Link>{" "}
-            explains what to do.
-          </li>
-        </ul>
-        <p className="mt-2">
-          <ButtonLink href="/shop?category=singles" tone="lagoon">
-            Browse single cards
-          </ButtonLink>
+        <p>
+          Not sure how to describe something?{" "}
+          <Link href="/contact" className="link">
+            Send us a message
+          </Link>{" "}
+          and we will help.
         </p>
       </ContentSection>
     </ContentPage>

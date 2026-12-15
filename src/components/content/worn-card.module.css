@@ -152,7 +152,20 @@
 
 /* Damaged: a torn edge, a missing corner, a water stain and a deep crease on top of everything above. */
 .card[data-wear="4"] {
-  clip-path: polygon(11% 0, 100% 0, 100% 36%, 91% 39.5%, 96% 41%, 89% 44%, 100% 47%, 100% 100%, 0 100%, 0 8%, 5% 6.5%, 7% 3%);
+  clip-path: polygon(
+    11% 0,
+    100% 0,
+    100% 36%,
+    91% 39.5%,
+    96% 41%,
+    89% 44%,
+    100% 47%,
+    100% 100%,
+    0 100%,
+    0 8%,
+    5% 6.5%,
+    7% 3%
+  );
 }
 .card[data-wear="4"] .stain {
   background-image:

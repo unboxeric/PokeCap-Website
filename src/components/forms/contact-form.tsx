@@ -98,6 +98,7 @@ function ContactFormFields({
           id="contact-topic"
           name="topic"
           label="What is it about?"
+          className="sm:col-span-2"
           defaultValue={values.topic || CONTACT_TOPICS[0].value}
           error={errors.topic}
         >
@@ -107,19 +108,6 @@ function ContactFormFields({
             </option>
           ))}
         </SelectField>
-        <InputField
-          id="contact-order_number"
-          name="order_number"
-          label="Order number"
-          optional
-          hint="It starts with PC-, like PC-1A2B3C4D."
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          maxLength={FORM_LIMITS.orderNumber}
-          defaultValue={values.order_number}
-          error={errors.order_number}
-        />
         <TextareaField
           id="contact-message"
           name="message"

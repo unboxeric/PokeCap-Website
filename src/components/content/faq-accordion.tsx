@@ -84,7 +84,12 @@ export function FaqAccordion({ groups }: { groups: readonly FaqAccordionGroup[] 
       {groups.map((group) => {
         const groupIds = group.items.map((item) => item.id);
         return (
-          <section key={group.id} id={group.id} aria-labelledby={`${group.id}-heading`} className="prose-measure scroll-mt-28">
+          <section
+            key={group.id}
+            id={group.id}
+            aria-labelledby={`${group.id}-heading`}
+            className="prose-measure scroll-mt-28"
+          >
             <h2 id={`${group.id}-heading`} className="display-md">
               {group.title}
             </h2>
@@ -92,7 +97,9 @@ export function FaqAccordion({ groups }: { groups: readonly FaqAccordionGroup[] 
               type="multiple"
               value={open.filter((id) => groupIds.includes(id))}
               // Keep the other groups' open questions as they are; replace only this group's.
-              onValueChange={(next) => setOpen((current) => [...current.filter((id) => !groupIds.includes(id)), ...next])}
+              onValueChange={(next) =>
+                setOpen((current) => [...current.filter((id) => !groupIds.includes(id)), ...next])
+              }
               className="sticker mt-5 divide-y-2 divide-pine/20 overflow-hidden"
             >
               {group.items.map((item) => (

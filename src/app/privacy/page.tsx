@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { ContentPage, ContentSection, PolicyMeta, type RelatedLink, type TocEntry } from "@/components/content/content-page";
+import {
+  ContentPage,
+  ContentSection,
+  PolicyMeta,
+  type RelatedLink,
+  type TocEntry,
+} from "@/components/content/content-page";
 import { Prose } from "@/components/content/prose";
 import { siteConfig } from "@/config/site";
 import { emailLink } from "@/content/facts";
@@ -8,7 +14,7 @@ import { p } from "@/content/rich-text";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: `What personal information ${siteConfig.name} collects, why, which companies handle it for us, and the choices you have.`,
+  description: `What the ${siteConfig.name} website knows about you: what the two forms store, which companies handle it for us, and how to have your details deleted.`,
   alternates: { canonical: "/privacy" },
 };
 
@@ -23,8 +29,8 @@ const toc: readonly TocEntry[] = [
 ];
 
 const related: readonly RelatedLink[] = [
-  { href: "/terms", label: "Terms", detail: "The terms for buying from us and using the site." },
-  { href: "/shipping-returns", label: "Shipping and returns", detail: "Delivery costs, times and how returns work." },
+  { href: "/terms", label: "Terms", detail: "What sending a form means, and the rules for using the site." },
+  { href: "/faq", label: "Questions", detail: "Quick answers about selling, offers and meeting us." },
   { href: "/contact", label: "Contact", detail: "Ask us anything, including about your information." },
 ];
 
@@ -32,7 +38,7 @@ export default function PrivacyPage() {
   return (
     <ContentPage
       title="Privacy policy"
-      lede={`This page explains, in plain words, what ${siteConfig.name} knows about you, why, and who else handles it.`}
+      lede={`This page explains, in plain words, what the ${siteConfig.name} website knows about you, why, and who else handles it.`}
       meta={<PolicyMeta />}
       toc={toc}
       related={related}
@@ -43,7 +49,7 @@ export default function PrivacyPage() {
 
       <ContentSection id={SERVICES_ID} title="Companies that handle information for us" measure={false}>
         <p className="prose-measure">
-          We use a small number of well-known services to run the shop. Each one only receives what it needs for its
+          We use a small number of well-known services to run the site. Each one only receives what it needs for its
           job, and each has its own privacy policy.
         </p>
         <ul className="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -61,7 +67,11 @@ export default function PrivacyPage() {
                 </div>
               </dl>
               <p className="mt-3">
-                <a href={processor.policyUrl} className="link inline-flex min-h-11 items-center" rel="noreferrer">
+                <a
+                  href={processor.policyUrl}
+                  className="link inline-flex min-h-11 items-center"
+                  rel="noopener noreferrer"
+                >
                   {processor.name} privacy policy
                 </a>
               </p>

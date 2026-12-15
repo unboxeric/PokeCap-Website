@@ -1,30 +1,28 @@
-import { plural } from "@/lib/utils";
 import { emailLink, facts } from "./facts";
 import { link, list, p, pending, type Block, type ContentSection } from "./rich-text";
 
 /**
  * The words on /terms.
  *
- * DRAFT. Plain-language terms written around how the shop actually works
- * (prices from the database, payment through Stripe, a short stock hold at
- * checkout). They are a starting point, not legal advice.
+ * DRAFT. Plain-language terms written around what the site actually is: an
+ * information site with a contact form, a "sell us your cards" form and a
+ * vending schedule. Nothing is sold or paid for on it. They are a starting
+ * point, not legal advice.
  *
  * TODO(owner): have these checked by someone qualified where you trade, fill
  * in `legal.governingLaw` and `legal.businessAddress` in src/config/site.ts,
  * then set `legal.draft` to false.
  */
 
-const addressBlock: Block[] =
-  facts.businessAddress === null
-    ? [pending("the postal address of the business.")]
-    : [p(`Our postal address is ${facts.businessAddress}.`)];
+const addressBlock: Block[] = facts.businessAddress
+  ? [p(`Our postal address is ${facts.businessAddress}.`)]
+  : [pending("the postal address of the business.")];
 
-const governingLawBlock: Block =
-  facts.governingLaw === null
-    ? pending("which country's or province's law governs these terms.")
-    : p(
-        `These terms are governed by the law of ${facts.governingLaw}. If you are buying as a consumer, you also keep any protection the law of the place you live gives you.`,
-      );
+const governingLawBlock: Block = facts.governingLaw
+  ? p(
+      `These terms are governed by the law of ${facts.governingLaw}. If you are dealing with us as a consumer, you also keep any protection the law of the place you live gives you.`,
+    )
+  : pending("which country's or province's law governs these terms.");
 
 export const termsSections: readonly ContentSection[] = [
   {
@@ -32,104 +30,95 @@ export const termsSections: readonly ContentSection[] = [
     title: "About these terms",
     blocks: [
       p(
-        `These are the terms on which ${facts.legalName} ("we", "us") sells through this website and lets you use it. By placing an order or sending us a form, you agree to them.`,
+        `These are the terms on which ${facts.legalName} ("we", "us") lets you use this website. By using the site or sending us a form, you agree to them.`,
       ),
       p("Questions about anything here? Email ", emailLink(), ` and we will reply ${facts.responseTime}.`),
       ...addressBlock,
     ],
   },
   {
-    id: "ordering",
-    title: "Placing an order",
-    blocks: [
-      list(
-        ["A listing on the site is an invitation to buy, not a promise that the item is still available."],
-        [
-          `When you go to checkout, the items are held for you for up to ${plural(facts.reservationMinutes, "minute")} while you pay. If payment is not completed in that time, the hold ends and the items go back on sale.`,
-        ],
-        ["Your order is accepted, and a contract between us is made, when your payment has gone through."],
-        [
-          `You can buy up to ${facts.maxPerListing} of the same listing in one order, or as many as we have in stock if that is fewer.`,
-        ],
-      ),
-      p(
-        "Now and then we may have to cancel an order: for example if a price or description was clearly wrong, if the item turns out to be damaged or missing before it is posted, or if a payment looks fraudulent. If we cancel, we will tell you and refund everything you paid for it.",
-      ),
-    ],
-  },
-  {
-    id: "prices",
-    title: "Prices and payment",
-    blocks: [
-      list(
-        [`Prices are in ${facts.currencyLabel}.`],
-        ["The checkout page shows the full total, including shipping and any tax, before you pay."],
-        ["The price you pay is the price on the listing at the moment you start checkout."],
-        [
-          "Payment is taken by Stripe on its own secure page. Your card details go straight to Stripe and never touch our servers.",
-        ],
-      ),
-    ],
-  },
-  {
-    id: "listings",
-    title: "Descriptions, condition and pictures",
-    blocks: [
-      list(
-        [
-          "Single cards are listed with a condition grade. The ",
-          link("condition guide", "/condition-guide"),
-          " explains what each grade means, and it is the standard a card should be judged against.",
-        ],
-        [
-          "Graded cards are listed with the grading company and the grade on the label. That grade is the grading company's opinion, not ours.",
-        ],
-        [
-          "A listing without photos shows a drawn illustration with the item's name on it. It is a placeholder, not a picture of the item. Ask us if you would like to see photos before you buy.",
-        ],
-        ["We describe every item as carefully as we can. If we get something wrong, we will put it right."],
-      ),
-    ],
-  },
-  {
-    id: "delivery-returns",
-    title: "Delivery, returns and refunds",
+    id: "the-site",
+    title: "What this website is",
     blocks: [
       p(
-        "Where we ship, what it costs, how long it takes and how returns and refunds work are set out on the ",
-        link("shipping and returns page", "/shipping-returns"),
-        ", which forms part of these terms.",
+        `This is an information site. It tells you about ${facts.name}, shows where we are vending next, and gives you two forms: one to offer us your cards and one to send us a message.`,
+      ),
+      list(
+        ["Nothing is listed for sale here, and nothing can be bought or paid for through the site."],
+        ["The cards drawn on the pages are illustrations. They are not real cards and they are not stock."],
+        ["Visitors do not have accounts. The sign-in page is only for the people who run the site."],
       ),
     ],
   },
   {
-    id: "selling",
-    title: "Selling cards to us",
+    id: "forms",
+    title: "Sending us a form",
+    blocks: [
+      list(
+        [
+          "A form is a message to us. It is a request, not a contract: sending one does not commit you to anything, and it does not commit us to anything either.",
+        ],
+        ["Please give your real name and an email address you can read, so that we can reply."],
+        ["Describe your cards honestly, and only offer us cards that are yours to sell."],
+        [
+          "Do not put passwords, card numbers, bank details or other people's personal information in a form. We never need them.",
+        ],
+        [
+          `We read every genuine request and reply ${facts.responseTime}, but we cannot promise to make an offer on everything we are shown.`,
+        ],
+      ),
+      p("What happens to the details you send is explained in the ", link("privacy policy", "/privacy"), "."),
+    ],
+  },
+  {
+    id: "offers",
+    title: "Offers, and selling cards to us",
     blocks: [
       list(
         [
           "Sending the ",
-          link("sell your cards form", "/sell"),
-          " is a request for an offer. It does not commit you to sell, or us to buy.",
+          link("sell us your cards form", "/sell"),
+          " asks us for an offer. It is not an agreement to sell.",
         ],
-        ["Any offer we make is sent by email. Nothing is agreed until you have accepted it."],
-        ["How the cards get to us and how you are paid are agreed with you when you accept an offer."],
         [
-          "By offering us cards, you confirm that they are yours to sell and that you have described them honestly. An offer is based on your description, so we may change or withdraw it if the cards turn out to be different.",
+          "An offer from us is only ever made directly to you, by email or in person. Nothing on this website is an offer, and no price or payout is promised here.",
         ],
+        [
+          "A sale is agreed only when you have accepted our offer, by email or in person. Until then, either of us can walk away.",
+        ],
+        ["How the cards get to us and how you are paid are agreed with you at the same time as the offer."],
+        [
+          "An offer is based on your description and photos. If the cards turn out to be different, for example in a worse condition, we may change the offer or withdraw it, and you are free to say no to a changed offer.",
+        ],
+        [
+          "Please do not send us cards until we have agreed it with you. We cannot be responsible for cards that are sent to us without that agreement.",
+        ],
+      ),
+      p(
+        "The ",
+        link("condition guide", "/condition-guide"),
+        " explains the condition grades we use when we talk about cards.",
       ),
     ],
   },
   {
-    id: "accounts",
-    title: "Accounts",
+    id: "schedule",
+    title: "The vending schedule",
     blocks: [
       list(
-        ["You do not need an account to buy. If you make one, keep your sign-in details to yourself."],
-        ["You are responsible for what is done through your account, so tell us straight away if you think someone else has used it."],
-        ["We may suspend or close an account that is used to break these terms or to harm the shop or other customers."],
+        [
+          "The ",
+          link("vending schedule", "/schedule"),
+          " shows where we plan to have a table. We keep it up to date as well as we can.",
+        ],
+        [
+          "Dates, opening hours and venues can change, and a show can be cancelled, sometimes at short notice. Check the schedule again, and the event's own page, before you travel.",
+        ],
+        ["The shows are run by their organisers, not by us. Entry fees, opening times and rules are theirs to set."],
+        [
+          "A date on the schedule is not a promise that we will be there, that we will have a particular card, or that we will buy the cards you bring.",
+        ],
       ),
-      p("How we handle the information in your account is explained in the ", link("privacy policy", "/privacy"), "."),
     ],
   },
   {
@@ -138,9 +127,9 @@ export const termsSections: readonly ContentSection[] = [
     blocks: [
       p("Please do not:"),
       list(
-        ["flood the forms, the cart or checkout with automated requests (the site limits how fast these can be used);"],
-        ["try to get around the site's security, or reach other people's orders or accounts;"],
-        ["give us false details, or place orders you do not intend to pay for;"],
+        ["flood the forms with automated or repeated requests (the site limits how fast they can be sent);"],
+        ["try to get around the site's security, or reach the admin area or other people's submissions;"],
+        ["send us false details, or pretend to be someone else;"],
         ["copy the site's content in bulk without asking us first."],
       ),
     ],
@@ -151,7 +140,16 @@ export const termsSections: readonly ContentSection[] = [
     blocks: [
       p(facts.legalNotice),
       p(
-        `The ${facts.name} name and logo, the wording on this site and the illustrations the site draws for listings belong to ${facts.legalName}.`,
+        `The ${facts.name} name and logo, the wording on this site and the card illustrations the site draws belong to ${facts.legalName}.`,
+      ),
+    ],
+  },
+  {
+    id: "links",
+    title: "Links to other websites",
+    blocks: [
+      p(
+        "The site links to other websites, such as a show's own page or our social media profiles. We do not run those sites and are not responsible for what is on them.",
       ),
     ],
   },
@@ -160,16 +158,16 @@ export const termsSections: readonly ContentSection[] = [
     title: "Our responsibility to you",
     blocks: [
       list(
-        ["We are responsible for sending you what you ordered, as it was described."],
         [
-          "We are not responsible for delays or failures caused by things outside our control, such as postal strikes, severe weather or customs checks, but we will help you chase a parcel that goes astray.",
+          "We take care to keep the information on this site correct, but we cannot promise it is free of mistakes or always up to date.",
         ],
+        ["We try to keep the site running, but it may be unavailable now and then, for example during maintenance."],
         [
-          "We are not responsible for losses that neither of us could reasonably have expected when you placed the order.",
+          "We are not responsible for losses that neither of us could reasonably have expected, such as the cost of travelling to a show whose date changed.",
         ],
       ),
       p(
-        "Nothing in these terms limits or removes any right you have under consumer law that cannot legally be limited or removed.",
+        "Nothing in these terms limits or removes any right the law gives you that cannot legally be limited or removed.",
       ),
     ],
   },
@@ -183,7 +181,7 @@ export const termsSections: readonly ContentSection[] = [
     title: "Changes to these terms",
     blocks: [
       p(
-        "We may update these terms from time to time. The date at the top of the page shows when they last changed. The terms that apply to an order are the ones on this page when you placed it.",
+        "We may update these terms from time to time. The date at the top of the page shows when they last changed. The terms that apply to a form you send are the ones on this page on the day you send it.",
       ),
     ],
   },

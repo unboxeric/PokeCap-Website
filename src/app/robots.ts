@@ -5,8 +5,8 @@ import { absoluteUrl } from "@/lib/utils";
 
 /**
  * /robots.txt: tells search engines which parts of the site to leave alone.
- * The storefront is open; the private areas listed in src/content/site-map.ts
- * are closed.
+ * The public pages are open; the private areas listed in
+ * src/content/site-map.ts (the admin area, sign-in and /api) are closed.
  */
 export default function robots(): MetadataRoute.Robots {
   return {

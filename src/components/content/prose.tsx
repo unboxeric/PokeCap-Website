@@ -37,7 +37,9 @@ export function RichLine({ line }: { line: Line }) {
 /** A value the owner has not confirmed yet: clearly marked, so it is never mistaken for a promise. */
 export function PendingNote({ line, className }: { line: Line; className?: string }) {
   return (
-    <p className={cn("flex gap-3 rounded-2xl border-2 border-dashed border-caramel-deep bg-cream px-4 py-3", className)}>
+    <p
+      className={cn("flex gap-3 rounded-2xl border-2 border-dashed border-caramel-deep bg-cream px-4 py-3", className)}
+    >
       <HourglassMediumIcon aria-hidden="true" weight="duotone" className="mt-0.5 size-6 shrink-0 text-caramel-deep" />
       <span>
         <strong>Still to be confirmed: </strong>

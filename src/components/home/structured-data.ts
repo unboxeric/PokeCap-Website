@@ -18,11 +18,11 @@ export interface SiteIdentity {
   social: Record<string, string>;
 }
 
-/** Profile links the owner has filled in. Empty ones are left out. */
+/** Profile links the owner has filled in. Empty ones, and anything that is not an https link, are left out. */
 export function socialUrls(social: Record<string, string>): string[] {
   return Object.values(social)
     .map((url) => url.trim())
-    .filter((url) => url.length > 0);
+    .filter((url) => url.startsWith("https://"));
 }
 
 export function organizationJsonLd(config: SiteIdentity, siteUrl: string) {
@@ -51,14 +51,5 @@ export function websiteJsonLd(config: SiteIdentity, siteUrl: string) {
     description: config.description,
     inLanguage: config.locale,
     publisher: { "@id": absoluteUrl("/#organization", siteUrl) },
-    // Tells search engines how to search the shop: /shop?q=charizard
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${absoluteUrl("/shop", siteUrl)}?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
   };
 }

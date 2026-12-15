@@ -6,17 +6,15 @@ import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: `That page is not on ${siteConfig.name}. Head back to the shop, or tell us what you were looking for.`,
+  description: `That page is not on the ${siteConfig.name} website. Head back to the home page, or tell us what you were looking for.`,
 };
 
-/** Other ways back in, for people who were not looking for the shop front. */
+/** The other ways back in, for people who were not looking for the home page or the sell form. */
 const otherPlaces = [
-  { href: "/shop?category=singles", label: "Singles" },
-  { href: "/shop?category=sealed", label: "Sealed product" },
-  { href: "/shop?category=graded", label: "Graded slabs" },
-  { href: "/sell", label: "Sell your cards" },
-  { href: "/faq", label: "Questions" },
+  { href: "/schedule", label: "Vending schedule" },
   { href: "/contact", label: "Contact" },
+  { href: "/faq", label: "Questions" },
+  { href: "/condition-guide", label: "Condition guide" },
 ] as const;
 
 /**
@@ -49,16 +47,15 @@ export default function NotFound() {
         </p>
         <h1 className="display-md mt-3">This page is not in the binder</h1>
         <p className="mt-3 max-w-[44ch] text-ink-soft">
-          The link may be old or have a typo in it, or the page may have moved. Everything we have for sale is in the
-          shop.
+          The link may be old or have a typo in it, or the page may have moved. Here are the quickest ways back.
         </p>
 
         <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/shop" tone="lagoon" size="lg">
-            Browse the shop
-          </ButtonLink>
-          <ButtonLink href="/" tone="paper" size="lg">
+          <ButtonLink href="/" tone="lagoon" size="lg">
             Go to the home page
+          </ButtonLink>
+          <ButtonLink href="/sell" tone="caramel" size="lg">
+            Sell us your cards
           </ButtonLink>
         </div>
 

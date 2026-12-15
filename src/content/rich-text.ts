@@ -1,7 +1,7 @@
 /**
  * A very small "rich text" format for the content pages.
  *
- * The words on /faq, /privacy, /terms and /shipping-returns are plain data
+ * The words on /about, /faq, /privacy and /terms are plain data
  * (see the other files in this folder), so they can be read, edited and tested
  * without touching page code, and so the same answer can be shown on the page
  * AND turned into plain text for search engines.
@@ -79,7 +79,7 @@ export function isStrong(span: Span): span is StrongSpan {
   return typeof span !== "string" && "strong" in span;
 }
 
-/** True for links that stay on this site, such as "/faq" or "/faq#returns". */
+/** True for links that stay on this site, such as "/faq" or "/faq#photos". */
 export function isInternalHref(href: string): boolean {
   return href.startsWith("/") && !href.startsWith("//");
 }

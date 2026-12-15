@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { InputField, SelectField, TextareaField } from "@/components/ui/field";
 import { track } from "@/lib/analytics/track";
 import { submitSellRequest } from "@/lib/forms/actions";
@@ -123,7 +124,17 @@ function SellFormFields({ connected, startOver, fresh }: SellFormProps & { start
           id="sell-description"
           name="description"
           label="Tell us about the cards"
-          hint={`Sets, standout cards, condition, anything graded or sealed. Up to ${FORM_LIMITS.description.toLocaleString("en-US")} characters.`}
+          hint={
+            <>
+              Which sets or years, the cards you think are the best, and the condition they are in. Up to{" "}
+              {FORM_LIMITS.description.toLocaleString("en-US")} characters. The{" "}
+              {/* A new tab, so what has been typed so far is not lost by following the link. */}
+              <Link href="/condition-guide" target="_blank" className="link">
+                condition guide (opens in a new tab)
+              </Link>{" "}
+              explains the words we use.
+            </>
+          }
           rows={6}
           className="sm:col-span-2"
           defaultValue={values.description}
@@ -135,7 +146,7 @@ function SellFormFields({ connected, startOver, fresh }: SellFormProps & { start
           type="url"
           label="Link to photos"
           optional
-          hint="A link starting with https:// to a shared album or folder that anyone with the link can open."
+          hint="One link starting with https:// to a shared album or folder that anyone with the link can open."
           inputMode="url"
           autoComplete="off"
           autoCapitalize="none"
@@ -149,7 +160,7 @@ function SellFormFields({ connected, startOver, fresh }: SellFormProps & { start
           id="sell-preferred_payout"
           name="preferred_payout"
           label="How would you prefer to be paid?"
-          hint="Just a preference for now. We confirm the details with our offer."
+          hint="Just a preference for now. We agree the details with you by email."
           className="sm:col-span-2"
           defaultValue={values.preferred_payout || PAYOUT_OPTIONS[0].value}
           error={errors.preferred_payout}

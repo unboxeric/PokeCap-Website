@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ClockIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  ArrowRightIcon,
+  CalendarDotsIcon,
+  CardsThreeIcon,
+  ClockIcon,
+  EnvelopeSimpleIcon,
+  UsersThreeIcon,
+} from "@phosphor-icons/react/dist/ssr";
 import { PuffText } from "@/components/brand/puff-text";
 import { ContactForm } from "@/components/forms/contact-form";
 import { siteConfig } from "@/config/site";
+import { socialProfiles } from "@/content/facts";
 import { serverFeatures } from "@/lib/env.server";
 
 const { email, responseTime } = siteConfig.contact;
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Ask ${siteConfig.name} about an order, a card in the shop or selling your cards. We reply ${responseTime}.`,
+  description: `Ask ${siteConfig.name} a question about selling your cards, an upcoming show or anything else. We reply ${responseTime}.`,
   alternates: { canonical: "/contact" },
 };
 
@@ -19,34 +27,82 @@ function sentenceCase(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Pages that answer the most common questions, so people can skip the wait for a reply. */
-const helpLinks = [
+/** The two things most visitors are really after. Each has its own page, which beats waiting for a reply. */
+const shortcuts = [
   {
-    href: "/shipping-returns",
-    label: "Shipping and returns",
-    detail: "Delivery options, costs and how to send something back.",
+    href: "/sell",
+    Icon: CardsThreeIcon,
+    title: "Have cards to sell?",
+    detail: "The sell form asks for what we need to make you an offer.",
   },
+  {
+    href: "/schedule",
+    Icon: CalendarDotsIcon,
+    title: "Looking for us in person?",
+    detail: "The vending schedule lists the shows where we have a table next.",
+  },
+] as const;
+
+/** Pages that answer common questions, so people can skip the wait for a reply. */
+const helpLinks = [
   {
     href: "/faq",
     label: "Common questions",
     detail: "Answers to the things people ask us most.",
   },
   {
-    href: "/sell",
-    label: "Sell your cards",
-    detail: "Selling to us has its own short form.",
+    href: "/condition-guide",
+    label: "Condition guide",
+    detail: "The words we use for the state a card is in.",
+  },
+  {
+    href: "/about",
+    label: "About PokeCap",
+    detail: "Who we are and what we do.",
   },
 ] as const;
 
 export default function ContactPage() {
+  // Only the profiles the owner has filled in under `social` in src/config/site.ts; none yet means no row at all.
+  const socials = socialProfiles();
+
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       <header>
         <PuffText as="h1" text="Get in touch" animate className="display-lg" />
         <p className="lede mt-5">
-          Ask about an order, a card in the shop, or anything else you would like to know. We reply {responseTime}.
+          Ask us about selling your cards, a show we are vending at, or anything else you would like to know. We reply{" "}
+          {responseTime}.
         </p>
       </header>
+
+      <section aria-labelledby="contact-shortcuts-heading" className="mt-8">
+        <h2 id="contact-shortcuts-heading" className="visually-hidden">
+          Quicker ways to get what you need
+        </h2>
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {shortcuts.map(({ href, Icon, title, detail }) => (
+            <li key={href} className="flex">
+              {/* The whole card is one link, so it is one big target and one stop for the Tab key. */}
+              <Link
+                href={href}
+                className="group sticker sticker-flat flex w-full items-center gap-4 bg-foam p-4 no-underline transition-transform duration-150 hover:-translate-y-0.5 sm:p-5"
+              >
+                <Icon aria-hidden="true" weight="duotone" className="size-9 shrink-0 text-teal-deep" />
+                <span className="min-w-0 flex-1">
+                  <span className="display-sm block">{title}</span>
+                  <span className="mt-1 block text-ink-soft">{detail}</span>
+                </span>
+                <ArrowRightIcon
+                  aria-hidden="true"
+                  weight="bold"
+                  className="size-5 shrink-0 text-ink transition-transform duration-150 group-hover:translate-x-1"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
         <section aria-labelledby="contact-form-heading" className="sticker p-5 sm:p-8">
@@ -81,6 +137,31 @@ export default function ContactPage() {
                 </dt>
                 <dd className="pl-9">{sentenceCase(responseTime)}</dd>
               </div>
+              {socials.length > 0 ? (
+                <div>
+                  <dt className="flex items-center gap-3 font-bold">
+                    <UsersThreeIcon aria-hidden="true" weight="duotone" className="size-6 shrink-0 text-teal-deep" />
+                    Find us elsewhere
+                  </dt>
+                  <dd className="pl-9">
+                    <ul className="flex flex-wrap gap-x-5">
+                      {socials.map((profile) => (
+                        <li key={profile.key}>
+                          <a
+                            className="link inline-flex min-h-11 items-center"
+                            href={profile.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {profile.label}
+                            <span className="visually-hidden"> (opens in a new tab)</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              ) : null}
             </dl>
           </section>
 

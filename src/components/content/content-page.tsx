@@ -10,10 +10,10 @@ import { Prose } from "./prose";
 
 /**
  * The shared layout for the reading pages: about, questions, the condition
- * guide and the three policies.
+ * guide, the privacy policy and the terms.
  *
  *   <ContentPage title="..." lede="..." toc={[...]} related={[...]}>
- *     <ContentSection id="where" title="Where we ship" blocks={[...]} />
+ *     <ContentSection id="who" title="Who we are" blocks={[...]} />
  *   </ContentPage>
  */
 
@@ -134,7 +134,10 @@ export function RelatedPages({ links, heading = "Keep reading" }: { links: reado
       </h2>
       <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {links.map((item) => (
-          <li key={item.href} className="sticker sticker-flat relative flex flex-col gap-1 p-5 transition-colors hover:bg-foam">
+          <li
+            key={item.href}
+            className="sticker sticker-flat relative flex flex-col gap-1 p-5 transition-colors hover:bg-foam"
+          >
             {/* The link's ::after covers the whole tile, so the tile is one big target with one accessible name. */}
             <Link
               href={item.href}
@@ -152,9 +155,9 @@ export function RelatedPages({ links, heading = "Keep reading" }: { links: reado
 }
 
 /**
- * The line under a policy's title: when it last changed and, while
- * `legal.draft` is true in src/config/site.ts, a visible note that the
- * policy is not final yet.
+ * The lines under the title of /privacy and /terms: when the page last changed
+ * and, while `legal.draft` is true in src/config/site.ts, a visible note that
+ * it is not final yet.
  */
 export function PolicyMeta({ draft = siteConfig.legal.draft, updated = siteConfig.legal.lastUpdated }) {
   return (
@@ -163,8 +166,8 @@ export function PolicyMeta({ draft = siteConfig.legal.draft, updated = siteConfi
         <p role="note" className="flex max-w-[58ch] gap-3 rounded-2xl border-2 border-caramel-deep bg-butter px-4 py-3">
           <NotePencilIcon aria-hidden="true" weight="duotone" className="mt-0.5 size-6 shrink-0 text-caramel-deep" />
           <span>
-            <strong>This is a draft.</strong> We are still finalising this policy, so details may change. If anything
-            here is unclear, email{" "}
+            <strong>This is a draft.</strong> We are still finalising this page, so details may change. If anything here
+            is unclear, email{" "}
             <a className="link [overflow-wrap:anywhere]" href={`mailto:${siteConfig.contact.email}`}>
               {siteConfig.contact.email}
             </a>

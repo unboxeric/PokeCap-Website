@@ -1,8 +1,6 @@
-import { CONDITION_ORDER, conditionSummaries } from "@/lib/catalog/conditions";
-import { conditionLabels } from "@/lib/catalog/types";
-import { features } from "@/lib/env";
-import { plural } from "@/lib/utils";
-import { emailLink, facts } from "./facts";
+import { CONDITION_ORDER, conditionSummaries } from "@/lib/cards/conditions";
+import { conditionLabels } from "@/lib/cards/types";
+import { emailLink, facts, joinWithOr } from "./facts";
 import { blocksToPlainText, link, list, p, steps, strong, type Block, type Line } from "./rich-text";
 
 /**
@@ -10,8 +8,10 @@ import { blocksToPlainText, link, list, p, steps, strong, type Block, type Line 
  *
  * Every answer is written from values in src/config/site.ts (through
  * ./facts.ts) or from what the site itself really does. Where the owner has
- * not confirmed something yet (returns window, how cards are checked), the
- * answer says so plainly instead of inventing a promise.
+ * not confirmed something yet (how you are paid, how long an offer takes, who
+ * pays postage), the answer says "we will confirm this by email" instead of
+ * inventing a promise. Fill the value in under `selling` in the config and the
+ * answer here changes by itself.
  *
  * To add a question: add an item to the right group below. `id` must be
  * unique, lowercase and hyphenated; it is used in the page address
@@ -30,329 +30,326 @@ export interface FaqGroup {
   items: readonly FaqItem[];
 }
 
-const { responseTime, shippingRows, freeShippingOver } = facts;
-const [letterRate, parcelRate] = shippingRows;
+const SELL = "/sell";
+const SCHEDULE = "/schedule";
+const GUIDE = "/condition-guide";
 
-/** Shown while the shop is in preview mode, so nobody goes looking for a pay button that is not there yet. */
-const checkoutClosedNote: Block[] = features.checkoutOpen
-  ? []
+/* ----------------------- answers that depend on the config ----------------------- */
+
+const minimumAnswer: Block[] = facts.minimumCollection
+  ? [
+      p(
+        `We look at collections of ${facts.minimumCollection} or more. If you have fewer cards than that but think one of them is special, `,
+        link("ask us anyway", "/contact"),
+        ".",
+      ),
+    ]
   : [
       p(
-        strong("Checkout is not open yet."),
-        " The shop is in preview for now, so you can browse and fill your cart, and pay once checkout opens.",
+        "There is no set minimum. Tell us what you have, whether that is one card or several boxes, and we will let you know whether it is something we can make an offer on.",
       ),
     ];
 
-const returnsWindowAnswer: Block[] =
-  facts.returnsWindowDays === null
-    ? [
-        p(
-          "We are still finalising how long the returns window is, and we will publish it on the ",
-          link("shipping and returns page", "/shipping-returns#returns"),
-          " as soon as it is settled.",
-        ),
-        p(
-          "In the meantime, if something is wrong with your order, email ",
-          emailLink(),
-          " with your order number and we will sort it out with you.",
-        ),
-      ]
-    : [
-        p(
-          `Yes. Email us within ${plural(facts.returnsWindowDays, "day")} of your order being delivered and we will tell you how to send it back. `,
-          "Items need to come back in the condition they were sent in.",
-        ),
-        p("The full details are on the ", link("shipping and returns page", "/shipping-returns#returns"), "."),
-      ];
+const hearBackAnswer: Block[] = [
+  p(`We reply to messages and sell requests ${facts.responseTime}.`),
+  facts.offerTime
+    ? p(
+        `Working out an offer usually takes ${facts.offerTime}. A big collection can take longer, and we will tell you if it does.`,
+      )
+    : p(
+        "How long an offer takes depends on how much there is to look through, so we will confirm this by email when we reply.",
+      ),
+  p("Heard nothing? Check your spam folder, then email ", emailLink(), "."),
+];
 
-const authenticityAnswer: Block[] = [
-  ...(facts.authenticity ? [p(facts.authenticity)] : []),
+const paidAnswer: Block[] = [
+  facts.payoutMethods
+    ? p(`We pay by ${joinWithOr(facts.payoutMethods)}. We agree which one with you when you accept an offer.`)
+    : p(
+        "How you are paid is agreed with you as part of the offer, and we will confirm this by email before you hand over or send us anything.",
+      ),
   p(
-    "For graded slabs, the listing shows the grading company, the grade and, when we have it, the certification number, so you can look the slab up on the grading company's own website.",
-  ),
-  p(
-    "If a card you buy from us turns out not to be what the listing said, email ",
-    emailLink(),
-    " with your order number and photos, and we will sort it out with you.",
+    "No money changes hands through this website. The forms here never ask for card or bank details, so if a page claiming to be us does, it is not us.",
   ),
 ];
 
+const postageLine: Line =
+  facts.postagePaidBy === "seller"
+    ? ["If you post your cards to us, you pay the postage."]
+    : facts.postagePaidBy === "pokecap"
+      ? ["If you post your cards to us, we cover the postage."]
+      : [
+          "If the cards are going to be posted, who pays the postage is part of what we agree, and we will confirm this by email.",
+        ];
+
+const inPersonAnswer: Block[] = [
+  p(
+    "Yes. As well as taking requests through the form, we buy cards face to face at our table at shows. The ",
+    link("vending schedule", SCHEDULE),
+    " lists where we will be next.",
+  ),
+  ...(facts.inPerson ? [p(strong("Where we meet people: "), facts.inPerson)] : []),
+  p(
+    "Bringing more than a handful of cards? It helps to ",
+    link("send the form", SELL),
+    " first, so we know what is coming.",
+  ),
+];
+
+/* ---------------------------------- the questions ---------------------------------- */
+
 export const faqGroups: readonly FaqGroup[] = [
   {
-    id: "ordering",
-    title: "Ordering and paying",
+    id: "selling",
+    title: "Selling your cards",
     items: [
       {
-        id: "how-to-order",
-        question: "How do I place an order?",
+        id: "how-selling-works",
+        question: `How does selling to ${facts.name} work?`,
         answer: [
           steps(
-            ["Find what you want in the ", link("shop", "/shop"), " and add it to your cart."],
-            ["Open your cart and check the items, the quantities and the shipping price."],
-            ["Go to checkout. Payment is taken on a secure page run by Stripe, where you enter your address and pay."],
-          ),
-          ...checkoutClosedNote,
-        ],
-      },
-      {
-        id: "payment",
-        question: "How do I pay, and is it safe?",
-        answer: [
-          p(
-            "Payments are handled by Stripe. You pay on Stripe's own checkout page, which shows the payment methods available to you.",
+            ["Fill in the short form on the ", link("sell us your cards page", SELL), "."],
+            ["We read it and reply by email. If we need more detail or photos, we ask."],
+            ["If your cards are something we can buy, we make you an offer. If they are not, we tell you that too."],
+            ["You decide. Nothing is agreed until you say yes."],
           ),
           p(
-            `Your card details go straight to Stripe. They never touch ${facts.name}'s servers, and we cannot see or store them.`,
+            "Would you rather do it face to face? ",
+            link("You can sell to us at a show", "/faq#sell-in-person"),
+            " as well.",
           ),
         ],
       },
       {
-        id: "currency",
-        question: "What currency are prices in?",
+        id: "what-we-buy",
+        question: "What do you buy?",
         answer: [
           p(
-            `Every price on the site is in ${facts.currencyLabel}. The checkout page shows the full total, including shipping and any tax, before you pay.`,
+            "Pokémon cards: single cards, sealed product, graded cards and whole collections, whether they live in binders, boxes or a shoebox.",
+          ),
+          p(
+            `We deal with sellers in ${facts.serviceArea}. Not sure whether yours counts? `,
+            link("Send the form anyway", SELL),
+            " and we will tell you.",
           ),
         ],
       },
       {
-        id: "account-needed",
-        question: "Do I need an account to buy?",
+        id: "minimum",
+        question: "Is there a minimum amount I can sell?",
+        answer: minimumAnswer,
+      },
+      {
+        id: "list-every-card",
+        question: "Do I have to list every card?",
         answer: [
-          p("No. You can check out as a guest with just your email address."),
           p(
-            "An account is optional. With one you can see your past orders and their tracking, keep a wishlist, and follow any cards you have offered to sell us.",
+            "No. For a big collection, a rough count, the sets or years most of it comes from, and the cards you think are the best are enough to start with. If we need more, we will ask.",
           ),
         ],
       },
       {
-        id: "stock",
-        question: "Is something in my cart reserved for me?",
+        id: "offer",
+        // TODO(owner): this describes how card buyers work in general. Reword it if PokeCap does it differently.
+        question: "How do you work out an offer?",
         answer: [
-          p("Not until you start paying. Putting a card in your cart does not hold it, so someone else can still buy it."),
+          p("Every offer is worked out for the cards in front of us. Three things matter most:"),
+          list(
+            [strong("Which cards they are. "), "Some cards are wanted by far more collectors than others."],
+            [
+              strong("Their condition. "),
+              "The same card is worth more with less wear. The ",
+              link("condition guide", GUIDE),
+              " shows how to tell.",
+            ],
+            [
+              strong("What they are selling for at the moment. "),
+              "Card values move, so an offer reflects the market on the day we make it.",
+            ],
+          ),
           p(
-            `When you go to checkout, the items are held for you for up to ${plural(facts.reservationMinutes, "minute")} while you pay. If the payment is not finished in that time, they go back on sale.`,
+            "We do not publish a fixed rate or a percentage, because it depends on the cards. The offer we give you is the actual figure, and you are free to say no to it.",
           ),
         ],
       },
       {
-        id: "quantity",
-        question: "How many copies of one card can I buy?",
+        id: "accept",
+        question: "Do I have to accept the offer?",
         answer: [
           p(
-            `Up to ${facts.maxPerListing} of the same listing in one order, or however many we have in stock if that is fewer. For many single cards we only have one copy.`,
+            "No. Sending the form is a request, not a commitment, and our offer commits nobody until you accept it. If you say no, that is the end of it.",
           ),
         ],
       },
       {
-        id: "change-order",
-        question: "Can I change or cancel an order after paying?",
+        id: "hear-back",
+        question: "How quickly will I hear back?",
+        answer: hearBackAnswer,
+      },
+      {
+        id: "paid",
+        question: "How do I get paid?",
+        answer: paidAnswer,
+      },
+      {
+        id: "sending-cards",
+        question: "How do my cards get to you?",
         answer: [
           p(
-            "Email ",
-            emailLink(),
-            " as soon as you can, with your order number (it starts with PC-). If the order has not been posted yet, we will tell you what we can do.",
+            "We agree that with you when you accept an offer: for example handing them over at a show, or posting them.",
           ),
+          p(...postageLine),
+          p(strong("Please do not send us anything until we have agreed it with you by email.")),
         ],
       },
     ],
   },
   {
-    id: "condition",
-    title: "Card condition",
+    id: "describing",
+    title: "Describing your cards",
     items: [
       {
         id: "condition-grades",
         question: "What do NM, LP, MP, HP and DMG mean?",
         answer: [
-          p("They are the condition grades we give single cards, from the least wear to the most:"),
+          p("They are the five condition grades for loose cards, from the least wear to the most:"),
           list(
-            ...CONDITION_ORDER.map(
-              (code): Line => [strong(`${conditionLabels[code]} (${code}): `), conditionSummaries[code]],
-            ),
+            ...CONDITION_ORDER.map((code): Line => [
+              strong(`${conditionLabels[code]} (${code}): `),
+              conditionSummaries[code],
+            ]),
           ),
-          p("The ", link("condition guide", "/condition-guide"), " goes through each grade in detail."),
+          p("The ", link("condition guide", GUIDE), " goes through each grade in detail, with pictures."),
+        ],
+      },
+      {
+        id: "describe-condition",
+        question: "How do I describe the condition of my cards?",
+        answer: [
+          p(
+            "Look at four things on the cards that matter most to you: the corners, the edges, the surface, and whether there are any creases or bends. Then pick the grade that fits, or simply say what you see.",
+          ),
+          p(
+            "For a whole collection a rough picture is enough, such as “mostly Lightly Played, a few Damaged”. An honest best guess is all we need.",
+          ),
+          p("The ", link("condition guide", `${GUIDE}#check`), " walks you through checking a card step by step."),
         ],
       },
       {
         id: "photos",
-        question: "Is the picture on a listing the exact card I will get?",
+        question: "Do I need to send photos?",
         answer: [
-          p(
-            "When a listing has photos, they are photos for that listing. When it does not, the site shows a drawn placeholder instead: a coloured illustration with the card's name on it, which is not a picture of the card.",
-          ),
-          p(
-            "Either way, the condition grade and the description tell you what to expect. If you would like to see the exact card first, ",
-            link("send us a message", "/contact"),
-            " and ask.",
-          ),
-        ],
-      },
-      {
-        id: "sealed-condition",
-        question: "Why does sealed product have no condition grade?",
-        answer: [
-          p(
-            "Sealed product is sold unopened, in the wrap it left the factory in, so there is no card to grade. Condition grades only apply to loose single cards.",
-          ),
-        ],
-      },
-    ],
-  },
-  {
-    id: "shipping",
-    title: "Shipping",
-    items: [
-      {
-        id: "where",
-        question: "Where do you ship?",
-        answer: [
-          p(`We ship to ${facts.shipsTo}. Checkout does not accept a delivery address anywhere else.`),
-        ],
-      },
-      {
-        id: "shipping-cost",
-        question: "How much is shipping?",
-        answer: [
+          p("Photos are optional, but they make it much easier to give you a fair answer. If you add them:"),
           list(
-            [strong(`${letterRate.label}: `), `${letterRate.price}. ${letterRate.appliesTo}.`],
-            [strong(`${parcelRate.label}: `), `${parcelRate.price}. ${parcelRate.appliesTo}.`],
-            ...(freeShippingOver
-              ? [[strong("Free tracked shipping "), `on orders of ${freeShippingOver} or more.`] as Line]
-              : []),
+            ["Lay the cards on a plain surface in good, even light. Daylight near a window works well."],
+            ["Photograph the front and the back of the cards you think are worth the most."],
+            ["For a big collection, a few shots of open binder pages or boxes give us the picture."],
           ),
-          p("Your cart shows the shipping price for your whole order before you pay."),
-        ],
-      },
-      {
-        id: "delivery-time",
-        question: "How long does delivery take?",
-        answer: [
           p(
-            `${letterRate.label} usually takes ${letterRate.delivery}, and ${parcelRate.label.toLowerCase()} usually takes ${parcelRate.delivery}. These are estimates, not guarantees.`,
-          ),
-          ...(facts.dispatchBusinessDays === null
-            ? []
-            : [p(`We post orders within ${plural(facts.dispatchBusinessDays, "business day")} of payment.`)]),
-        ],
-      },
-      {
-        id: "packing",
-        question: "How are cards packed?",
-        answer: [
-          p(
-            `${facts.packing} A sleeve is a thin plastic pocket that protects the surface, and a top loader is a rigid plastic holder that stops the card bending in the post.`,
+            "Put the photos in a shared album or folder that anyone with the link can view, then paste that link into the ",
+            link("sell form", SELL),
+            ".",
           ),
         ],
       },
       {
-        id: "tracking",
-        question: "How do I track my order?",
+        id: "graded-cards",
+        question: "Do you buy graded cards?",
         answer: [
           p(
-            "Every order is sent with tracking. If you ordered while signed in, the tracking number appears on the order in ",
-            link("your account", "/account"),
-            " once it has been posted.",
+            "Yes. A graded card has been examined by a grading company, given a grade and sealed in a hard plastic case, which collectors call a slab.",
           ),
-          p("If you checked out as a guest, email ", emailLink(), " with your order number and we will send you the tracking details."),
+          p(
+            "Tell us the grading company, the grade and the certification number on the label, and leave the card in its case. The ",
+            link("condition guide", `${GUIDE}#graded`),
+            " explains how slabs differ from loose cards.",
+          ),
         ],
       },
     ],
   },
   {
-    id: "returns",
-    title: "Returns and problems",
+    id: "shows",
+    title: "Finding us at a show",
     items: [
       {
-        id: "returns-window",
-        question: "Can I return something?",
-        answer: returnsWindowAnswer,
+        id: "sell-in-person",
+        question: "Can I sell to you in person?",
+        answer: inPersonAnswer,
       },
       {
-        id: "not-as-described",
-        question: "My order arrived damaged, or the card is not as described. What now?",
+        id: "where-next",
+        question: "Where will you be next?",
         answer: [
           p(
-            "Email ",
+            "The ",
+            link("vending schedule", SCHEDULE),
+            " lists the shows and markets where we have a table. If it is empty, no dates have been announced yet.",
+          ),
+          p(
+            "Dates, opening hours and venues can change, sometimes at short notice, so look at the schedule again before you travel.",
+          ),
+        ],
+      },
+      {
+        id: "buying",
+        question: "Can I buy cards from you?",
+        answer: [
+          p(
+            "Not through this website. There is no shop here: no listings, no prices and no checkout. We sell from our table at shows, so come and see us there. The ",
+            link("vending schedule", SCHEDULE),
+            " shows where.",
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: "website",
+    title: "Your details and this website",
+    items: [
+      {
+        id: "my-details",
+        question: "What happens to the details I put in a form?",
+        answer: [
+          p(
+            "Your name, your email address and what you wrote are stored so that we can read your request and reply to it. We do not sell them or pass them on for anyone's marketing.",
+          ),
+          p(
+            "You can ask us to delete them at any time by emailing ",
             emailLink(),
-            " with your order number and a few clear photos of the item and the packaging. We reply ",
-            `${responseTime} and will sort it out with you.`,
-          ),
-          p("Please keep the packaging until we have replied."),
-        ],
-      },
-    ],
-  },
-  {
-    id: "selling",
-    title: "Selling to us",
-    items: [
-      {
-        id: "sell-how",
-        question: "Do you buy cards, and how does it work?",
-        answer: [
-          p("Yes. It works like this:"),
-          steps(
-            ["Fill in the short form on the ", link("sell your cards page", "/sell"), "."],
-            ["We look through your request and email you if we need details or photos."],
-            ["If your cards are a fit for the shop, we email you an offer. If they are not, we tell you that too."],
-            ["You decide. Nothing is agreed until you say yes."],
+            ". The ",
+            link("privacy page", "/privacy"),
+            " has the full picture.",
           ),
         ],
       },
       {
-        id: "sell-what",
-        question: "What do you buy?",
+        id: "account",
+        question: "Do I need an account?",
         answer: [
           p(
-            "The same kinds of things we sell: single cards, sealed product, graded slabs and whole collections. You do not need to list every card. A rough count, a short description and a link to a few photos are enough to start.",
+            `No, and you cannot make one. The sign-in page is only for the people who run ${facts.name}. Everything a visitor can do here works without signing in.`,
           ),
         ],
       },
       {
-        id: "sell-payment",
-        question: "How and when do I get paid for my cards?",
+        id: "official",
+        question: `Is ${facts.name} an official Pokémon company?`,
+        answer: [p(`No. ${facts.legalNotice}`)],
+      },
+      {
+        id: "get-in-touch",
+        question: "How do I get in touch?",
         answer: [
           p(
-            "That is agreed with you when you accept an offer, together with how the cards get to us. The form lets you say which kind of payout you would prefer.",
+            "Use the ",
+            link("contact form", "/contact"),
+            " or email ",
+            emailLink(),
+            `. We reply ${facts.responseTime}.`,
           ),
         ],
-      },
-    ],
-  },
-  {
-    id: "graded",
-    title: "Graded cards and authenticity",
-    items: [
-      {
-        id: "what-is-graded",
-        question: "What is a graded card, or a slab?",
-        answer: [
-          p(
-            "A graded card has been examined by a card grading company, given a grade out of 10 and sealed in a hard plastic case. Collectors call that case a slab. The label inside the case shows the company, the grade and a certification number.",
-          ),
-          p("The ", link("condition guide", "/condition-guide#graded"), " explains how slabs differ from loose cards."),
-        ],
-      },
-      {
-        id: "who-grades",
-        question: `Does ${facts.name} decide the grade on a slab?`,
-        answer: [
-          p(
-            "No. The number on a slab is the grading company's opinion, and we list it exactly as it appears on the label. We do not add a condition grade of our own to graded cards.",
-          ),
-          p("The condition grades on loose single cards (Near Mint, Lightly Played and so on) are ours."),
-        ],
-      },
-      {
-        id: "authenticity",
-        question: "How do I know a card is genuine?",
-        answer: authenticityAnswer,
-      },
-      {
-        id: "affiliation",
-        question: `Is ${facts.name} an official Pokémon shop?`,
-        answer: [p(facts.legalNotice)],
       },
     ],
   },

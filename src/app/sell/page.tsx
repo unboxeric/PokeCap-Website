@@ -1,46 +1,73 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { CardsThreeIcon, MedalIcon, PackageIcon, SquaresFourIcon } from "@phosphor-icons/react/dist/ssr";
 import { PuffText } from "@/components/brand/puff-text";
+import { JumpLink } from "@/components/forms/jump-link";
 import { SellForm } from "@/components/forms/sell-form";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
+import { facts, joinWithOr } from "@/content/facts";
 import { serverFeatures } from "@/lib/env.server";
 
 export const metadata: Metadata = {
-  title: "Sell your cards",
-  description: `Sell Pokémon singles, sealed product, graded slabs or a whole collection to ${siteConfig.name}. Tell us what you have and we reply by email.`,
+  title: "Sell us your cards",
+  description: `Sell Pokémon cards to ${siteConfig.name}: single cards, sealed product, graded cards or a whole collection. Tell us what you have and we reply by email.`,
   alternates: { canonical: "/sell" },
 };
 
 /**
- * The steps follow the stages a request really moves through in the admin
- * area (new, reviewing, offer sent, accepted or declined, completed).
+ * /sell: the main page of the site.
  *
- * TODO(owner): this page makes no promises about prices, how fast an offer
- * arrives, who pays for postage or how payouts are sent, because none of that
- * is in src/config/site.ts yet. Add those facts there and they can be said here.
+ * Nothing is bought or paid for on this page. A seller describes their cards,
+ * the owner reads the request in the admin area and replies by email, and
+ * everything after that (the offer, how the cards change hands, how the seller
+ * is paid) is agreed between the two of them.
+ *
+ * The page promises nothing that is not in src/config/site.ts. The facts under
+ * `selling` there start out empty (null). Fill one in and it appears here by
+ * itself: in the steps, in "Good to know", and in the form's payout choices.
  */
-const steps = [
+
+/** "within one business day" -> "Within one business day", for use on its own line. */
+function sentenceCase(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+const steps: readonly { title: string; body: ReactNode }[] = [
   {
     title: "Tell us what you have",
-    body: "Fill in the form below. A rough count, a short description and a link to a few photos are plenty to start with.",
+    body: "Fill in the form on this page. A rough count, a short description and a link to a few photos are plenty to start with.",
   },
   {
-    title: "We take a look",
-    body: "We go through your request. If we need to know more, we email you to ask for details or extra photos.",
-  },
-  {
-    title: "We email you an offer",
-    body: "If your cards are a fit for the shop, we send you an offer. If they are not, we tell you that too.",
+    title: "We look and reply with an offer",
+    body: (
+      <>
+        We read your request and reply by email. If we need more detail or photos, we ask. If your cards are something
+        we can buy, we make you an offer. If they are not, we tell you that too.
+        {facts.offerTime ? ` Working out an offer usually takes ${facts.offerTime}.` : null}
+      </>
+    ),
   },
   {
     title: "You decide",
-    body: "Say yes and we agree with you how the cards get to us and how you are paid. Say no and that is the end of it.",
+    body: "Take the offer or leave it. Nothing is agreed until you say yes.",
   },
-] as const;
+  {
+    title: "We sort out payment and handover",
+    body: (
+      <>
+        We agree with you by email how the cards get to us and how you are paid. Or we do both face to face at a show:
+        the{" "}
+        <Link href="/schedule" className="link">
+          vending schedule
+        </Link>{" "}
+        lists where our table will be next.
+      </>
+    ),
+  },
+];
 
-/** The same groups the shop itself is organised in, plus whole collections. */
 const buying = [
   {
     Icon: CardsThreeIcon,
@@ -54,7 +81,7 @@ const buying = [
   },
   {
     Icon: MedalIcon,
-    title: "Graded slabs",
+    title: "Graded cards",
     body: "Cards already graded and sealed in a case by a grading company.",
   },
   {
@@ -66,10 +93,37 @@ const buying = [
 
 const photoTips = [
   "Lay the cards on a plain surface in good, even light. Daylight near a window works well.",
-  "Photograph the front and the back of the cards you think are worth the most.",
+  "Photograph the front and the back of the cards you think are the best.",
   "For a big collection, a few shots of open binder pages or boxes give us the picture.",
   "Put the photos in a shared album or folder, let anyone with the link view it, and paste that link into the form.",
 ] as const;
+
+/**
+ * The short facts in the "Good to know" box. A fact the owner has not
+ * confirmed yet (null in the config) is simply left out.
+ */
+function goodToKnow(): { term: string; detail: string }[] {
+  const items = [
+    { term: "When we reply", detail: sentenceCase(facts.responseTime) },
+    { term: "Who can sell to us", detail: `People in ${facts.serviceArea}` },
+  ];
+  if (facts.offerTime) items.push({ term: "How long an offer takes", detail: `Usually ${facts.offerTime}` });
+  if (facts.payoutMethods) items.push({ term: "How we pay", detail: sentenceCase(joinWithOr(facts.payoutMethods)) });
+  if (facts.postagePaidBy) {
+    items.push({
+      term: "Postage",
+      detail:
+        facts.postagePaidBy === "seller"
+          ? "If you post your cards to us, you pay the postage"
+          : "If you post your cards to us, we cover the postage",
+    });
+  }
+  if (facts.minimumCollection) {
+    items.push({ term: "Smallest collection we look at", detail: sentenceCase(facts.minimumCollection) });
+  }
+  if (facts.inPerson) items.push({ term: "Meeting in person", detail: facts.inPerson });
+  return items;
+}
 
 export default function SellPage() {
   return (
@@ -77,14 +131,17 @@ export default function SellPage() {
       <header>
         <PuffText as="h1" text="Sell us your cards" animate className="display-lg" />
         <p className="lede mt-5">
-          Clearing out a binder, or parting with one special card? Tell us what you have. If it is a fit for the shop,
-          we email you an offer and you decide what happens next.
+          Clearing out a binder, or parting with one special card? Tell us what you have. We take a look, reply by
+          email, and you decide what happens next.
         </p>
-        <p className="mt-6">
-          <ButtonLink href="#sell-form" tone="lagoon" size="lg">
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <JumpLink targetId="sell-form" focusId="sell-form-heading" tone="lagoon" size="lg">
             Start your request
+          </JumpLink>
+          <ButtonLink href="/schedule" tone="paper" size="lg">
+            Find us at a show
           </ButtonLink>
-        </p>
+        </div>
       </header>
 
       <section aria-labelledby="sell-steps-heading" className="mt-16">
@@ -116,8 +173,8 @@ export default function SellPage() {
           What we buy
         </h2>
         <p className="prose-measure mt-3">
-          We buy the same kinds of things we sell. Not sure whether yours counts? Send the request anyway and we will
-          tell you.
+          Pokémon cards, from one card to several boxes. Not sure whether yours counts? Send the request anyway and we
+          will tell you.
         </p>
         <ul className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
           {buying.map(({ Icon, title, body }) => (
@@ -134,14 +191,29 @@ export default function SellPage() {
 
       <div className="mt-16 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
         <section id="sell-form" aria-labelledby="sell-form-heading" className="sticker scroll-mt-28 p-5 sm:p-8">
-          <h2 id="sell-form-heading" className="display-md mb-5">
+          {/* tabIndex -1: "Start your request" at the top of the page moves keyboard focus here. */}
+          <h2 id="sell-form-heading" tabIndex={-1} className="display-md mb-5">
             Tell us about your cards
           </h2>
           <SellForm connected={serverFeatures.supabaseAdmin} />
         </section>
 
         <aside aria-label="Tips and help" className="flex flex-col gap-8">
-          <section aria-labelledby="sell-photos-heading" className="sticker sticker-cocoa bg-cream p-6">
+          <section aria-labelledby="sell-facts-heading" className="sticker sticker-cocoa bg-cream p-6">
+            <h2 id="sell-facts-heading" className="display-sm">
+              Good to know
+            </h2>
+            <dl className="mt-4 flex flex-col gap-3">
+              {goodToKnow().map((item) => (
+                <div key={item.term}>
+                  <dt className="font-bold">{item.term}</dt>
+                  <dd className="text-ink-soft">{item.detail}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section aria-labelledby="sell-photos-heading" className="sticker p-6">
             <h2 id="sell-photos-heading" className="display-sm">
               Photos that help us
             </h2>
@@ -155,23 +227,41 @@ export default function SellPage() {
             </ul>
           </section>
 
-          <section aria-labelledby="sell-questions-heading" className="sticker bg-foam p-6">
-            <h2 id="sell-questions-heading" className="display-sm">
-              Questions before you start?
+          <section aria-labelledby="sell-help-heading" className="sticker bg-foam p-6">
+            <h2 id="sell-help-heading" className="display-sm">
+              Before you start
             </h2>
-            <p className="mt-2">
-              <Link href="/contact" className="link inline-block py-1">
-                Send us a message
-              </Link>{" "}
-              or email{" "}
-              <a
-                className="link inline-block py-1 [overflow-wrap:anywhere]"
-                href={`mailto:${siteConfig.contact.email}`}
-              >
-                {siteConfig.contact.email}
-              </a>
-              .
-            </p>
+            <ul className="mt-3 flex flex-col gap-3">
+              <li>
+                <Link href="/condition-guide" className="link inline-block py-1">
+                  Condition guide
+                </Link>
+                <p className="text-[0.95rem] text-ink-soft">
+                  The words we use for the state a card is in, so you can describe yours.
+                </p>
+              </li>
+              <li>
+                <Link href="/faq" className="link inline-block py-1">
+                  Common questions
+                </Link>
+                <p className="text-[0.95rem] text-ink-soft">Answers to the things sellers ask us most.</p>
+              </li>
+              <li>
+                <Link href="/contact" className="link inline-block py-1">
+                  Send us a message
+                </Link>
+                <p className="text-[0.95rem] text-ink-soft">
+                  Or email{" "}
+                  <a
+                    className="link inline-block py-1 [overflow-wrap:anywhere]"
+                    href={`mailto:${siteConfig.contact.email}`}
+                  >
+                    {siteConfig.contact.email}
+                  </a>
+                  .
+                </p>
+              </li>
+            </ul>
           </section>
         </aside>
       </div>

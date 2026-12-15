@@ -30,14 +30,3 @@ export function formValues(formData: FormData, names: readonly string[]): Record
 export function isHoneypotFilled(formData: FormData): boolean {
   return text(formData.get(HONEYPOT_FIELD)).trim().length > 0;
 }
-
-/**
- * A quick, forgiving check for the newsletter box, so an obvious slip is
- * caught without a round trip. The server still does the real validation.
- */
-export function quickEmailProblem(value: string): string | null {
-  const email = value.trim();
-  if (!email) return "Enter your email address.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Enter an email address like name@example.com.";
-  return null;
-}

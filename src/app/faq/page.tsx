@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { ContentPage, ContentSection, type RelatedLink } from "@/components/content/content-page";
 import { FaqAccordion, type FaqAccordionGroup } from "@/components/content/faq-accordion";
+import { JsonLd } from "@/components/content/json-ld";
 import { Prose } from "@/components/content/prose";
-import { JsonLd } from "@/components/shop/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { faqGroups, faqJsonLd } from "@/content/faq";
 
 export const metadata: Metadata = {
   title: "Questions and answers",
-  description: `Answers about ordering from ${siteConfig.name}: card condition, shipping, returns, graded cards and selling your cards to us.`,
+  description: `Answers about selling Pokémon cards to ${siteConfig.name}: how an offer works, describing condition, photos, graded cards, meeting us at a show and what happens to your details.`,
   alternates: { canonical: "/faq" },
 };
 
@@ -25,16 +25,20 @@ const groups: readonly FaqAccordionGroup[] = faqGroups.map((group) => ({
 }));
 
 const related: readonly RelatedLink[] = [
-  { href: "/shipping-returns", label: "Shipping and returns", detail: "Delivery costs, times and how returns work, in full." },
-  { href: "/condition-guide", label: "Condition guide", detail: "What each condition grade means, with pictures." },
-  { href: "/sell", label: "Sell your cards", detail: "Tell us what you have and we will email you." },
+  { href: "/sell", label: "Sell us your cards", detail: "Tell us what you have and we will reply by email." },
+  {
+    href: "/condition-guide",
+    label: "Condition guide",
+    detail: "How to check your cards and describe their condition.",
+  },
+  { href: "/schedule", label: "Vending schedule", detail: "The shows and markets where we have a table next." },
 ];
 
 export default function FaqPage() {
   return (
     <ContentPage
       title="Questions and answers"
-      lede="The things people ask before they buy from us or sell to us. Pick a question to see its answer."
+      lede="The things people ask before they sell cards to us or come to find us at a show. Pick a question to see its answer."
       toc={faqGroups.map(({ id, title }) => ({ id, title }))}
       related={related}
     >

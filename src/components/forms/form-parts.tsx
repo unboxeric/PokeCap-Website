@@ -70,6 +70,8 @@ export function ErrorSummary({
     <div
       ref={focusRef}
       tabIndex={-1}
+      // Without JavaScript the page reloads at the top after a submit. This asks the browser to jump to the result.
+      autoFocus
       className="mb-6 scroll-mt-28 rounded-2xl border-[length:var(--outline-width)] border-berry bg-berry-soft p-4 sm:p-5"
     >
       <div role="alert" className="flex gap-3">
@@ -126,6 +128,8 @@ export function FormSuccess({
     <div
       ref={focusRef}
       tabIndex={-1}
+      // As in ErrorSummary: lands the reader on the result when the page was submitted without JavaScript.
+      autoFocus
       role="status"
       className="scroll-mt-28 rounded-2xl border-[length:var(--outline-width)] border-leaf bg-leaf-soft p-5 sm:p-6"
     >

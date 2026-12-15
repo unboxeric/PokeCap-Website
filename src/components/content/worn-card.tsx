@@ -1,5 +1,5 @@
 import { CardArt } from "@/components/cards/card-art";
-import type { CardElement } from "@/lib/catalog/types";
+import type { CardElement } from "@/lib/cards/types";
 import { cn } from "@/lib/utils";
 import styles from "./worn-card.module.css";
 
@@ -23,17 +23,7 @@ interface WornCardProps {
 export function WornCard({ name, wear, element = "water", className }: WornCardProps) {
   return (
     <div className={cn(styles.card, className)} data-wear={wear} aria-hidden="true">
-      <CardArt
-        product={{
-          name,
-          category: "singles",
-          element,
-          setName: null,
-          cardNumber: null,
-          gradingCompany: null,
-          grade: null,
-        }}
-      />
+      <CardArt product={{ name, category: "singles", element }} />
       {wear > 0 ? (
         <>
           <span className={cn(styles.layer, styles.grime)} />

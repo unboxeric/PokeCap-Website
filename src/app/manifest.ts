@@ -23,14 +23,12 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: COLOR_MIST,
     theme_color: COLOR_SKY,
-    categories: ["shopping"],
     icons: [
-      // public/brand/
+      // All three files live in public/brand/.
       { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      // src/app/apple-icon.png and src/app/icon.png, which Next.js serves at these addresses
-      { src: "/apple-icon.png", sizes: "180x180", type: "image/png", purpose: "any" },
-      { src: "/icon.png", sizes: "64x64", type: "image/png", purpose: "any" },
+      // "Maskable" has extra padding, so a phone can crop it to a circle or rounded square without cutting the logo.
+      { src: "/brand/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

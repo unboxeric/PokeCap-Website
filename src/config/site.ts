@@ -104,6 +104,12 @@ export const siteConfig = {
     businessAddress: null as string | null,
     /** TODO(owner): the law that governs your dealings, for example "the Province of Ontario, Canada". */
     governingLaw: null as string | null,
+    /**
+     * TODO(owner): how long you keep what people send through the forms before
+     * deleting it, for example "12 months after our last email to you".
+     * It is used in the sentence "We keep what you send us for ...".
+     */
+    submissionRetention: null as string | null,
   },
 
   legalNotice:

@@ -13,11 +13,6 @@
 .fan {
   position: relative;
   aspect-ratio: 100 / 68;
-  /* Lets the price tags size themselves from the width of the hand (the cqw unit below). */
-  container-type: inline-size;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* --fan-x, --fan-y, --fan-rotate and --deal-delay are set per card in card-fan.tsx. */
@@ -31,26 +26,30 @@
   animation-delay: var(--deal-delay);
 }
 
-/* Keyboard focus brings the card to the front so its focus ring is never hidden.
-   Hover only lifts it, like picking a card from a hand, so its neighbours stay easy to reach.
-   !important because each card's stacking order is set inline. */
-.slot:focus-within {
-  z-index: 20 !important;
+/* Moves a card without touching the dealing animation on .slot. */
+.lift {
+  border-radius: var(--radius-card);
+  transform: translate(var(--push, 0%), var(--rise, 0%));
+  transition: transform 0.32s var(--ease-settle);
 }
 
-.lift {
-  position: relative;
-  display: block;
-  border-radius: var(--radius-card);
-  text-decoration: none;
-  transition: transform 0.28s var(--ease-settle);
-}
-.lift:hover,
-.lift:focus-visible {
-  transform: translateY(-9%);
-}
-.lift:focus-visible {
-  border-radius: 0.9rem;
+/*
+ * Pointing at a card lifts it, like picking one from a hand, and its
+ * neighbours shuffle aside to show more of it. (The "neighbours make room"
+ * idea comes from the BounceCards component in React Bits; this is plain CSS
+ * and none of its code is used.) Mouse only: on a touch screen a hover would
+ * stick after a tap.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .slot:hover .lift {
+    --rise: -8%;
+  }
+  .slot:hover ~ .slot .lift {
+    --push: 14%;
+  }
+  .slot:has(~ .slot:hover) .lift {
+    --push: -14%;
+  }
 }
 
 /* A card face needs an edge to stand out against its neighbours. */
@@ -59,21 +58,6 @@
   box-shadow:
     0 0 0 2px var(--color-pine),
     3px 5px 0 2px rgb(18 59 59 / 0.28);
-}
-
-.tag {
-  position: absolute;
-  top: -5%;
-  left: -4%;
-  z-index: 1;
-  /* Scales with the hand, so the tags keep their size next to the cards on small phones. */
-  font-size: clamp(0.62rem, 3.2cqw, 1rem);
-  transform: rotate(-7deg);
-}
-.tag[data-corner="right"] {
-  right: -4%;
-  left: auto;
-  transform: rotate(6deg);
 }
 
 /* Foil: visible at rest, with one sweep after the card lands. Scoped to
@@ -102,9 +86,9 @@
   .slot {
     animation: none;
   }
-  .lift:hover,
-  .lift:focus-visible {
+  .lift {
     transform: none;
+    transition: none;
   }
   .slot :global(.holo[data-active="false"]) {
     --foil-opacity: 0.3;

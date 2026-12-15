@@ -12,8 +12,6 @@ export interface FanSlot {
   rotate: number;
   /** Stacking order: the middle card is on top and the others tuck in behind it. */
   layer: number;
-  /** Which top corner stays uncovered, so a price tag can sit there. */
-  openCorner: "left" | "right";
   /** Seconds to wait before this card is dealt in. */
   delay: number;
 }
@@ -38,7 +36,6 @@ export function fanSlots(count: number): FanSlot[] {
       y: round(offset * offset * DROP),
       rotate: round(offset * STEP_ROTATE),
       layer: FAN_MAX_CARDS - Math.ceil(Math.abs(offset)),
-      openCorner: offset > 0 ? "right" : "left",
       delay: round(FIRST_DEAL + index * DEAL_GAP),
     };
   });
@@ -46,7 +43,7 @@ export function fanSlots(count: number): FanSlot[] {
 
 /**
  * Puts the first item in the middle of the hand and works outwards, so the
- * most important card (the first featured product) gets the centre spot.
+ * first card in the list gets the centre spot.
  * [a, b, c, d, e] becomes [d, b, a, c, e].
  */
 export function centreOut<T>(items: readonly T[]): T[] {

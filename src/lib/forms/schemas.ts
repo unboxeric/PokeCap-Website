@@ -1,41 +1,33 @@
 import { z } from "zod";
 import { fieldErrorsFrom } from "./form-state";
-import {
-  COLLECTION_TYPES,
-  CONTACT_TOPICS,
-  PAYOUT_OPTIONS,
-  type CollectionType,
-  type ContactTopic,
-  type PayoutOption,
-} from "./options";
+import { COLLECTION_TYPES, CONTACT_TOPICS, PAYOUT_OPTIONS, type CollectionType, type ContactTopic } from "./options";
 
 /**
- * Validation for the public forms.
+ * Validation for the two public forms: contact, and sell us your cards.
  *
  * The server actions in ./actions.ts are the authority: they run these schemas
- * on every submit. The contact and sell forms also run them in the browser,
- * purely so people hear about a slip straight away.
+ * on every submit. The forms also run them in the browser, purely so people
+ * hear about a slip straight away.
  *
- * Every limit below mirrors a CHECK constraint in
- * supabase/migrations/20261215000000_initial_schema.sql. If a limit changes
- * there, change it here too. (JavaScript counts string length in UTF-16 units
- * and Postgres counts characters, so text that passes here always fits there.)
+ * Every limit below mirrors a CHECK constraint on the contact_messages and
+ * sell_submissions tables (supabase/migrations/20261215000000_initial_schema.sql,
+ * as changed by 20261215000200_forms_only.sql). If a limit changes there,
+ * change it here too. (JavaScript counts string length in UTF-16 units and
+ * Postgres counts characters, so text that passes here always fits there.)
  *
  * No "server-only" import, so this file can be unit tested on its own.
  */
 export const FORM_LIMITS = {
   name: 120,
   email: 320,
-  orderNumber: 24,
   message: 4000,
   description: 4000,
   photoLink: 1000,
   estimatedCountMax: 1_000_000,
-  source: 40,
 } as const;
 
 /** Input names, in the order the fields appear on the page. */
-export const CONTACT_FIELDS = ["name", "email", "topic", "order_number", "message"] as const;
+export const CONTACT_FIELDS = ["name", "email", "topic", "message"] as const;
 export const SELL_FIELDS = [
   "name",
   "email",
@@ -45,7 +37,6 @@ export const SELL_FIELDS = [
   "photo_link",
   "preferred_payout",
 ] as const;
-export const NEWSLETTER_FIELDS = ["email", "source"] as const;
 
 /* --------------------------------- cleaning --------------------------------- */
 
@@ -107,7 +98,7 @@ function choiceField<Value extends string>(options: readonly { value: Value }[],
 
 const emailField = z
   .string({ error: "Enter your email address." })
-  // Lower-cased so one person is one address (the newsletter table requires it).
+  // Lower-cased, so the same person always shows up under the same address in the admin area.
   .transform((value) => cleanLine(value).toLowerCase())
   .pipe(
     z
@@ -122,18 +113,6 @@ const nameField = lineField(
   "Enter your name.",
   `Name must be ${FORM_LIMITS.name} characters or fewer.`,
 );
-
-/** Optional. Order numbers look like PC-1A2B3C4D; a leading "#" and lower case are forgiven. */
-const orderNumberField = z
-  .string({ error: "Enter the order number as text, like PC-1A2B3C4D." })
-  .transform((value) => cleanLine(value).replace(/^#\s*/, "").toUpperCase())
-  .pipe(
-    z
-      .string()
-      .max(FORM_LIMITS.orderNumber, `Order number must be ${FORM_LIMITS.orderNumber} characters or fewer.`)
-      .regex(/^[A-Z0-9-]*$/, "Order numbers only use letters, numbers and hyphens, like PC-1A2B3C4D."),
-  )
-  .transform((value) => (value === "" ? null : value));
 
 /** "1,200" and "1 200" are read as 1200. */
 const estimatedCountField = z
@@ -179,7 +158,7 @@ export function normaliseHttpsUrl(raw: string): string | null {
   return url.href;
 }
 
-const PHOTO_LINK_MESSAGE = "Enter a link that starts with https://, like https://photos.example.com/my-album.";
+const PHOTO_LINK_MESSAGE = "Enter one link that starts with https://, like https://photos.example.com/my-album.";
 
 /** Optional. Empty becomes null; anything else must be a safe https link. */
 const photoLinkField = z
@@ -196,23 +175,12 @@ const photoLinkField = z
     return href;
   });
 
-/**
- * Where on the site someone signed up. It comes from a hidden input, so a
- * strange value is replaced rather than shown to the visitor as an error.
- */
-const sourceField = z
-  .string()
-  .catch("")
-  .transform((value) => value.trim().toLowerCase())
-  .transform((value) => (/^[a-z0-9][a-z0-9_-]*$/.test(value) && value.length <= FORM_LIMITS.source ? value : "site"));
-
 /* ---------------------------------- schemas ---------------------------------- */
 
 export const contactSchema = z.object({
   name: nameField,
   email: emailField,
   topic: choiceField<ContactTopic>(CONTACT_TOPICS, "Choose what your message is about."),
-  order_number: orderNumberField,
   message: textField(
     FORM_LIMITS.message,
     "Enter your message.",
@@ -231,17 +199,12 @@ export const sellSchema = z.object({
     `Description must be ${FORM_LIMITS.description.toLocaleString("en-US")} characters or fewer.`,
   ),
   photo_link: photoLinkField,
-  preferred_payout: choiceField<PayoutOption>(PAYOUT_OPTIONS, "Choose how you would prefer to be paid."),
-});
-
-export const newsletterSchema = z.object({
-  email: emailField,
-  source: sourceField,
+  // The choices come from the config (see PAYOUT_OPTIONS), so the key is any short string from that list.
+  preferred_payout: choiceField<string>(PAYOUT_OPTIONS, "Choose how you would prefer to be paid."),
 });
 
 export type ContactInput = z.output<typeof contactSchema>;
 export type SellInput = z.output<typeof sellSchema>;
-export type NewsletterInput = z.output<typeof newsletterSchema>;
 
 /* --------------------------------- validating -------------------------------- */
 
