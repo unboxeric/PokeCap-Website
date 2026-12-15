@@ -38,4 +38,6 @@ export interface CardArtData {
   cardNumber?: string | null;
   gradingCompany?: string | null;
   grade?: number | null;
+  /** A real photo of the card (path under public/). When present it is shown instead of the drawing. */
+  photo?: string | null;
 }

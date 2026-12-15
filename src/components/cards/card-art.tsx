@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { CardArtData, CardElement } from "@/lib/cards/types";
 import { cn } from "@/lib/utils";
@@ -75,17 +76,20 @@ function CardFace({ product, compact = false }: { product: ArtProduct; compact?:
   return (
     <div
       className={cn(
-        "border-paper relative flex h-full w-full flex-col overflow-hidden rounded-[inherit] border-[3cqw]",
+        "relative flex h-full w-full flex-col overflow-hidden rounded-[inherit] border-[3cqw] border-paper",
         field,
       )}
     >
       <div className="absolute inset-0 bg-[repeating-radial-gradient(circle_at_50%_38%,transparent_0_5.5cqw,rgb(255_255_255/0.16)_5.5cqw_6.2cqw)]" />
       <div className="relative flex flex-1 items-center justify-center px-[14cqw] pt-[6cqw]">
-        <Glyph element={product.element} className="w-full max-w-[58cqw] drop-shadow-[0.9cqw_1.2cqw_0_rgb(18_59_59/0.35)]" />
+        <Glyph
+          element={product.element}
+          className="w-full max-w-[58cqw] drop-shadow-[0.9cqw_1.2cqw_0_rgb(18_59_59/0.35)]"
+        />
       </div>
       {compact ? null : (
-        <div className="bg-paper/95 text-ink relative m-[3.5cqw] rounded-[3cqw] border-[0.7cqw] border-current px-[4cqw] py-[3cqw]">
-          <p className="font-display line-clamp-2 text-[7.4cqw] leading-[1.05] font-semibold">{product.name}</p>
+        <div className="relative m-[3.5cqw] rounded-[3cqw] border-[0.7cqw] border-current bg-paper/95 px-[4cqw] py-[3cqw] text-ink">
+          <p className="line-clamp-2 font-display text-[7.4cqw] leading-[1.05] font-semibold">{product.name}</p>
           {product.setName || product.cardNumber ? (
             <p className="mt-[1cqw] truncate text-[4.3cqw] leading-tight font-semibold opacity-80">
               {[product.setName, product.cardNumber ? `#${product.cardNumber}` : null].filter(Boolean).join(" ")}
@@ -104,8 +108,8 @@ function SealedFace({ product }: { product: ArtProduct }) {
       <div className="relative flex flex-1 items-center justify-center px-[18cqw]">
         <Glyph element={product.element} className="w-full drop-shadow-[0.9cqw_1.2cqw_0_rgb(18_59_59/0.35)]" />
       </div>
-      <div className="bg-ink text-paper relative px-[5cqw] py-[4cqw] text-center">
-        <p className="font-display line-clamp-3 text-[6.6cqw] leading-[1.08] font-semibold">{product.name}</p>
+      <div className="relative bg-ink px-[5cqw] py-[4cqw] text-center text-paper">
+        <p className="line-clamp-3 font-display text-[6.6cqw] leading-[1.08] font-semibold">{product.name}</p>
       </div>
       <div className="h-[5cqw] bg-[repeating-linear-gradient(90deg,rgb(18_59_59/0.28)_0_1.1cqw,transparent_1.1cqw_2.2cqw)]" />
     </div>
@@ -114,20 +118,20 @@ function SealedFace({ product }: { product: ArtProduct }) {
 
 function SlabFace({ product }: { product: ArtProduct }) {
   return (
-    <div className="bg-foam/80 border-pine/60 flex h-full w-full flex-col gap-[2.5cqw] rounded-[5cqw] border-[0.9cqw] p-[3.5cqw] backdrop-blur-[2px]">
-      <div className="border-ink bg-paper text-ink flex items-center justify-between gap-[2cqw] rounded-[2.5cqw] border-[0.7cqw] px-[4cqw] py-[2.2cqw]">
+    <div className="flex h-full w-full flex-col gap-[2.5cqw] rounded-[5cqw] border-[0.9cqw] border-pine/60 bg-foam/80 p-[3.5cqw] backdrop-blur-[2px]">
+      <div className="flex items-center justify-between gap-[2cqw] rounded-[2.5cqw] border-[0.7cqw] border-ink bg-paper px-[4cqw] py-[2.2cqw] text-ink">
         <div className="min-w-0">
           <p className="truncate text-[4.6cqw] leading-tight font-bold">{product.name}</p>
           <p className="truncate text-[3.6cqw] leading-tight opacity-80">
             {[product.setName, product.cardNumber ? `#${product.cardNumber}` : null].filter(Boolean).join(" ")}
           </p>
         </div>
-        <p className="font-display shrink-0 text-right text-[4cqw] leading-none font-semibold">
+        <p className="shrink-0 text-right font-display text-[4cqw] leading-none font-semibold">
           {product.gradingCompany}
           <span className="block text-[10cqw] leading-[0.95] font-bold">{product.grade ?? "?"}</span>
         </p>
       </div>
-      <div className="border-ink/70 relative min-h-0 flex-1 overflow-hidden rounded-[3.5cqw] border-[0.6cqw]">
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-[3.5cqw] border-[0.6cqw] border-ink/70">
         <CardFace product={product} compact />
       </div>
     </div>
@@ -136,12 +140,12 @@ function SlabFace({ product }: { product: ArtProduct }) {
 
 function SupplyFace({ product }: { product: ArtProduct }) {
   return (
-    <div className="bg-cream border-paper relative flex h-full w-full flex-col overflow-hidden rounded-[inherit] border-[3cqw]">
+    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[inherit] border-[3cqw] border-paper bg-cream">
       <div className="relative flex flex-1 items-center justify-center">
         {[0, 1, 2].map((layer) => (
           <div
             key={layer}
-            className="border-ink absolute aspect-[63/88] w-[46cqw] rounded-[3cqw] border-[0.8cqw] bg-[linear-gradient(150deg,var(--art-from),var(--art-to))]"
+            className="absolute aspect-[63/88] w-[46cqw] rounded-[3cqw] border-[0.8cqw] border-ink bg-[linear-gradient(150deg,var(--art-from),var(--art-to))]"
             style={{
               transform: `translate(${(layer - 1) * 7}cqw, ${(1 - layer) * 4}cqw) rotate(${(layer - 1) * 7}deg)`,
               opacity: 0.55 + layer * 0.2,
@@ -149,8 +153,8 @@ function SupplyFace({ product }: { product: ArtProduct }) {
           />
         ))}
       </div>
-      <div className="text-ink px-[5cqw] pb-[5cqw] text-center">
-        <p className="font-display line-clamp-2 text-[6.8cqw] leading-[1.08] font-semibold">{product.name}</p>
+      <div className="px-[5cqw] pb-[5cqw] text-center text-ink">
+        <p className="line-clamp-2 font-display text-[6.8cqw] leading-[1.08] font-semibold">{product.name}</p>
       </div>
     </div>
   );
@@ -158,6 +162,18 @@ function SupplyFace({ product }: { product: ArtProduct }) {
 
 /** Decorative artwork, hidden from screen readers. Put any name that matters in real text nearby. */
 export function CardArt({ product, className }: CardArtProps) {
+  // A single card with a real photo shows the photo; everything else is drawn.
+  if (product.photo && product.category === "singles") {
+    return (
+      <div
+        className={cn("tcg-card relative overflow-hidden select-none", className)}
+        aria-hidden="true"
+        data-category="singles"
+      >
+        <Image src={product.photo} alt="" fill sizes="(min-width: 1024px) 16rem, 45vw" className="object-cover" />
+      </div>
+    );
+  }
   return (
     <div
       className={cn("tcg-card bg-paper select-none", className)}
