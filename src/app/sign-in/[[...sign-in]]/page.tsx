@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { SignIn } from "@clerk/nextjs";
-import { AccountsOffNotice } from "@/components/account/accounts-off-notice";
-import { AuthLoading, AuthScreen } from "@/components/account/auth-screen";
-import { SIGN_IN_PATH, SIGN_UP_PATH } from "@/lib/account/nav";
-import { returnPathFrom } from "@/lib/account/return-path";
+import { AuthLoading, AuthScreen } from "@/components/auth/auth-screen";
+import { ClerkBoundary } from "@/components/auth/clerk-boundary";
+import { SignInOffNotice } from "@/components/auth/sign-in-off-notice";
+import { SIGN_IN_PATH, returnPathFrom } from "@/lib/auth/paths";
 import { getSession } from "@/lib/auth/session";
 import { serverFeatures } from "@/lib/env.server";
 
@@ -18,22 +18,26 @@ export const metadata: Metadata = {
 type SearchParams = Promise<{ redirect_url?: string | string[] }>;
 
 /**
- * The sign-in page. Clerk draws the form and handles every step of signing in
- * (which is why this route catches every address under /sign-in).
+ * The sign-in page, for the people who run PokeCap. Clerk draws the form and
+ * handles every step of signing in (which is why this route catches every
+ * address under /sign-in). There is no sign-up page: new people are invited
+ * from the Clerk dashboard.
  *
  * Without Clerk keys (demo mode) it shows a notice instead: Clerk's
  * components cannot be rendered without them.
  */
 export default function SignInPage({ searchParams }: { searchParams: SearchParams }) {
-  if (!serverFeatures.clerk) return <AccountsOffNotice />;
+  if (!serverFeatures.clerk) return <SignInOffNotice />;
 
   return (
-    <AuthScreen what="sign-in">
-      {/* The address and the session are only known per request, so this part streams in. */}
-      <Suspense fallback={<AuthLoading what="sign-in" />}>
-        <SignInForm searchParams={searchParams} />
-      </Suspense>
-    </AuthScreen>
+    <ClerkBoundary>
+      <AuthScreen>
+        {/* The address and the session are only known per request, so this part streams in. */}
+        <Suspense fallback={<AuthLoading />}>
+          <SignInForm searchParams={searchParams} />
+        </Suspense>
+      </AuthScreen>
+    </ClerkBoundary>
   );
 }
 
@@ -47,10 +51,8 @@ async function SignInForm({ searchParams }: { searchParams: SearchParams }) {
     <SignIn
       routing="path"
       path={SIGN_IN_PATH}
-      signUpUrl={SIGN_UP_PATH}
       // "force" makes Clerk use OUR checked destination and ignore the raw redirect_url in the address.
       forceRedirectUrl={returnTo}
-      signUpForceRedirectUrl={returnTo}
     />
   );
 }

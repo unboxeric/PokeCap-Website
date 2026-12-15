@@ -2,7 +2,11 @@
 
 # PokeCap
 
-Online shop for a Pokémon card business: singles, sealed product, graded slabs, supplies, and a "sell us your cards" intake. The owner is not a developer, so write code and copy that a careful newcomer can follow, and keep every business detail in `src/config/site.ts`.
+Information website for a Pokémon card business that buys cards and vends at shows. Visitors read about the business, see the **vending schedule** (where PokeCap has a table next), and fill in one of two forms: **sell us your cards** or **contact**. The owner reads submissions and edits the schedule in a small admin area, and replies by email.
+
+There is deliberately **no shop**: no card listings, no prices, no cart, no checkout, no payments, no "ask to buy" form, no customer accounts. Selling cards through the site is archived until the owner asks for it (see `docs/archive.md`); do not add any of it back before then. Only the owner (and staff they invite) ever sign in.
+
+The owner is not a developer, so write code and copy that a careful newcomer can follow, and keep every business detail in `src/config/site.ts`.
 
 ## Stack
 
@@ -10,9 +14,8 @@ Online shop for a Pokémon card business: singles, sealed product, graded slabs,
 |---|---|---|
 | Framework | Next.js 16 App Router, React 19, TypeScript, React Compiler | Cache Components are ON. Read the bundled docs in `node_modules/next/dist/docs/` before using an API from memory. |
 | Styling | Tailwind CSS v4 | Tokens and component classes live in `src/app/globals.css`. No `tailwind.config`. |
-| Database | Supabase Postgres | Row level security on every table. Schema in `supabase/migrations/`. |
-| Auth | Clerk (`@clerk/nextjs` 7, "Core 3") | Used as Supabase third-party auth. |
-| Payments | Stripe Checkout (one-time payments) | Prices always come from the database, never from the browser. |
+| Database | Supabase Postgres | Tables in use: `contact_messages`, `sell_submissions`, `vending_events` (`buy_requests` exists but is archived and unused). Row level security on, no policies: server only. Schema in `supabase/migrations/`. |
+| Sign-in | Clerk (`@clerk/nextjs` 7, "Core 3") | Admin area only. Mounted only around `/sign-in` and `/admin`. |
 | Rate limiting | Upstash Redis | In-memory fallback when not configured. |
 | Analytics | PostHog | Only after consent. |
 | Errors | Sentry | No-op without a DSN. |
@@ -33,44 +36,41 @@ npm run test:e2e     # browser and accessibility tests (Playwright + axe)
 
 The site must build and run with an EMPTY environment. Each integration has a flag in `src/lib/env.ts` (`features.*`, safe on the client) and `src/lib/env.server.ts` (`serverFeatures.*`). Check the flag before touching a service and degrade gracefully:
 
-- No Supabase: the catalogue comes from `src/data/sample-products.ts`; forms say they are not connected yet.
-- No Clerk: everyone is signed out; sign-in pages show a "not set up yet" notice. Never render a Clerk component or call a Clerk hook outside a branch gated on `features.clerk`.
-- No Stripe, or `NEXT_PUBLIC_STORE_MODE` is not `live`: checkout stays closed with a clear notice.
+- No Supabase secret key: every page works; a submitted form says it is not connected yet and offers the email address.
+- No Clerk: `/sign-in` shows a "not switched on yet" notice and `/admin` is a 404. Never render a Clerk component or call a Clerk hook outside `ClerkBoundary` (`src/components/auth/clerk-boundary.tsx`) and a branch gated on `features.clerk`.
+- `ADMIN_DEMO_PREVIEW=1` under `next dev` (with no Clerk and no database key) opens the admin area with sample data, for local design work only.
 
 ## Security rules (non-negotiable)
 
-1. **The browser never talks to Supabase.** All data access happens in Server Components, Server Actions and Route Handlers.
-2. **Three database clients, three trust levels:**
-   - `getPublicSupabase()` (`src/lib/supabase/public.ts`): anonymous; RLS exposes active products only.
-   - `getUserSupabase(session)` (`src/lib/supabase/user.ts`): acts as the signed-in customer through their Clerk token. Use it for everything in the account area so RLS is what protects customer data.
-   - `getAdminSupabase()` (`src/lib/supabase/admin.ts`): secret key, BYPASSES RLS. Only after validating input and authorising the caller. Pick columns explicitly; never return raw rows to the client.
-3. **Auth goes through `src/lib/auth/session.ts`**: `getSession()`, `requireUser()`, `requireAdmin()` for pages; `getUserSession()` / `getAdminSession()` inside Server Actions and Route Handlers. Every Server Action is a public HTTP endpoint: re-check authorisation inside it, every time. `src/proxy.ts` does not protect routes.
-4. **Validate all input with zod on the server**, with length limits. Client-side validation is a courtesy only.
-5. **Rate limit everything a visitor can submit** with `rateLimit(bucket, identifier)` from `src/lib/security/rate-limit.ts`. Public forms also carry a honeypot field.
-6. **Money**: the client sends product IDs and quantities only. The server reads prices and stock from the database (`create_pending_order`), and an order is only marked paid by the signature-verified Stripe webhook.
-7. **Secrets** live in `src/lib/env.server.ts` (`server-only`). Nothing secret gets a `NEXT_PUBLIC_` name. Never log secrets or full request bodies.
-8. **New tables**: enable RLS, write policies with `((select auth.jwt()) ->> 'sub')` (Clerk IDs are text; never `auth.uid()`), name the role with `to anon` / `to authenticated`, grant privileges explicitly, and index policy columns.
-9. No `dangerouslySetInnerHTML` with user or database content (JSON-LD built from our own data is the one exception, and it must escape `<`).
+1. **The browser never talks to the database.** All data access happens in Server Components, Server Actions and Route Handlers.
+2. **One database client:** `getAdminSupabase()` (`src/lib/supabase/admin.ts`) uses the secret key and BYPASSES row level security. Use it only after validating input (form intake) or authorising the caller (admin). Pick columns explicitly; never return raw rows to the client.
+3. **Every table is server-only.** RLS is enabled with no policies and no grants to `anon` or `authenticated`. A new table must be the same: enable RLS, `revoke all ... from anon, authenticated`, grant to `service_role` only, add CHECK length limits, and extend `supabase/tests/rls_test.sql`.
+4. **Admin auth goes through `src/lib/auth/session.ts`**: `requireAdmin()` for pages, `getAdminSession()` inside Server Actions and Route Handlers. Every Server Action is a public HTTP endpoint: re-check authorisation inside it, every time. `src/proxy.ts` does not protect routes.
+5. **Validate all input with zod on the server**, with length limits that mirror the database CHECK constraints (`src/lib/forms/schemas.ts`). Client-side validation is a courtesy only.
+6. **Rate limit everything a visitor can submit** with `rateLimit(bucket, identifier)` from `src/lib/security/rate-limit.ts`. Public forms also carry a honeypot field.
+7. **Visitor submissions are untrusted text.** Render them as plain text only. A link a visitor supplied is shown only if it is `https:`, with `rel="noopener noreferrer nofollow"`. Never put a submission into `dangerouslySetInnerHTML`, an `href` without checking it, or an email header.
+8. **Secrets** live in `src/lib/env.server.ts` (`server-only`). Nothing secret gets a `NEXT_PUBLIC_` name. Never log secrets, full request bodies, or what a visitor wrote in a form.
+9. No `dangerouslySetInnerHTML` with user or database content (JSON-LD built from our own config is the one exception, and it must escape `<`).
 
 ## Next.js 16 rules that bite
 
 - Cache Components: anything reading the request (`cookies()`, `headers()`, `searchParams`, `params` of a non-prerendered route, `getSession()`) must be inside `<Suspense>`. Cached data functions use `"use cache"` + `cacheLife()` + `cacheTag()`. No `export const dynamic/revalidate/runtime`.
 - `new Date()`, `Date.now()` and `Math.random()` in a Server Component fail prerendering unless inside `"use cache"` or after `await connection()`.
-- `params` and `searchParams` are Promises. Type them inline: `{ params: Promise<{ slug: string }> }`.
-- After a write, refresh cached data with `updateTag(tag)` in a Server Action or `revalidateTag(tag, "max")` in a Route Handler. The catalogue tag is `CATALOG_TAG` in `src/lib/catalog/queries.ts`.
+- `params` and `searchParams` are Promises. Type them inline: `{ params: Promise<{ id: string }> }`.
+- The public schedule is read through a cached function (`"use cache"` + `cacheTag`); after an admin write call `updateTag(tag)` in the Server Action so the page updates.
 - Middleware is `src/proxy.ts`.
-- Clerk 7: `<Show when="signed-in">` replaces `<SignedIn>`; `auth()` is async; webhooks use `verifyWebhook` from `@clerk/nextjs/webhooks`.
+- Clerk 7: `<Show when="signed-in">` replaces `<SignedIn>`; `auth()` is async.
 
 ## Design system
 
 The look comes from the logo: a puffy, friendly "sticker and bottle cap" world. Sky-to-butter background, thick pine outlines, hard offset shadows, pill buttons with a gloss streak, and holographic card foil as the one showpiece.
 
-- Use the existing pieces first: `Button` / `ButtonLink` / `capClass` (`src/components/ui/button.tsx`), `Chip`, `Price`, `InputField` / `TextareaField` / `SelectField`, `PuffText`, `Logo`, `CardArt`, `HoloCard`, `ProductCard`, and the classes `.shell`, `.sticker`, `.cap`, `.chip`, `.display-xl|lg|md|sm`, `.lede`, `.prose-measure`, `.crimp-top`, `.sleeve`, `.link`.
+- Use the existing pieces first: `Button` / `ButtonLink` / `capClass` (`src/components/ui/button.tsx`), `Chip`, `InputField` / `TextareaField` / `SelectField`, `PuffText`, `Logo`, `CardArt`, `HoloCard`, and the classes `.shell`, `.sticker`, `.cap`, `.chip`, `.display-xl|lg|md|sm`, `.lede`, `.prose-measure`, `.crimp-top`, `.sleeve`, `.link`.
 - Colours are tokens (`bg-teal`, `text-ink`, `border-pine`, ...). No raw hex in components, no Tailwind default palette colours, no dark mode (`dark:` classes are not used).
 - Fonts: `font-display` (DynaPuff) for headings and buttons, `font-sans` (Atkinson Hyperlegible Next) for everything else.
 - Icons: `@phosphor-icons/react` (import from `@phosphor-icons/react/dist/ssr` in Server Components).
-- Card imagery is generated by `CardArt`. Do not add official Pokémon artwork, logos or character images.
-- Writing: plain, warm, specific. Sentence case. No all-caps eyebrow labels, no "→" inside buttons, no filler taglines, no invented statistics, testimonials or customer counts. If a fact about the business is unknown, put a `TODO(owner)` in `src/config/site.ts` rather than inventing it.
+- Card imagery is decoration, generated by `CardArt` from `src/data/showcase-cards.ts`. Do not add official Pokémon artwork, logos or character images, and never present the decorative cards as stock for sale or put a price on them.
+- Writing: plain, warm, specific. Sentence case. No all-caps eyebrow labels, no "→" inside buttons, no filler taglines, no invented statistics, testimonials or customer counts. If a fact about the business is unknown, put a `TODO(owner)` in `src/config/site.ts` rather than inventing it. Never promise prices, payout percentages or turnaround times that are not in the config.
 - Motion: one considered moment per view, driven by `motion/react` or CSS. Everything must be fine with `prefers-reduced-motion`.
 
 ## Accessibility (WCAG 2.2 AA is the floor)
@@ -86,13 +86,15 @@ The look comes from the logo: a puffy, friendly "sticker and bottle cap" world. 
 ## Layout of the code
 
 ```
-src/app/                 routes (pages, route handlers, metadata files)
+src/app/                 routes: / , /sell, /schedule, /contact, /about, /faq, /condition-guide, /privacy, /terms, /sign-in, /admin
 src/components/ui/       generic building blocks
-src/components/<area>/   feature components (home, shop, cart, account, admin, forms, layout, brand, cards)
-src/lib/                 server and shared logic (auth, catalog, cart, checkout, forms, security, supabase, stripe)
+src/components/<area>/   feature components (home, forms, schedule, content, admin, auth, layout, brand, cards, consent)
+src/content/             the words of the information pages, as data
+src/lib/                 server and shared logic (auth, forms, schedule, admin, security, supabase, analytics, cards)
 src/config/site.ts       business details and navigation
-src/data/                sample catalogue for demo mode
-supabase/migrations/     database schema, RLS policies, functions
+src/data/                decorative showcase cards
+supabase/migrations/     database schema
+supabase/tests/          database lock-down test
 tests/                   Vitest unit tests and Playwright end-to-end tests
 ```
 
@@ -105,13 +107,12 @@ Third-party skills and agents are vendored under `.claude/` (reviewed and edited
 - **Motion and scroll** (`motion-foundations`, `motion-patterns`, `lenis`): when adding animation or touching smooth scrolling.
 - **Working method** (`verification-before-completion`, `systematic-debugging`, `test-driven-development`): before saying work is done, when chasing a bug, when adding logic.
 - **Tests** (`react-testing`, `e2e-testing`): when writing Vitest or Playwright tests.
-- **Security and database** (`security-checklist`, `postgres-patterns`, `database-migrations`): while writing auth, forms, payments, queries or migrations. To review a finished diff use the built-in `/security-review`.
+- **Security and database** (`security-checklist`, `postgres-patterns`, `database-migrations`): while writing auth, forms, queries or migrations. To review a finished diff use the built-in `/security-review`.
 - **Browser** (`chrome-devtools`, `a11y-debugging`, `debug-optimize-lcp`): need the chrome-devtools server in `.mcp.json`. Localhost and preview sites only, test accounts only, never the owner's own browser.
 
 Agents (all read-only; they report, they do not edit):
 
-- `payments-billing-engineer`: any change to checkout, the Stripe webhook or order status, and before going live.
-- `appsec-engineer`: threat model before a sensitive feature; review of Server Actions, Route Handlers and webhooks after.
+- `appsec-engineer`: threat model before a sensitive feature; review of Server Actions and Route Handlers after.
 - `database-reviewer`: new or changed migrations, RLS policies and queries.
 - `react-reviewer`: a second look at `.tsx` changes before calling them finished.
 - `accessibility-auditor`: WCAG 2.2 AA audit from source, with a manual test plan.

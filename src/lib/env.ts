@@ -19,7 +19,7 @@ const clean = (value: string | undefined) => {
  * Where the site lives. An explicit NEXT_PUBLIC_SITE_URL wins (set it once a
  * custom domain is connected). Otherwise, on Vercel, production uses the
  * project's production address and every preview uses its own address, so
- * links and payment return URLs always point back at the deployment in use.
+ * links always point back at the deployment in use.
  */
 function resolveSiteUrl(): string {
   const explicit = clean(process.env.NEXT_PUBLIC_SITE_URL);
@@ -33,11 +33,8 @@ function resolveSiteUrl(): string {
 
 export const publicEnv = {
   siteUrl: resolveSiteUrl(),
-  storeMode: (clean(process.env.NEXT_PUBLIC_STORE_MODE) === "live" ? "live" : "preview") as "live" | "preview",
   clerkPublishableKey: clean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY),
   supabaseUrl: clean(process.env.NEXT_PUBLIC_SUPABASE_URL),
-  supabasePublishableKey:
-    clean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) ?? clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
   posthogKey: clean(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) ?? clean(process.env.NEXT_PUBLIC_POSTHOG_KEY),
   posthogHost: clean(process.env.NEXT_PUBLIC_POSTHOG_HOST) ?? "https://us.i.posthog.com",
   sentryDsn: clean(process.env.NEXT_PUBLIC_SENTRY_DSN),
@@ -46,9 +43,7 @@ export const publicEnv = {
 /** Which integrations have the keys they need. Safe to read on the client. */
 export const features = {
   clerk: Boolean(publicEnv.clerkPublishableKey),
-  supabase: Boolean(publicEnv.supabaseUrl && publicEnv.supabasePublishableKey),
+  supabase: Boolean(publicEnv.supabaseUrl),
   posthog: Boolean(publicEnv.posthogKey),
   sentry: Boolean(publicEnv.sentryDsn),
-  /** "live" lets shoppers pay; "preview" shows the catalogue with checkout closed. */
-  checkoutOpen: publicEnv.storeMode === "live",
 } as const;

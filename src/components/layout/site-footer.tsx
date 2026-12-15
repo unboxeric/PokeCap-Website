@@ -2,7 +2,6 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { siteConfig } from "@/config/site";
 import { Logo } from "@/components/brand/logo";
-import { NewsletterForm } from "@/components/forms/newsletter-form";
 
 const socialLabels: Record<keyof typeof siteConfig.social, string> = {
   instagram: "Instagram",
@@ -53,12 +52,6 @@ export async function SiteFooter() {
               ))}
             </ul>
           ) : null}
-          <section aria-labelledby="footer-newsletter-heading" className="mt-8">
-            <h2 id="footer-newsletter-heading" className="font-display text-aqua text-lg font-semibold">
-              PokeCap news by email
-            </h2>
-            <NewsletterForm source="footer" tone="dark" className="mt-3" />
-          </section>
         </div>
 
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">

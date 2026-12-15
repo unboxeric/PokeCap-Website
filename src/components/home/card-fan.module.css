@@ -8,11 +8,13 @@
  * shape, so the animation can never push other content around.
  *
  * People who ask for reduced motion get the finished hand straight away:
- * globals.css shortens every animation to nothing.
+ * see the last block in this file.
  */
 .fan {
   position: relative;
   aspect-ratio: 100 / 68;
+  /* Lets the price tags size themselves from the width of the hand (the cqw unit below). */
+  container-type: inline-size;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -64,7 +66,8 @@
   top: -5%;
   left: -4%;
   z-index: 1;
-  font-size: clamp(0.72rem, 1.5vw, 1rem);
+  /* Scales with the hand, so the tags keep their size next to the cards on small phones. */
+  font-size: clamp(0.62rem, 3.2cqw, 1rem);
   transform: rotate(-7deg);
 }
 .tag[data-corner="right"] {
@@ -93,11 +96,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* No dealing in and no glint: the finished hand is there from the first frame.
+     (Shortening the animations is not enough, because their start delays would
+     still make the cards appear one after another.) */
+  .slot {
+    animation: none;
+  }
   .lift:hover,
   .lift:focus-visible {
     transform: none;
   }
   .slot :global(.holo[data-active="false"]) {
     --foil-opacity: 0.3;
+    --mx: 64%;
+    --my: 40%;
+    animation: none;
   }
 }

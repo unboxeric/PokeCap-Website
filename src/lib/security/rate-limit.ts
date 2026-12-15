@@ -17,18 +17,8 @@ import { serverEnv, serverFeatures } from "@/lib/env.server";
 type Window = `${number} ${"s" | "m" | "h"}`;
 
 const BUCKETS = {
-  /** Contact and sell-to-us forms. */
+  /** The contact, sell and buy-request forms. */
   form: { limit: 5, window: "10 m" },
-  newsletter: { limit: 5, window: "10 m" },
-  /** Creating a checkout holds stock, so keep it tight. */
-  checkout: { limit: 8, window: "10 m" },
-  /** Cart price refresh and other light reads. */
-  cart: { limit: 60, window: "1 m" },
-  wishlist: { limit: 40, window: "1 m" },
-  /** Typed searches and filters on the shop page. */
-  search: { limit: 60, window: "1 m" },
-  /** Saving account settings. */
-  account: { limit: 10, window: "10 m" },
   /** Catch-all for /api routes, applied in proxy.ts. */
   api: { limit: 90, window: "1 m" },
   /** Signed-in admin writes. */

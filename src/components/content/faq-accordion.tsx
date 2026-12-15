@@ -20,6 +20,10 @@ export interface FaqAccordionGroup {
   items: readonly FaqAccordionItem[];
 }
 
+/** Without JavaScript the questions cannot be opened, so show every answer and drop the "open all" button. */
+const NO_SCRIPT_CSS =
+  "[data-faq-answer]{grid-template-rows:1fr!important;visibility:visible!important}[data-faq-toggle-all]{display:none!important}";
+
 /**
  * The questions on /faq, grouped under headings, each answer folding away.
  *
@@ -31,6 +35,11 @@ export interface FaqAccordionGroup {
  * One list of open questions is shared by every group so the "open all"
  * button works across the page, and a link to /faq#some-question opens that
  * question on arrival.
+ *
+ * Every answer is kept in the page (`forceMount`) and folded away with CSS
+ * when closed, so the text is in the HTML the server sends: search engines
+ * see the same answers as the FAQ structured data, and with JavaScript
+ * switched off the answers are simply all shown.
  */
 export function FaqAccordion({ groups }: { groups: readonly FaqAccordionGroup[] }) {
   const allIds = groups.flatMap((group) => group.items.map((item) => item.id));
@@ -63,7 +72,10 @@ export function FaqAccordion({ groups }: { groups: readonly FaqAccordionGroup[] 
 
   return (
     <div className="flex flex-col gap-12">
-      <p className="-mb-6 flex justify-start">
+      <noscript>
+        <style>{NO_SCRIPT_CSS}</style>
+      </noscript>
+      <p data-faq-toggle-all className="-mb-6 flex justify-start">
         <Button tone="paper" size="sm" onClick={() => setOpen(allOpen ? [] : allIds)}>
           {allOpen ? "Close all answers" : "Open all answers"}
         </Button>
@@ -98,8 +110,12 @@ export function FaqAccordion({ groups }: { groups: readonly FaqAccordionGroup[] 
                       </Accordion.Trigger>
                     </h3>
                   </Accordion.Header>
-                  <Accordion.Content className={styles.answer}>
-                    <div className="px-5 pt-3 pb-5">{item.answer}</div>
+                  <Accordion.Content forceMount className={styles.answer}>
+                    <div data-faq-answer className={styles.reveal}>
+                      <div className={styles.clip}>
+                        <div className="px-5 pt-3 pb-5">{item.answer}</div>
+                      </div>
+                    </div>
                   </Accordion.Content>
                 </Accordion.Item>
               ))}

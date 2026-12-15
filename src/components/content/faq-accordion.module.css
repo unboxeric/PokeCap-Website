@@ -1,35 +1,46 @@
 /*
- * Open and close animation for the answers on /faq. Radix measures each
- * answer and exposes its height as a CSS variable. People who ask for reduced
- * motion get an instant change (the global rule in globals.css sees to that).
+ * Open and close animation for the answers on /faq.
+ *
+ * Every answer is always in the page's HTML (so search engines, "view source"
+ * and people browsing without JavaScript all get the full text). A closed
+ * answer is folded to zero height and hidden from sight, the keyboard and
+ * screen readers with `visibility: hidden`.
+ *
+ * The fold uses a one-row grid that animates between 0fr (closed) and 1fr
+ * (open), which needs no measuring of the answer's height. `.reveal` is a
+ * child of the element Radix controls, because Radix switches transitions off
+ * on its own element while it works.
+ *
+ * People who ask for reduced motion get an instant change (the global rule in
+ * globals.css shortens every transition; the last rule here removes the wait
+ * before a closed answer is hidden).
  */
-.answer {
-  overflow: hidden;
-}
-.answer[data-state="open"] {
-  animation: faq-open 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.answer[data-state="closed"] {
-  animation: faq-close 0.18s cubic-bezier(0.4, 0, 1, 1);
+.reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
 }
 
-@keyframes faq-open {
-  from {
-    height: 0;
-    opacity: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-    opacity: 1;
-  }
+.answer[data-state="closed"] > .reveal {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  /* Stay visible until the fold has finished, then hide. */
+  transition:
+    grid-template-rows 0.18s cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s 0.18s;
 }
-@keyframes faq-close {
-  from {
-    height: var(--radix-accordion-content-height);
-    opacity: 1;
-  }
-  to {
-    height: 0;
-    opacity: 0;
+
+/* The grid row can only shrink to nothing if its content is allowed to be clipped. */
+.clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answer[data-state="closed"] > .reveal {
+    transition-delay: 0s;
   }
 }

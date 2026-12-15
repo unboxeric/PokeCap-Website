@@ -10,7 +10,7 @@ export function cn(...inputs: ClassValue[]) {
 /** Format an amount held in minor units (cents) as a localised price. */
 export function formatMoney(
   amountMinor: number,
-  currency: string = siteConfig.commerce.currency,
+  currency: string = siteConfig.currency,
   locale: string = siteConfig.formatLocale,
 ) {
   return new Intl.NumberFormat(locale, {

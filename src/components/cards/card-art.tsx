@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
-import type { CardElement, Product } from "@/lib/catalog/types";
+import type { CardArtData, CardElement } from "@/lib/cards/types";
 import { cn } from "@/lib/utils";
 
 /**
- * Generated placeholder artwork for listings that have no photo yet.
+ * Generated decorative card artwork.
  * It is original, abstract art (a colour field and a nature glyph per
  * element); it deliberately does not imitate any real card design.
  * Everything scales with the card's width through container query units.
@@ -51,10 +51,7 @@ function Glyph({ element, className }: { element: CardElement; className?: strin
   );
 }
 
-type ArtProduct = Pick<
-  Product,
-  "name" | "category" | "element" | "setName" | "cardNumber" | "gradingCompany" | "grade"
->;
+type ArtProduct = CardArtData;
 
 interface CardArtProps {
   product: ArtProduct;
@@ -159,7 +156,7 @@ function SupplyFace({ product }: { product: ArtProduct }) {
   );
 }
 
-/** Decorative artwork: the listing's real name is always rendered as text nearby. */
+/** Decorative artwork, hidden from screen readers. Put any name that matters in real text nearby. */
 export function CardArt({ product, className }: CardArtProps) {
   return (
     <div

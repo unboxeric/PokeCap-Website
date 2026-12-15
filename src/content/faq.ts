@@ -30,7 +30,7 @@ export interface FaqGroup {
   items: readonly FaqItem[];
 }
 
-const { email, responseTime, shippingRows, freeShippingOver } = facts;
+const { responseTime, shippingRows, freeShippingOver } = facts;
 const [letterRate, parcelRate] = shippingRows;
 
 /** Shown while the shop is in preview mode, so nobody goes looking for a pay button that is not there yet. */

@@ -8,7 +8,7 @@ import { ipFromHeaders } from "@/lib/security/request";
  * it used to be "middleware").
  *
  *   1. Rate limits the JSON API by client address.
- *   2. Runs Clerk so pages and actions can read the signed-in user.
+ *   2. Runs Clerk so the admin area can tell who is signed in.
  *
  * It deliberately does NOT decide who may see which page. Each protected
  * page, route handler and server action checks that itself (see
@@ -20,9 +20,7 @@ const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() &
 async function guard(request: NextRequest): Promise<NextResponse | null> {
   const { pathname } = request.nextUrl;
 
-  // Webhooks are authenticated by their signature and arrive in bursts from
-  // the provider's servers; cron is authenticated by its secret.
-  if (pathname.startsWith("/api/") && !pathname.startsWith("/api/webhooks/") && !pathname.startsWith("/api/cron/")) {
+  if (pathname.startsWith("/api/")) {
     const result = await rateLimit("api", ipFromHeaders(request.headers));
     if (!result.success) {
       return NextResponse.json(

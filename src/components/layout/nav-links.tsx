@@ -13,8 +13,8 @@ function isCurrent(item: NavItem, pathname: string, search: URLSearchParams) {
   const [path, query] = item.href.split("?");
   if (path !== pathname) return false;
   const wanted = new URLSearchParams(query ?? "");
-  // "/shop" is current only when no category is selected; "/shop?category=x" only for x.
-  if ([...wanted.keys()].length === 0) return !search.has("category");
+  // A link with a query (none today) is current only when that query matches.
+  if ([...wanted.keys()].length === 0) return true;
   return [...wanted.entries()].every(([key, value]) => search.get(key) === value);
 }
 

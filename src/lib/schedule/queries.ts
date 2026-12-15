@@ -1,0 +1,98 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { siteConfig } from "@/config/site";
+import { isDevPreview } from "@/lib/env.server";
+import { getAdminSupabase } from "@/lib/supabase/admin";
+import { isUpcoming, todayIn } from "./dates";
+import { sampleEvents } from "./sample";
+import type { VendingEvent } from "./types";
+
+/** Cache tag for the public schedule. Admin actions call updateTag(SCHEDULE_TAG) after a change. */
+export const SCHEDULE_TAG = "schedule";
+
+/** The columns a visitor may see. `published` is filtered on, never sent. */
+const PUBLIC_COLUMNS = "id, title, venue, city, starts_on, ends_on, hours, details, link";
+
+interface PublicEventRow {
+  id: string;
+  title: string;
+  venue: string | null;
+  city: string | null;
+  starts_on: string;
+  ends_on: string | null;
+  hours: string | null;
+  details: string | null;
+  link: string | null;
+}
+
+export function toVendingEvent(row: PublicEventRow): VendingEvent {
+  return {
+    id: row.id,
+    title: row.title,
+    venue: row.venue,
+    city: row.city,
+    startsOn: row.starts_on,
+    endsOn: row.ends_on,
+    hours: row.hours,
+    details: row.details,
+    // The database only accepts https links; check again before a visitor can click one.
+    link: row.link?.startsWith("https://") ? row.link : null,
+  };
+}
+
+/**
+ * Published events that have not finished yet, soonest first.
+ *
+ * Cached and shared by every visitor (it reads nothing from the request), so
+ * the schedule page and the home page stay static. It refreshes about hourly,
+ * which is how past events drop off, and immediately after an admin change.
+ * With no database connected it returns an empty list: the pages then say
+ * that no dates have been announced.
+ */
+export async function listUpcomingEvents(): Promise<VendingEvent[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(SCHEDULE_TAG);
+
+  const today = todayIn(siteConfig.timeZone);
+
+  if (isDevPreview) {
+    return sampleEvents(today)
+      .filter((event) => event.published)
+      .map((event) => ({
+        id: event.id,
+        title: event.title,
+        venue: event.venue,
+        city: event.city,
+        startsOn: event.startsOn,
+        endsOn: event.endsOn,
+        hours: event.hours,
+        details: event.details,
+        link: event.link,
+      }));
+  }
+
+  const supabase = getAdminSupabase();
+  if (!supabase) return [];
+
+  // Ask for a day's margin either side of "today", then decide precisely below,
+  // so the answer does not depend on the database server's own time zone.
+  const margin = new Date(`${today}T12:00:00Z`);
+  margin.setUTCDate(margin.getUTCDate() - 1);
+  const from = margin.toISOString().slice(0, 10);
+
+  const { data, error } = await supabase
+    .from("vending_events")
+    .select(PUBLIC_COLUMNS)
+    .eq("published", true)
+    .or(`ends_on.gte.${from},and(ends_on.is.null,starts_on.gte.${from})`)
+    .order("starts_on", { ascending: true })
+    .limit(60);
+
+  if (error) {
+    console.error("[schedule] could not load events", { code: error.code, message: error.message });
+    return [];
+  }
+
+  return (data as PublicEventRow[]).map(toVendingEvent).filter((event) => isUpcoming(event, today));
+}

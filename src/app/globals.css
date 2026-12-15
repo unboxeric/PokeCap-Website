@@ -289,6 +289,72 @@
     box-shadow: none;
   }
 
+  /*
+   * Liquid Glass accent: a see-through, softly blurred surface with a bright
+   * rim. Use it sparingly (the header bar, schedule cards, the hero badge) and
+   * pair it with .sticker, which keeps the outline and the offset shadow.
+   * Text on glass is always text-ink, so it stays readable over anything that
+   * scrolls underneath. The rim recipe and the refraction filter are adapted
+   * from Kokonut UI (MIT); see THIRD_PARTY_NOTICES.md.
+   *
+   * The glass is drawn by ::before (and ::after for the refraction), so the
+   * element itself must not set opacity, filter, a mask or a clip-path: any
+   * of those cuts the layers off from the page behind them.
+   */
+  .glass {
+    --glass-tint: rgb(255 255 255 / 0.6);
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    /* Without backdrop-filter (old browsers) the tint alone must carry the text. */
+    background-color: rgb(255 255 255 / 0.92);
+    background-image: linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.5),
+      rgb(255 255 255 / 0.08) 42%,
+      rgb(255 255 255 / 0.28)
+    );
+    box-shadow:
+      inset 2px 2px 1px -1px rgb(255 255 255 / 0.95),
+      inset -2px -2px 1px -1px rgb(255 255 255 / 0.6),
+      inset 0 0 12px 3px rgb(255 255 255 / 0.3),
+      inset 0 -12px 16px -12px rgb(1 151 150 / 0.2);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass::before {
+      background-color: var(--glass-tint);
+      -webkit-backdrop-filter: blur(14px) saturate(1.7);
+      backdrop-filter: blur(14px) saturate(1.7);
+    }
+  }
+  /* A clearer pane, for small decorative pieces that sit over the page backdrop only. */
+  .glass-clear {
+    --glass-tint: rgb(255 255 255 / 0.4);
+  }
+  /*
+   * Refraction: bends what is behind the glass, like a thick lens. Only
+   * Chromium browsers draw an SVG filter here; the others skip this layer and
+   * keep the plain glass. Needs <LiquidGlassDefs /> on the page (root layout).
+   * Keep it to small pieces: it is costly on a large or sticky surface.
+   */
+  .glass-refract::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
+    pointer-events: none;
+    backdrop-filter: url("#pokecap-liquid-glass");
+  }
+
   /* Cap button: the pill-shaped "cap" with a gloss streak. ------------------ */
   .cap {
     --cap-fill: var(--color-aqua);
@@ -671,6 +737,19 @@ html {
   }
 }
 
+/* Readers who ask for less transparency or more contrast get a solid surface. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass::before {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .glass-refract::after {
+    display: none;
+  }
+}
+
 /* Windows high-contrast: keep outlines meaningful. */
 @media (forced-colors: active) {
   .cap,
@@ -682,7 +761,9 @@ html {
     box-shadow: none;
   }
   .holo-foil,
-  .holo-glare {
+  .holo-glare,
+  .glass::before,
+  .glass-refract::after {
     display: none;
   }
 }

@@ -11,10 +11,9 @@ import { capClass } from "@/components/ui/button";
 import { NavLinks, NavLinksStatic } from "./nav-links";
 
 const secondary = [
-  { href: "/about", label: "About us" },
   { href: "/faq", label: "Questions" },
-  { href: "/contact", label: "Contact" },
-  { href: "/account", label: "Your account" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ];
 
 /** Full-height menu sheet for small screens. Focus is trapped and returned by Radix Dialog. */

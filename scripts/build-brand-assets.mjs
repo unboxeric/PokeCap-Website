@@ -2,7 +2,7 @@
 // owner's source logo (assets/brand/logo-source.jpg).
 // Run with: node scripts/build-brand-assets.mjs
 import sharp from "sharp";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 const SRC = "assets/brand/logo-source.jpg";
 const OUT = "public/brand";
@@ -143,12 +143,126 @@ await sharp(cut).png({ compressionLevel: 9 }).toFile(`${OUT}/pokecap-wordmark.pn
 await sharp(cut).webp({ quality: 92, alphaQuality: 100 }).toFile(`${OUT}/pokecap-wordmark.webp`);
 console.log("wordmark", box);
 
-// 4. App icons: the leading "P" on the logo's own sky-to-butter gradient.
-const icon = sharp(SRC).extract({ left: 22, top: 392, width: 250, height: 250 });
-await icon.clone().resize(512, 512).png().toFile(`${OUT}/icon-512.png`);
-await icon.clone().resize(192, 192).png().toFile(`${OUT}/icon-192.png`);
-await icon.clone().resize(180, 180).png().toFile("src/app/apple-icon.png");
-await icon.clone().resize(64, 64).png().toFile("src/app/icon.png");
+// 4. App icons and the browser-tab favicon: the logo's leading "P" on a round
+//    bottle-cap badge in the logo's own sky-to-butter gradient.
+//
+//    In the artwork the "O" sits on top of the "P" and hides part of its
+//    outline, so the letter cannot simply be cropped out. Instead: find the
+//    P's light aqua fill, then draw a fresh outline of the same thickness and
+//    colour all the way round it.
+const letterP = await (async () => {
+  const REGION = 175; // the P's fill ends about 140 pixels into the cut-out wordmark
+  const w = REGION;
+  const h = box.height;
+  const at = (x, y) => (y * box.width + x) * 4;
+  const isFill = (x, y) => {
+    const i = at(x, y);
+    const [r, g, b, a] = [rgba[i], rgba[i + 1], rgba[i + 2], rgba[i + 3]];
+    // Light aqua, including the white gloss streak; not the mid blue of the "O".
+    return a > 128 && g > 205 && b > 215 && r > 135;
+  };
+
+  // The fill is the blob of fill-coloured pixels connected to the P's stem.
+  const fill = new Uint8Array(w * h);
+  const stack = [];
+  for (let y = 0; y < h && stack.length === 0; y++) if (isFill(40, y)) stack.push([40, y]);
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 0 || y < 0 || x >= w || y >= h || fill[y * w + x] || !isFill(x, y)) continue;
+    fill[y * w + x] = 1;
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+
+  // Outline: every pixel within OUTLINE of the fill. That also closes the small counter of the P.
+  const OUTLINE = 10;
+  const PAD = OUTLINE + 2;
+  const ow = w + PAD * 2;
+  const oh = h + PAD * 2;
+  const outline = new Uint8Array(ow * oh);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!fill[y * w + x]) continue;
+      for (let dy = -OUTLINE; dy <= OUTLINE; dy++) {
+        for (let dx = -OUTLINE; dx <= OUTLINE; dx++) {
+          if (dx * dx + dy * dy <= OUTLINE * OUTLINE) outline[(y + PAD + dy) * ow + x + PAD + dx] = 1;
+        }
+      }
+    }
+  }
+
+  // Paint: the outline colour sampled from the logo, then the original fill pixels on top.
+  const OUTLINE_RGB = [122, 92, 78];
+  const out = Buffer.alloc(ow * oh * 4);
+  for (let y = 0; y < oh; y++) {
+    for (let x = 0; x < ow; x++) {
+      const o = (y * ow + x) * 4;
+      if (!outline[y * ow + x]) continue;
+      const sx = x - PAD;
+      const sy = y - PAD;
+      const inside = sx >= 0 && sy >= 0 && sx < w && sy < h && fill[sy * w + sx];
+      const src = inside ? at(sx, sy) : -1;
+      out[o] = inside ? rgba[src] : OUTLINE_RGB[0];
+      out[o + 1] = inside ? rgba[src + 1] : OUTLINE_RGB[1];
+      out[o + 2] = inside ? rgba[src + 2] : OUTLINE_RGB[2];
+      out[o + 3] = 255;
+    }
+  }
+  // Enlarge first, then trim, so the edges are smoothed once at a generous size.
+  const big = await sharp(out, { raw: { width: ow, height: oh, channels: 4 } })
+    .resize({ width: ow * 4, kernel: "cubic" })
+    // A median filter rounds off the stair-steps the enlargement leaves on flat-coloured art.
+    .median(13)
+    .blur(1)
+    .png()
+    .toBuffer();
+  return sharp(big).trim().png().toBuffer();
+})();
+
+async function badge(size, { round }) {
+  // A full-bleed square for the phone home screen (the phone rounds it), a circle everywhere else.
+  const r = size / 2;
+  const ring = Math.max(1, Math.round(size * 0.055));
+  const shape = round
+    ? `<circle cx="${r}" cy="${r}" r="${r - ring / 2}" fill="url(#g)" stroke="#123b3b" stroke-width="${ring}"/>`
+    : `<rect width="${size}" height="${size}" fill="url(#g)"/>`;
+  const base = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bfe8fa"/><stop offset="0.6" stop-color="#eef7e4"/><stop offset="1" stop-color="#ffe98f"/>
+    </linearGradient></defs>${shape}</svg>`);
+  const letter = await sharp(letterP)
+    .resize({ height: Math.round(size * (round ? 0.66 : 0.7)), fit: "inside" })
+    .png()
+    .toBuffer();
+  return sharp(base).composite([{ input: letter, gravity: "center" }]).png({ compressionLevel: 9 }).toBuffer();
+}
+
+await sharp(await badge(512, { round: true })).toFile(`${OUT}/icon-512.png`);
+await sharp(await badge(192, { round: true })).toFile(`${OUT}/icon-192.png`);
+await sharp(await badge(512, { round: false })).toFile(`${OUT}/icon-maskable-512.png`);
+await sharp(await badge(180, { round: false })).flatten({ background: "#eef7e4" }).toFile("src/app/apple-icon.png");
+await sharp(await badge(96, { round: true })).toFile("src/app/icon.png");
+
+// favicon.ico for older browsers and bookmarks: a small container holding PNG images.
+{
+  const sizes = [16, 32, 48];
+  const images = await Promise.all(sizes.map((size) => badge(size, { round: true })));
+  const header = Buffer.alloc(6 + 16 * sizes.length);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(sizes.length, 4);
+  let offset = header.length;
+  sizes.forEach((size, n) => {
+    const at = 6 + 16 * n;
+    header.writeUInt8(size, at);
+    header.writeUInt8(size, at + 1);
+    header.writeUInt16LE(1, at + 4);
+    header.writeUInt16LE(32, at + 6);
+    header.writeUInt32LE(images[n].length, at + 8);
+    header.writeUInt32LE(offset, at + 12);
+    offset += images[n].length;
+  });
+  await writeFile("src/app/favicon.ico", Buffer.concat([header, ...images]));
+}
 
 // 5. Social sharing card (1200x630).
 const card = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">

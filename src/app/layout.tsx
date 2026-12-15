@@ -3,9 +3,9 @@ import { Atkinson_Hyperlegible_Next, DynaPuff } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { publicEnv } from "@/lib/env";
 import { AppProviders } from "@/components/providers/app-providers";
-import { CartDrawer } from "@/components/cart/cart-drawer";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { LiquidGlassDefs } from "@/components/ui/glass";
 import "./globals.css";
 
 const display = DynaPuff({
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: `${siteConfig.name}: ${siteConfig.tagline}`,
     description: siteConfig.description,
-    locale: "en_US",
+    locale: "en_CA",
   },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
@@ -59,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter />
-          <CartDrawer />
+          <LiquidGlassDefs />
         </AppProviders>
       </body>
     </html>

@@ -1,24 +1,33 @@
 /**
  * Everything about the business that appears on the site lives here.
- * Edit this file to change contact details, social links, shipping rules
- * and navigation without touching page code.
+ * Edit this file to change contact details, social links and navigation
+ * without touching page code.
+ *
+ * PokeCap's site is an information site: who we are, where we are vending
+ * next, and two forms (sell us your cards, and a general contact form).
+ * Nothing is bought or paid for on the site itself; every deal is agreed with
+ * the owner afterwards. PokeCap does not sell cards through the site for now.
  *
  * Values marked TODO(owner) are placeholders to be confirmed by the owner.
+ * A null value means "not confirmed yet": pages say so honestly, or leave the
+ * detail out, instead of guessing.
  */
 export const siteConfig = {
   name: "PokeCap",
   legalName: "PokeCap", // TODO(owner): registered business name, if any
-  tagline: "Pokémon cards, picked by collectors",
+  tagline: "We buy Pokémon cards",
   description:
-    "PokeCap sells Pokémon singles, sealed product and graded slabs, and buys collections. Every order is sleeved, top-loaded and tracked.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    "PokeCap buys Pokémon cards and collections. Tell us what you have and we will get back to you, or come and find us at a show.",
   locale: "en",
-  /** Locale used to format prices and dates. */
+  /** Locale and currency used to show money amounts (for example an offer in the admin area). */
   formatLocale: "en-CA",
+  currency: "CAD",
+  /** Decides what "today" is for the vending schedule. TODO(owner): confirm your time zone. */
+  timeZone: "America/Toronto",
 
   contact: {
-    email: "hello@pokecap.example", // TODO(owner): real support address
-    responseTime: "within one business day",
+    email: "hello@pokecap.example", // TODO(owner): real contact address
+    responseTime: "within one business day", // TODO(owner): confirm how quickly you usually reply
   },
 
   social: {
@@ -29,57 +38,51 @@ export const siteConfig = {
     whatnot: "",
   },
 
-  commerce: {
-    /** ISO 4217 currency code used for every price on the site. */
-    currency: "CAD",
-    /** ISO country codes Stripe Checkout will accept for shipping. */
-    shipsTo: ["CA", "US"] as string[],
-    /** Flat shipping rates in minor units (cents). */
-    shipping: {
-      standard: { label: "Tracked letter (singles)", amount: 499, minDays: 3, maxDays: 7 },
-      parcel: { label: "Tracked parcel (sealed and slabs)", amount: 999, minDays: 2, maxDays: 6 },
-      freeOver: 15000,
-    },
-    /** A cart may hold at most this many of a single listing. */
-    maxQuantityPerLine: 12,
-    /** Minutes a Stripe Checkout session holds stock before it is released. */
-    reservationMinutes: 30,
+  /** Where PokeCap deals with people. The owner confirmed Canada and the United States. */
+  serviceArea: "Canada and the United States",
+
+  /** Facts about selling cards TO PokeCap, shown on /sell and /faq. */
+  selling: {
+    /** TODO(owner): how you pay people for their cards, for example ["e-Transfer", "PayPal", "Store credit"]. */
+    payoutMethods: null as string[] | null,
+    /** TODO(owner): how long it usually takes you to send an offer, for example "2 business days". */
+    offerTime: null as string | null,
+    /** TODO(owner): who pays postage when someone mails cards to you: "seller", "pokecap", or null if not decided. */
+    postagePaidBy: null as "seller" | "pokecap" | null,
+    /** TODO(owner): the smallest collection you will look at, for example "about 20 cards", or null for no minimum. */
+    minimumCollection: null as string | null,
+    /** TODO(owner): can people bring cards to you in person? Say where, or leave null. */
+    inPerson: null as string | null,
   },
 
   nav: {
     primary: [
-      { href: "/shop", label: "Shop" },
-      { href: "/shop?category=singles", label: "Singles" },
-      { href: "/shop?category=sealed", label: "Sealed" },
-      { href: "/shop?category=graded", label: "Graded" },
-      { href: "/sell", label: "Sell to us" },
+      { href: "/sell", label: "Sell us your cards" },
+      { href: "/schedule", label: "Vending schedule" },
+      { href: "/condition-guide", label: "Condition guide" },
+      { href: "/about", label: "About" },
+      { href: "/contact", label: "Contact" },
     ],
     footer: [
       {
-        heading: "Shop",
+        heading: "Get started",
         links: [
-          { href: "/shop", label: "All cards" },
-          { href: "/shop?category=singles", label: "Singles" },
-          { href: "/shop?category=sealed", label: "Sealed product" },
-          { href: "/shop?category=graded", label: "Graded slabs" },
-          { href: "/shop?category=accessories", label: "Sleeves and supplies" },
+          { href: "/sell", label: "Sell us your cards" },
+          { href: "/schedule", label: "Vending schedule" },
+          { href: "/contact", label: "Contact us" },
         ],
       },
       {
-        heading: "PokeCap",
+        heading: "Good to know",
         links: [
-          { href: "/about", label: "About us" },
-          { href: "/sell", label: "Sell your cards" },
-          { href: "/contact", label: "Contact" },
+          { href: "/about", label: "About PokeCap" },
           { href: "/faq", label: "Questions" },
           { href: "/condition-guide", label: "Condition guide" },
         ],
       },
       {
-        heading: "Orders",
+        heading: "The small print",
         links: [
-          { href: "/account", label: "Your account" },
-          { href: "/shipping-returns", label: "Shipping and returns" },
           { href: "/privacy", label: "Privacy" },
           { href: "/terms", label: "Terms" },
         ],
@@ -87,49 +90,24 @@ export const siteConfig = {
     ],
   },
 
-  /**
-   * How orders are sent out. A null value means "not confirmed yet": the pages
-   * that use it say so honestly instead of guessing.
-   */
-  fulfilment: {
-    /** TODO(owner): where parcels are posted from, for example "Ontario, Canada". */
-    shipsFrom: null as string | null,
-    /** TODO(owner): how many business days it takes you to post an order after payment, for example 2. */
-    dispatchBusinessDays: null as number | null,
-    /** TODO(owner): confirm this matches how you really pack cards. Taken from the site description above. */
-    packing: "Every order is sleeved, top-loaded and sent with tracking.",
-    /** TODO(owner): one or two sentences on how you check that cards are genuine before listing them. */
-    authenticity: null as string | null,
-  },
-
-  /** Returns policy values, shown on /shipping-returns, /faq and /terms. */
-  returns: {
-    /** TODO(owner): how many days after delivery a buyer has to ask for a return, for example 14. */
-    windowDays: null as number | null,
-    /** TODO(owner): who pays the postage on a change-of-mind return: "buyer" or "seller". */
-    changeOfMindPostage: null as "buyer" | "seller" | null,
-    /** TODO(owner): can opened sealed product be returned? Most card shops say no. */
-    acceptsOpenedSealed: null as boolean | null,
-  },
-
-  /** Details for the legal pages: /privacy, /terms and /shipping-returns. */
+  /** Details for the legal pages: /privacy and /terms. */
   legal: {
     /**
      * While this is true, the legal pages show a "this is a draft" note.
-     * TODO(owner): have the three pages checked (ideally by a lawyer), fill in
-     * the values below, then set this to false.
+     * TODO(owner): have both pages checked (ideally by a lawyer), fill in the
+     * values below, then set this to false.
      */
     draft: true as boolean,
     /** Date the policies were last changed, as YYYY-MM-DD. Update it whenever you edit them. */
     lastUpdated: "2026-12-15",
     /** TODO(owner): the postal address of the business, shown on the privacy and terms pages. */
     businessAddress: null as string | null,
-    /** TODO(owner): the law that governs sales, for example "the Province of Ontario, Canada". */
+    /** TODO(owner): the law that governs your dealings, for example "the Province of Ontario, Canada". */
     governingLaw: null as string | null,
   },
 
   legalNotice:
-    "PokeCap is an independent seller and is not affiliated with, sponsored or endorsed by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and all related names are trademarks of their respective owners.",
+    "PokeCap is an independent card buyer and vendor and is not affiliated with, sponsored or endorsed by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company. Pokémon and all related names are trademarks of their respective owners.",
 } as const;
 
 export type SiteConfig = typeof siteConfig;

@@ -19,7 +19,8 @@ export function Hero({ featured }: { featured: Product[] }) {
             as="h1"
             text={siteConfig.tagline}
             animate
-            className="text-[clamp(2.6rem,10.5vw,4.5rem)] leading-[0.98] lg:text-[clamp(3.1rem,4.9vw,4.1rem)]"
+            // The last class switches the letter-by-letter pop off for people who ask for reduced motion.
+            className="text-[clamp(2.6rem,10.5vw,4.5rem)] leading-[0.98] lg:text-[clamp(3.1rem,4.9vw,4.1rem)] motion-reduce:[&_.puff-letter]:[animation:none]"
           />
           <p className="lede mt-6">{siteConfig.description}</p>
           <div className="mt-8 flex flex-wrap gap-x-4 gap-y-4">
