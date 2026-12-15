@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import { ContentPage, ContentSection, type RelatedLink } from "@/components/content/content-page";
 import { FaqAccordion, type FaqAccordionGroup } from "@/components/content/faq-accordion";
 import { JsonLd } from "@/components/content/json-ld";
@@ -7,11 +8,12 @@ import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { faqGroups, faqJsonLd } from "@/content/faq";
 
-export const metadata: Metadata = {
-  title: "Questions and answers",
-  description: `Answers about selling Pokémon cards to ${siteConfig.name}: how an offer works, describing condition, photos, graded cards, meeting us at a show and what happens to your details.`,
-  alternates: { canonical: "/faq" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Selling Pokémon cards: questions and answers",
+  description:
+    "Answers about selling Pokémon cards to PokeCap in Ottawa: how offers work, condition, photos, graded cards, meeting in person and your details.",
+  path: "/faq",
+});
 
 /** The answers are turned into HTML here, on the server, and handed to the accordion ready to show. */
 const groups: readonly FaqAccordionGroup[] = faqGroups.map((group) => ({

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import {
   ArrowRightIcon,
@@ -16,11 +17,12 @@ import { serverFeatures } from "@/lib/env.server";
 
 const { email, responseTime } = siteConfig.contact;
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: `Ask ${siteConfig.name} a question about selling your cards, an upcoming show or anything else. We reply ${responseTime}.`,
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Contact us",
+  description:
+    "Email or message Ottawa-based PokeCap about selling your cards, buying in person, arranging a meetup or an upcoming show.",
+  path: "/contact",
+});
 
 /** "as soon as we can" -> "As soon as we can", for use on its own line. */
 function sentenceCase(text: string) {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CardsThreeIcon, MedalIcon, PackageIcon, SquaresFourIcon } from "@phosphor-icons/react/dist/ssr";
@@ -10,11 +11,12 @@ import { siteConfig } from "@/config/site";
 import { facts, joinWithOr } from "@/content/facts";
 import { serverFeatures } from "@/lib/env.server";
 
-export const metadata: Metadata = {
-  title: "Sell us your cards",
-  description: `Sell Pokémon cards to ${siteConfig.name}: single cards, sealed product, graded cards or a whole collection. Tell us what you have and we reply by email.`,
-  alternates: { canonical: "/sell" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Sell Pokémon cards in Ottawa",
+  description:
+    "Sell Pokémon cards in Ottawa: single cards, sealed product, graded cards or a whole collection. Send the form, or meet us at a show or a local meetup.",
+  path: "/sell",
+});
 
 /**
  * /sell: the main page of the site.
@@ -129,7 +131,7 @@ export default function SellPage() {
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       <header>
-        <PuffText as="h1" text="Sell us your cards" animate className="display-lg" />
+        <PuffText as="h1" text="Sell your Pokémon cards in Ottawa" animate className="display-lg" />
         <p className="lede mt-5">
           Clearing out a binder, or parting with one special card? Tell us what you have. We take a look, reply by
           email, and you decide what happens next.

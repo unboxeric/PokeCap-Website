@@ -1,0 +1,46 @@
+import { Prose } from "@/components/content/prose";
+import { GuideArt } from "@/components/guides/guide-art";
+import {
+  GuidePage,
+  GuideSections,
+  GuideTable,
+  guideLinks,
+  guideMetadata,
+  tocOf,
+} from "@/components/guides/guide-page";
+import { choicesTable, lede, sections, sell } from "@/content/guides/old-pokemon-cards";
+
+const SLUG = "old-pokemon-cards";
+
+export const metadata = guideMetadata(SLUG);
+
+/** /guides/old-pokemon-cards. The words are in src/content/guides/old-pokemon-cards.ts. */
+export default function OldPokemonCardsGuide() {
+  return (
+    <GuidePage
+      slug={SLUG}
+      crumb="Found old cards"
+      lede={lede}
+      toc={[...tocOf(sections), { id: sell.id, title: sell.heading }]}
+      related={[
+        ...guideLinks("valuable-pokemon-cards", "identify-a-pokemon-card"),
+        {
+          href: "/condition-guide",
+          label: "Condition guide",
+          detail: "How to check a card's corners, edges and surface, and the five grades.",
+        },
+      ]}
+      sell={{ id: sell.id, heading: sell.heading, body: <Prose blocks={sell.blocks} /> }}
+      art={
+        <GuideArt
+          cards={[
+            { name: "From the binder", category: "singles", element: "water" },
+            { name: "Closer look", category: "singles", element: "lightning" },
+          ]}
+        />
+      }
+    >
+      <GuideSections sections={sections} after={{ decide: <GuideTable table={choicesTable} /> }} />
+    </GuidePage>
+  );
+}

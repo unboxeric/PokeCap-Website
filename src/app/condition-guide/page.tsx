@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { CardArt } from "@/components/cards/card-art";
@@ -19,11 +20,12 @@ import {
 } from "@/content/condition-guide";
 import type { CardCondition } from "@/lib/cards/types";
 
-export const metadata: Metadata = {
-  title: "Card condition guide",
-  description: `How to check your own Pokémon cards and describe them when you sell to ${siteConfig.name}: what Near Mint, Lightly Played, Moderately Played, Heavily Played and Damaged mean, and how graded slabs differ.`,
-  alternates: { canonical: "/condition-guide" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Pokémon card condition guide: NM, LP, MP, HP, DMG",
+  description:
+    "How to check a Pokémon card's condition, and what Near Mint, Lightly Played, Moderately Played, Heavily Played and Damaged mean.",
+  path: "/condition-guide",
+});
 
 const toc: readonly TocEntry[] = [
   { id: "scale", title: "The five grades at a glance" },
@@ -153,7 +155,7 @@ function GradeDetail({ grade }: { grade: ConditionDetail }) {
 export default function ConditionGuidePage() {
   return (
     <ContentPage
-      title="Card condition guide"
+      title="Pokémon card condition guide"
       lede={`Condition is one of the things an offer from ${siteConfig.name} depends on most. This guide shows how to check your own cards and how to describe what you find.`}
       toc={toc}
       related={related}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import { PuffText } from "@/components/brand/puff-text";
 import { ScheduleEmpty } from "@/components/schedule/schedule-empty";
@@ -7,11 +8,12 @@ import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { getSchedule } from "@/lib/schedule/queries";
 
-export const metadata: Metadata = {
-  title: "Vending schedule",
-  description: `The card shows and markets where ${siteConfig.name} has a table next. Come and say hello, and bring any cards you would like an offer on.`,
-  alternates: { canonical: "/schedule" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Card show schedule: where our table is next",
+  description:
+    "The card shows where Ottawa-based PokeCap has a table next, with dates, hours and venues. Come and buy in person, or bring cards for an offer.",
+  path: "/schedule",
+});
 
 /**
  * /schedule: where PokeCap is vending next.
@@ -33,7 +35,7 @@ export default async function SchedulePage() {
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       <header>
-        <PuffText as="h1" text="Vending schedule" animate className="display-lg" />
+        <PuffText as="h1" text="Card show schedule" animate className="display-lg" />
         <p className="lede mt-5">
           The shows and markets where we have a table next. Come and say hello, and bring any cards you would like an
           offer on.

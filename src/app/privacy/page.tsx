@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import {
   ContentPage,
   ContentSection,
@@ -12,11 +13,12 @@ import { emailLink } from "@/content/facts";
 import { dataProcessors, privacyDetailSections, privacyIntroSections } from "@/content/privacy";
 import { p } from "@/content/rich-text";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy policy",
-  description: `What the ${siteConfig.name} website knows about you: what the two forms store, which companies handle it for us, and how to have your details deleted.`,
-  alternates: { canonical: "/privacy" },
-};
+  description:
+    "What the PokeCap website knows about you: what the two forms store, which companies handle it for us, and how to have your details deleted.",
+  path: "/privacy",
+});
 
 const SERVICES_ID = "services";
 const CONTACT_ID = "contact";

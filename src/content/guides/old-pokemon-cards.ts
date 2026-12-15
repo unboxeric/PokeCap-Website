@@ -188,7 +188,9 @@ export const sections: readonly ContentSection[] = [
     id: "decide",
     title: "Keep, grade or sell",
     blocks: [
-      p("There is no deadline. Cards stored properly will be the same cards next year, so take the time you need."),
+      p(
+        "You can keep the collection, have a few cards graded, or sell. There is no deadline: cards stored properly will be the same cards next year, so take the time you need.",
+      ),
       p(
         "If you sell, the main choice is between selling everything as one lot, which is the least work, and selling the best cards one at a time, which takes longer and can bring more for those cards. ",
         link("Where to sell Pokémon cards", WHERE_TO_SELL),

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import {
   ChatCircleDotsIcon,
@@ -26,11 +27,13 @@ import { socialProfiles } from "@/content/facts";
 import type { CardArtData } from "@/lib/cards/types";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "About us",
-  description: `${siteConfig.name} buys Pokémon cards and collections and sets up at card shows. Find out how selling to us works and where to meet us.`,
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "About PokeCap: Ottawa Pokémon card buyer and vendor",
+  absoluteTitle: true,
+  description:
+    "PokeCap is an Ottawa-based Pokémon card buyer and vendor. We buy cards and collections, and sell in person at card shows and local meetups.",
+  path: "/about",
+});
 
 const related: readonly RelatedLink[] = [
   { href: "/sell", label: "Sell us your cards", detail: "Tell us what you have and we will reply by email." },

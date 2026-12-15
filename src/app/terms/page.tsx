@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/page-metadata";
 import { ContentPage, ContentSection, PolicyMeta, type RelatedLink } from "@/components/content/content-page";
 import { siteConfig } from "@/config/site";
 import { termsSections } from "@/content/terms";
 
-export const metadata: Metadata = {
-  title: "Terms",
-  description: `The terms for using the ${siteConfig.name} website: what sending a form means, how an offer is agreed, and why vending dates can change.`,
-  alternates: { canonical: "/terms" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "Terms of use",
+  description:
+    "The terms for using the PokeCap website: what sending a form means, how an offer is agreed, and why show dates can change.",
+  path: "/terms",
+});
 
 const related: readonly RelatedLink[] = [
   { href: "/privacy", label: "Privacy policy", detail: "What we know about you, and who else handles it." },

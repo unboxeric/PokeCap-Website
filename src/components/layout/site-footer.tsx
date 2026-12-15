@@ -54,7 +54,7 @@ export async function SiteFooter() {
           ) : null}
         </div>
 
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
           {siteConfig.nav.footer.map((group) => (
             <nav key={group.heading} aria-label={group.heading}>
               <h2 className="font-display text-aqua text-lg font-semibold">{group.heading}</h2>

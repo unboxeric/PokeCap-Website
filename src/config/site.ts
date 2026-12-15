@@ -15,9 +15,9 @@
 export const siteConfig = {
   name: "PokeCap",
   legalName: "PokeCap", // TODO(owner): registered business name, if any
-  tagline: "We buy Pokémon cards",
+  tagline: "We buy Pokémon cards in Ottawa",
   description:
-    "PokeCap buys Pokémon cards and collections in Ottawa. Tell us what you have and we will get back to you, or come and find us at a show.",
+    "PokeCap buys Pokémon cards and collections in Ottawa and sells in person at card shows and local meetups. Tell us what you have or see where we are next.",
   locale: "en-CA",
   /** Read aloud by screen readers when the share image is shown, and used by social networks. */
   shareImageAlt: "PokeCap: Pokémon card buyer and vendor in Ottawa",
@@ -97,8 +97,9 @@ export const siteConfig = {
   nav: {
     primary: [
       { href: "/sell", label: "Sell us your cards" },
-      { href: "/schedule", label: "Vending schedule" },
-      { href: "/condition-guide", label: "Condition guide" },
+      { href: "/buy", label: "Buy from us" },
+      { href: "/schedule", label: "Show schedule" },
+      { href: "/guides", label: "Guides" },
       { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
     ],
@@ -107,8 +108,18 @@ export const siteConfig = {
         heading: "Get started",
         links: [
           { href: "/sell", label: "Sell us your cards" },
-          { href: "/schedule", label: "Vending schedule" },
+          { href: "/buy", label: "Buy from us" },
+          { href: "/schedule", label: "Show schedule" },
           { href: "/contact", label: "Contact us" },
+        ],
+      },
+      {
+        heading: "Guides",
+        links: [
+          { href: "/guides", label: "All guides" },
+          { href: "/condition-guide", label: "Condition guide" },
+          { href: "/guides/old-pokemon-cards", label: "Found old cards?" },
+          { href: "/guides/where-to-sell-pokemon-cards", label: "Where to sell" },
         ],
       },
       {
@@ -116,7 +127,6 @@ export const siteConfig = {
         links: [
           { href: "/about", label: "About PokeCap" },
           { href: "/faq", label: "Questions" },
-          { href: "/condition-guide", label: "Condition guide" },
         ],
       },
       {
