@@ -120,8 +120,7 @@ export default async function SchedulePage() {
               to bring.
             </p>
             <p>
-              Have a lot to show us, or cannot make it to a show? Tell us about your cards and we can arrange a meetup
-              in {meetupArea}.
+              Have a lot to show us, or cannot make it to a show? Tell us about your cards and we will reply by email.
             </p>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">

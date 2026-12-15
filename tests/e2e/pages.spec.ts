@@ -6,6 +6,10 @@ const PUBLIC_PAGES = [
   "/",
   "/sell",
   "/schedule",
+  "/buy",
+  "/guides",
+  "/guides/old-pokemon-cards",
+  "/guides/graded-pokemon-cards",
   "/contact",
   "/about",
   "/faq",
@@ -69,7 +73,7 @@ test("an unknown address shows the friendly not-found page", async ({ page }) =>
 });
 
 test("archived shop addresses are gone", async ({ page }) => {
-  for (const path of ["/shop", "/cart", "/checkout", "/account", "/buy", "/sign-up"]) {
+  for (const path of ["/shop", "/cart", "/checkout", "/account", "/sign-up"]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(404);
   }

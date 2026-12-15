@@ -23,7 +23,7 @@ export function SellingStage({ cards }: { cards: readonly CardExample[] }) {
   if (!pinned || cards.length === 0) return null;
 
   return (
-    <div aria-hidden="true" className="flex items-center justify-center gap-8 lg:gap-12">
+    <div aria-hidden="true" className="flex items-center justify-center gap-10 pl-[8%] lg:gap-16">
       <div className="relative aspect-[63/88] w-[min(17rem,28vw)]">
         {cards.map((card, index) => {
           // 0 is the card on top; higher numbers sit further back in the pile.
@@ -35,8 +35,8 @@ export function SellingStage({ cards }: { cards: readonly CardExample[] }) {
               style={
                 {
                   zIndex: cards.length - depth,
-                  translate: `${depth * 7}% ${depth * -4}%`,
-                  rotate: `${depth === 0 ? -3 : depth * 5}deg`,
+                  translate: `${depth * -7}% ${depth * -4}%`,
+                  rotate: `${depth === 0 ? -3 : depth * -4}deg`,
                   scale: `${1 - depth * 0.05}`,
                 } as CSSProperties
               }

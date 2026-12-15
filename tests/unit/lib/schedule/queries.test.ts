@@ -107,6 +107,13 @@ describe("turning a database row into what a visitor sees", () => {
     expect(toVendingEvent({ ...row, link }).link).toBeNull();
   });
 
+  // WEAKNESS (low): the re-check is only startsWith("https://"), looser than safeHttpsHref() in the admin area.
+  // A row put into the database by hand could carry sign-in details, or be no address at all, and still be linked.
+  it.fails("drops an https link that carries sign-in details or names no website", () => {
+    expect(toVendingEvent({ ...row, link: "https://user:secret@evil.example/" }).link).toBeNull();
+    expect(toVendingEvent({ ...row, link: "https://" }).link).toBeNull();
+  });
+
   it("keeps an event without a link as an event without a link", () => {
     expect(toVendingEvent({ ...row, link: null }).link).toBeNull();
   });

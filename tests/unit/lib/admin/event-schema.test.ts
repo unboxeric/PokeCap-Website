@@ -367,7 +367,8 @@ describe("the publish tick box", () => {
   });
 
   it("stays a draft unless the box was ticked, so nothing goes public by accident", () => {
-    const { published: _published, ...withoutTick } = good;
+    const withoutTick: Record<string, string> = { ...good };
+    delete withoutTick.published;
     const result = eventSchema.safeParse(withoutTick);
     expect(result.success && result.data.published).toBe(false);
   });

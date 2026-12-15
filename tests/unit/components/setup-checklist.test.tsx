@@ -14,7 +14,7 @@ const { setup } = vi.hoisted(() => ({
     items: [] as SetupItem[],
     todos: [] as OwnerTodo[],
     checks: [] as OwnerCheck[],
-    adminPage: vi.fn(async (_returnTo: string) => ({ preview: false })),
+    adminPage: vi.fn<(returnTo: string) => Promise<{ preview: boolean }>>(async () => ({ preview: false })),
   },
 }));
 vi.mock("@/lib/admin/guard", () => ({ adminPage: (returnTo: string) => setup.adminPage(returnTo) }));

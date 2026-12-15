@@ -404,3 +404,55 @@ describe("when the sell form goes through", () => {
     }
   });
 });
+
+describe("other refusals of the sell form", () => {
+  it("says to wait when there were too many tries, keeps every answer and tells analytics nothing", async () => {
+    const user = userEvent.setup();
+    const wait = "That was a lot of tries in a short time. Please wait a minute and try again.";
+    replyWith((formData) => formError(wait, { code: "rate_limited", values: echo(formData) }));
+    render(<SellForm connected />);
+    const form = await fillIn(user);
+
+    await send(user);
+
+    const summary = await screen.findByRole("alert");
+    expect(summary).toHaveTextContent(wait);
+    expect(document.activeElement).toContainElement(summary);
+    expect(form.name).toHaveValue(typed.name);
+    expect(form.description).toHaveValue(typed.description);
+    expect(form.photoLink).toHaveValue(typed.photo_link);
+    expect(form.payout).toHaveValue(typed.preferred_payout);
+    expect(screen.queryByRole("heading", { name: "Request sent" })).not.toBeInTheDocument();
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it("shows a refusal as words, never as markup", async () => {
+    const user = userEvent.setup();
+    replyWith(() => formError('<img src=x onerror="alert(1)"> Something broke on our side.', { code: "failed" }));
+    render(<SellForm connected />);
+    await fillIn(user);
+
+    await send(user);
+
+    const summary = await screen.findByRole("alert");
+    expect(summary).toHaveTextContent('<img src=x onerror="alert(1)"> Something broke on our side.');
+    expect(within(summary).queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("can be sent again after a refusal, and shows the new answer", async () => {
+    const user = userEvent.setup();
+    replyWith(() => formError("Something broke on our side. Please try again.", { code: "failed" }));
+    render(<SellForm connected />);
+    await fillIn(user);
+
+    await send(user);
+    await screen.findByRole("alert");
+    replyWith(() => formSuccess("Thanks. We will reply by email."));
+    await send(user);
+
+    expect(await screen.findByRole("heading", { name: "Request sent" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(submitSellRequest).toHaveBeenCalledTimes(2);
+    expect(track).toHaveBeenCalledTimes(1);
+  });
+});

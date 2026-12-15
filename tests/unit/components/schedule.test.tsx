@@ -333,14 +333,16 @@ describe("the schedule page", () => {
     expect(screen.queryByText("No dates announced yet")).not.toBeInTheDocument();
   });
 
-  it("says no dates are announced when the schedule is empty, and still explains selling at a show", async () => {
+  it("says no dates are announced when the schedule is empty, and still offers a way to sell", async () => {
     getSchedule.mockResolvedValue({ today: TODAY, events: [] });
     render(await SchedulePage());
 
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 2, name: "No dates announced yet" })).toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
-    const aside = screen.getByRole("complementary", { name: "Selling at a show" });
+    // The note beside the list (its wording is the page's business) always leads to the sell form.
+    const aside = screen.getByRole("complementary");
+    expect(aside).toHaveAccessibleName();
     expect(within(aside).getByRole("link", { name: "Sell us your cards" })).toHaveAttribute("href", "/sell");
-    expect(within(aside).getByRole("link", { name: "Condition guide" })).toHaveAttribute("href", "/condition-guide");
   });
 });

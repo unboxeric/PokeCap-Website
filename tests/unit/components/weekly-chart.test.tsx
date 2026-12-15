@@ -81,7 +81,7 @@ describe("sell requests per week (the section on the overview)", () => {
   });
 
   it("says there is nothing yet, instead of drawing a flat line, when no requests came in", () => {
-    render(<WeeklyRequests weeks={weeksWith([0, 0, 0, 0])} headingId="weekly" />);
+    render(<WeeklyRequests weeks={weeksWith(Array.from({ length: 12 }, () => 0))} headingId="weekly" />);
 
     expect(screen.getByRole("heading", { level: 2, name: "Sell requests received per week" })).toBeInTheDocument();
     expect(screen.getByText("No sell requests in the last 12 weeks")).toBeInTheDocument();

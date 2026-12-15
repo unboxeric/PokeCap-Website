@@ -265,7 +265,7 @@ export function CardShowcase({
                 <div className="mt-3 text-center">
                   <p className="font-display leading-tight font-semibold text-ink">{card.name}</p>
                   <p className="mt-0.5 text-sm text-ink-soft">
-                    {card.setName}, {card.number}
+                    {card.setName}, {card.number} ({card.year})
                   </p>
                 </div>
               ) : null}

@@ -32,7 +32,7 @@ export function HowItWorks() {
       id: step.title,
       content: (
         // "press" moves and scales only, like a sticker being pressed down.
-        <InView preset="press" delay={index * 0.07} className="h-full">
+        <InView preset="press" delay={index * 0.07} className="group-data-[pinned=false]/scenes:h-full">
           <SpotlightCard className="sticker flex h-full flex-col p-5 sm:p-6">
             <BottleCap tone={tone} cocoa={tone === "caramel"} className="w-14 -rotate-6">
               <span className="font-display text-[1.35rem] leading-none font-bold text-ink">{index + 1}</span>

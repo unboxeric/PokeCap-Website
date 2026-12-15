@@ -33,16 +33,16 @@ export const siteConfig = {
   timeZone: "America/Toronto",
 
   contact: {
-    email: "pokecapcollects@gmail.com",
+    email: "pokecapcollects@gmail.com" as string,
     responseTime: "as soon as we can", // TODO(owner): say how quickly you usually reply, for example "within two business days"
   },
 
   social: {
     // TODO(owner): replace with the real profile links (leave "" to hide one)
-    instagram: "",
-    tiktok: "",
-    youtube: "",
-    whatnot: "",
+    instagram: "" as string,
+    tiktok: "" as string,
+    youtube: "" as string,
+    whatnot: "" as string,
   },
 
   /** Where PokeCap deals with people. The owner confirmed Canada and the United States. */
