@@ -21,6 +21,21 @@ export const siteConfig = {
   locale: "en-CA",
   /** Read aloud by screen readers when the share image is shown, and used by social networks. */
   shareImageAlt: "PokeCap: Pokémon card buyer and vendor in Ottawa",
+  /** The line under the logo on the share image (src/lib/seo/share-image.tsx). */
+  shareImageTagline: "Pokémon card buyer and vendor in Ottawa",
+  /** The web address people type, without "https://". Printed on the share images. */
+  domain: "pokecap.ca",
+  /**
+   * Search engine ownership codes. TODO(owner): to prove to Google Search
+   * Console or Bing Webmaster Tools that you own the site, choose the
+   * "HTML tag" method there, copy only the code inside content="..." and paste
+   * it here between quotes, for example google: "abc123". Leave null if you
+   * verified another way (a DNS TXT record at your domain provider also works).
+   */
+  searchVerification: {
+    google: null as string | null,
+    bing: null as string | null,
+  },
   /** Locale and currency used to show money amounts (for example an offer in the admin area). */
   formatLocale: "en-CA",
   currency: "CAD",
