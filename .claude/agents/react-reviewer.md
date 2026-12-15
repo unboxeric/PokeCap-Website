@@ -30,10 +30,10 @@ You are a senior React engineer reviewing React component code for correctness, 
 - **`dangerouslySetInnerHTML`**: not allowed with user or database content in this project. The one exception is JSON-LD built from our own data, and it must escape `<`.
 - **`href` / `src` with unvalidated user URLs**: `javascript:` and `data:` schemes execute code. Require scheme validation.
 - **Server Action without input validation**: every `"use server"` function is a public HTTP endpoint. It needs a zod schema with length limits.
-- **Server Action without an auth check**: authorisation is re-checked inside the action with `getUserSession()` / `getAdminSession()` from `src/lib/auth/session.ts`. The caller's identity never comes from an argument.
+- **Server Action without an auth check**: authorisation is re-checked inside every admin action with `getAdminSession()` from `src/lib/auth/session.ts`. The caller's identity never comes from an argument.
 - **Server Action a visitor can submit without rate limiting**: `rateLimit(bucket, identifier)` from `src/lib/security/rate-limit.ts`. Public forms also carry the honeypot field.
 - **Secret in the client bundle**: a `NEXT_PUBLIC_*` variable holding anything private, or a Client Component importing `src/lib/env.server.ts` or another `server-only` module.
-- **Prices from the browser**: the client sends product IDs and quantities only.
+- **Shop features**: there is no shop, cart, checkout, price or customer account on this site (see `CLAUDE.md` and `docs/archive.md`). Flag any that creep back in.
 
 ### Critical: hook rules
 

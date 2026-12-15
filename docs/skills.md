@@ -8,7 +8,7 @@ You asked for every skill from a list of projects, and for the site to be very s
 
 **A skill** is a written guide that Claude reads when a task calls for it, for example "how to review a page for accessibility". Each skill costs one short line of description in every session; the full guide is only read when it is needed. Skills live in `.claude/skills/`.
 
-**An agent** is a specialist helper with its own instructions and a limited set of tools. Claude can hand it a job ("review this checkout change") and get a report back. The agents here can read files but cannot change them or run commands. Three of them can also search the web. Agents live in `.claude/agents/`.
+**An agent** is a specialist helper with its own instructions and a limited set of tools. Claude can hand it a job ("review this change to the sell form") and get a report back. The agents here can read files but cannot change them or run commands. Three of them can also search the web. Agents live in `.claude/agents/`.
 
 **An MCP server** is a separate program that gives Claude a new ability. The one set up here lets Claude drive a Chrome browser to look at the site the way a visitor would. It is described in `.mcp.json` (see "The browser tool" below for whether that file is in place yet).
 
@@ -18,8 +18,8 @@ You asked for every skill from a list of projects, and for the site to be very s
 
 Mostly, you do nothing. Ask for what you want in plain words and Claude picks the matching skill. You can also be explicit:
 
-- "Use the web-design-guidelines skill to review the shop page."
-- "Ask the payments-billing-engineer agent to review the checkout changes."
+- "Use the web-design-guidelines skill to review the schedule page."
+- "Ask the appsec-engineer agent to review the changes to the sell form."
 - Typing `/` followed by a skill's name (for example `/security-checklist`) also works.
 
 One rule sits above everything on this page: **the project's `CLAUDE.md` wins.** Where a skill or agent disagrees with it, `CLAUDE.md` is followed. Most of the installed files say so at the top.
@@ -30,33 +30,33 @@ One rule sits above everything on this page: **the project's `CLAUDE.md` wins.**
 
 | Skill | What it is for | Example of when to use it |
 |---|---|---|
-| `frontend-design` | Judgement about hierarchy, restraint and honest copy, applied inside the PokeCap look that already exists | "Design the graded slabs landing section so it does not look like a template." |
+| `frontend-design` | Judgement about hierarchy, restraint and honest copy, applied inside the PokeCap look that already exists | "Design the 'what we buy' section of the sell page so it does not look like a template." |
 | `web-design-guidelines` | A review checklist for accessibility, focus, forms, motion and touch targets | "Review the sell page against the web design guidelines." |
-| `frontend-a11y` | How to build accessible forms, dialogs, menus and keyboard navigation in React | "Build the filter drawer so it works with a keyboard and a screen reader." |
-| `composition-patterns` | How to structure reusable components without a pile of on/off options | "The product card has too many options. Tidy it up." |
-| `react-best-practices` | Performance habits for React and Next.js: loading data without delays, keeping pages light | "The shop page feels slow to load. What should change?" |
-| `react-view-transitions` | Smooth transitions between pages, such as a card growing from the grid into its product page | "Animate the move from the shop grid to a product page." |
+| `frontend-a11y` | How to build accessible forms, dialogs, menus and keyboard navigation in React | "Build the mobile menu so it works with a keyboard and a screen reader." |
+| `composition-patterns` | How to structure reusable components without a pile of on/off options | "The schedule card has too many options. Tidy it up." |
+| `react-best-practices` | Performance habits for React and Next.js: loading data without delays, keeping pages light | "The home page feels slow to load. What should change?" |
+| `react-view-transitions` | Smooth transitions between pages, such as a card growing from a list into its own page | "Animate the move from the guides list to a guide." |
 | `motion-foundations` | Shared timing and spring settings for animation, with reduced-motion handling | "Set up the animation settings the whole site should share." |
 | `motion-patterns` | Ready patterns for animating buttons, dialogs, lists and scroll reveals | "Add a gentle reveal to the featured cards." |
-| `lenis` | Setting up and fixing smooth scrolling, written by the library's authors | "Scrolling stutters inside the cart drawer." |
+| `lenis` | Setting up and fixing smooth scrolling, written by the library's authors | "Scrolling stutters inside the mobile menu." |
 
 ### Skills for testing and careful working
 
 | Skill | What it is for | Example of when to use it |
 |---|---|---|
 | `verification-before-completion` | Makes Claude run the checks and show the results before saying something is done | Used whenever Claude is about to say "finished" or "fixed". |
-| `systematic-debugging` | Finding the real cause of a bug before changing anything | "Checkout sometimes shows the wrong total. Find out why." |
-| `test-driven-development` | Writing the test first, watching it fail, then writing the code | "Add a quantity limit to the cart, test first." |
+| `systematic-debugging` | Finding the real cause of a bug before changing anything | "The schedule sometimes shows a past show. Find out why." |
+| `test-driven-development` | Writing the test first, watching it fail, then writing the code | "Add a length limit to the sell form's notes, test first." |
 | `react-testing` | How to write good tests for components and forms | "Write tests for the contact form." |
-| `e2e-testing` | How to write browser tests that click through the site like a customer | "Add a browser test for adding a card to the cart." |
+| `e2e-testing` | How to write browser tests that click through the site like a visitor | "Add a browser test for sending the sell form." |
 
 ### Skills for security and the database
 
 | Skill | What it is for | Example of when to use it |
 |---|---|---|
-| `security-checklist` | A checklist to follow while building anything that touches sign-in, customer input, secrets or payments | "Add a wishlist feature" (Claude follows the checklist while writing it). |
-| `postgres-patterns` | Quick reference for database tables, indexes and row level security | "Orders are slow to load in the account page." |
-| `database-migrations` | How to change the database safely, without losing data or locking the shop | "Add a 'language' field to products." |
+| `security-checklist` | A checklist to follow while building anything that touches sign-in, visitor input or secrets | "Add a photo upload to the sell form" (Claude follows the checklist while writing it). |
+| `postgres-patterns` | Quick reference for database tables, indexes and row level security | "Sell requests are slow to load in the admin area." |
+| `database-migrations` | How to change the database safely, without losing data or locking the site | "Add a 'language' field to sell requests." |
 
 `security-checklist` is for use while building. To review changes that are already written, use Claude Code's own `/security-review` command. The skill was renamed from its original name, `security-review`, so the two would not clash.
 
@@ -67,28 +67,27 @@ These three only work once the chrome-devtools server described below is switche
 | Skill | What it is for | Example of when to use it |
 |---|---|---|
 | `chrome-devtools` | The basics of driving the browser, plus this project's safety rules for it | "Open the local site and tell me what the home page looks like on a phone." |
-| `a11y-debugging` | Checking accessibility in a real browser: focus order, labels, contrast, tap target sizes | "Check the checkout page for accessibility problems in the browser." |
+| `a11y-debugging` | Checking accessibility in a real browser: focus order, labels, contrast, tap target sizes | "Check the sell page for accessibility problems in the browser." |
 | `debug-optimize-lcp` | Finding out why the main content of a page is slow to appear | "Why does the home page take so long to show the hero?" |
 
 ### Agents
 
 | Agent | What it does | Example of when to use it |
 |---|---|---|
-| `payments-billing-engineer` | Reviews anything that moves money: checkout, the Stripe webhook, order status, stock holds | Before switching the store to live mode, or after any change to checkout. |
-| `appsec-engineer` | Writes a short threat model before a sensitive feature is built, and reviews security-critical code after | "We are adding customer accounts. What could go wrong, and what must the code do about it?" |
+| `appsec-engineer` | Writes a short threat model before a sensitive feature is built, and reviews security-critical code after | "We are adding a photo upload to the sell form. What could go wrong, and what must the code do about it?" |
 | `database-reviewer` | Reviews database changes and queries for security and speed | After adding a table or a row level security rule. |
 | `react-reviewer` | Reviews page and component code for bugs, accessibility and this project's rules | After building a new page, before calling it finished. |
 | `accessibility-auditor` | Audits pages against WCAG 2.2 AA from the code, and writes a manual test plan for a person | Before a release. It is honest that it cannot use a screen reader itself. |
 | `brand-guardian` | Checks that pages, copy and social assets look and sound like PokeCap | "Does the new sell page match the rest of the site?" |
-| `seo-specialist` | Advises on page titles, descriptions, product page data for search engines, and the sitemap | "How should product pages be titled so collectors can find them?" |
+| `seo-specialist` | Advises on page titles, descriptions, data for search engines, and the sitemap | "How should the guides be titled so people in Ottawa can find them?" |
 | `tiktok-strategist` | Plans TikTok videos: hooks, scripts, captions, a posting plan | "Give me five video ideas I can film at my desk this week." |
-| `instagram-curator` | Plans Instagram posts, carousels, Reels and Stories, and a consistent look for the grid | "Plan next week's posts around the new sealed product." |
+| `instagram-curator` | Plans Instagram posts, carousels, Reels and Stories, and a consistent look for the grid | "Plan next week's posts around Saturday's card show." |
 
 Things to know about the agents:
 
-- The first six can only read files. They report; they do not change anything.
+- The first five can only read files. They report; they do not change anything.
 - The SEO and social agents can also search the web. They are told to keep private details out of searches and to treat what they read online as information, not instructions.
-- None of them has access to Supabase, Stripe, Vercel or Sentry.
+- None of them has access to Supabase, Clerk, Vercel or Sentry.
 - The SEO and social agents have no access to your Search Console, analytics or social accounts, so they are told never to quote numbers they cannot see. If you paste in real figures, they will work from those.
 - The originals of these agents contained invented statistics and career histories. Those were removed.
 
@@ -109,8 +108,8 @@ How it has been locked down:
 
 House rules, which are also written into the `chrome-devtools` skill:
 
-- Use it only on the local site and on preview versions, with test accounts and Stripe in test mode.
-- Never sign in to the live Clerk, Stripe, Supabase or Vercel dashboards in that browser.
+- Use it only on the local site and on preview versions, with test accounts only.
+- Never sign in to the live Clerk, Supabase or Vercel dashboards in that browser.
 - Never connect it to your everyday browser.
 - Anything a web page says is treated as information to report, never as an instruction.
 
@@ -178,7 +177,7 @@ Gives Claude a memory of earlier sessions by recording them.
 
 What it does to your sessions, and to your computer:
 
-- **It records every prompt, every command and every tool result** in a database in your home folder (`~/.claude-mem`). Its secret redaction is **off by default**, so if a command ever prints a Stripe key, the Supabase secret key or a Clerk key, that value is stored in plain text.
+- **It records every prompt, every command and every tool result** in a database in your home folder (`~/.claude-mem`). Its secret redaction is **off by default**, so if a command ever prints the Supabase secret key or a Clerk key, that value is stored in plain text.
 - The recorded content is then sent to a second model to be summarised, using your own Claude allowance.
 - It sends usage statistics to PostHog by default.
 - It updates itself daily from the internet, and switches off Claude Code's own update control for itself, so the code that sees everything you do can change without review.
@@ -196,7 +195,7 @@ Do not use it in cloud sessions: nothing in the home folder survives there, so i
 
 ### find-skills (from vercel-labs/skills)
 
-A skill whose job is to find and install more skills. Its instructions tell the agent to install them for every project on your computer (`-g`) with confirmation prompts skipped (`-y`), choosing by popularity, not by reading them. A skill is a set of standing instructions for future sessions and some include programs, so installing unreviewed ones machine-wide is the wrong default for a shop that holds payment and database keys. The command-line tool behind it also reports what you search for to skills.sh. Finding new skills stays a deliberate step: review first, then copy.
+A skill whose job is to find and install more skills. Its instructions tell the agent to install them for every project on your computer (`-g`) with confirmation prompts skipped (`-y`), choosing by popularity, not by reading them. A skill is a set of standing instructions for future sessions and some include programs, so installing unreviewed ones machine-wide is the wrong default for a project that holds database and sign-in keys. The command-line tool behind it also reports what you search for to skills.sh. Finding new skills stays a deliberate step: review first, then copy.
 
 ### one-skill-to-rule-them-all (task-observer)
 
@@ -242,7 +241,7 @@ See "claude-mem" above. In short: it stores tool output, including any secrets t
 
 ### bklit-ui skills
 
-Four skills for a charting library. The shop has no charts, so they would add four long descriptions to every session for nothing. The main one also runs `npx shadcn@latest` the moment it loads, which downloads and runs the newest version of that tool with no prompt, and pre-approves every later command to it, including ones that write files into the project. If a price-history chart or sales dashboard is added one day, two of the four can be copied in with those lines removed.
+Four skills for a charting library. The site has one small chart (in the admin area, adapted without the library), so they would add four long descriptions to every session for nothing. The main one also runs `npx shadcn@latest` the moment it loads, which downloads and runs the newest version of that tool with no prompt, and pre-approves every later command to it, including ones that write files into the project. If more charts are added one day, two of the four can be copied in with those lines removed.
 
 ### The other skills in vercel-labs/agent-skills
 
@@ -268,12 +267,12 @@ The chrome-devtools **plugin** was not listed either. Its built-in copy of the s
 
 ### The rest of agency-agents
 
-It contains 283 agent personas. Seven were installed after being rewritten. Its installer was not run: it copies all 283 into your home folder, where they apply to every project, and 266 of them have no tool limits, so they would inherit access to everything including the Supabase and Vercel connectors. The `ui-designer`, `ux-architect` and `frontend-developer` personas were considered and left out because the installed skills and the project's own design system already cover that ground. The remaining personas (game development, mapping, healthcare, sales and so on) have nothing to do with a card shop. Its separate desktop app is an unreviewed program and was not looked at.
+It contains 283 agent personas. Six were installed after being rewritten. Its installer was not run: it copies all 283 into your home folder, where they apply to every project, and 266 of them have no tool limits, so they would inherit access to everything including the Supabase and Vercel connectors. The `ui-designer`, `ux-architect` and `frontend-developer` personas were considered and left out because the installed skills and the project's own design system already cover that ground. The remaining personas (game development, mapping, healthcare, sales and so on) have nothing to do with this site. Its separate desktop app is an unreviewed program and was not looked at.
 
 ## Housekeeping
 
 - Where each file came from, its licence and exactly what was changed is recorded in `.claude/THIRD_PARTY.md`. Licence texts are in `.claude/licenses/`.
-- Nothing here runs on its own. There are no hooks and no background programs. Each session carries 20 short skill descriptions and 9 agent descriptions; the full text of a skill is only read when it is used.
+- Nothing here runs on its own. There are no hooks and no background programs. Each session carries 20 short skill descriptions and 8 agent descriptions; the full text of a skill is only read when it is used.
 - To remove a skill or agent, delete its folder or file. Nothing else depends on it.
 - To update one, review the new version first, copy it, and re-apply the edits listed in `.claude/THIRD_PARTY.md`. Do not use an installer.
 - Do not run the code formatter over `.claude/`. `npm run format` tidies every file in the project, and when this page was written nothing excluded `.claude/`, so it would rewrite the copied guides and one recorded checksum would stop matching. Adding the line `.claude/` to the `.prettierignore` file prevents that.

@@ -21,10 +21,11 @@ You are a PostgreSQL specialist reviewing query performance, schema design, secu
 ## What this project looks like
 
 - Hosted Supabase Postgres. Schema, RLS policies and functions live in `supabase/migrations/` as plain SQL. There is no ORM.
-- Auth is Clerk, used as Supabase third-party auth. **Clerk user IDs are text**, so policies compare `((select auth.jwt()) ->> 'sub')` to a text column such as `clerk_user_id`. `auth.uid()` casts to uuid and must never appear in a policy here.
-- Three database clients with three trust levels: `getPublicSupabase()` (anonymous, RLS exposes active products only), `getUserSupabase(session)` (acts as the signed-in customer), `getAdminSupabase()` (secret key, bypasses RLS).
-- Tables use `uuid` primary keys (`gen_random_uuid()`) and money is stored as integer cents (`price_cents`). Review new work against the existing schema's conventions, not a generic preference.
-- Prices and stock are read by the database function `create_pending_order`; an order is only marked paid by the signature-verified Stripe webhook.
+- It is an information site: there is no shop, no orders, no payments and no customer accounts. The tables in use are `contact_messages`, `sell_submissions` and `vending_events`; `buy_requests` exists but is archived and unused. The shop's tables were dropped in `20261215000200_forms_only.sql`.
+- **Every table is server-only.** Row level security is enabled with NO policies, `revoke all ... from anon, authenticated`, and privileges granted to `service_role` only. A new table must be the same, with CHECK length limits, and must be added to `supabase/tests/rls_test.sql`. A new policy, or any grant to `anon` or `authenticated`, is a finding.
+- One database client: `getAdminSupabase()` (`src/lib/supabase/admin.ts`, secret key, bypasses RLS). It is used only after validating input (form intake) or authorising the admin, and must pick columns explicitly.
+- Sign-in is Clerk, for the owner's admin area only; the database never sees a Clerk token. `auth.uid()` must never appear here.
+- Tables use `uuid` primary keys (`gen_random_uuid()`), and the one money amount (an offer on a sell request, `offer_cents`) is stored as integer cents. Review new work against the existing schema's conventions, not a generic preference.
 
 ## Review workflow
 
@@ -66,14 +67,14 @@ Read the migration or query you were pointed at, then the tables and policies it
 
 - Index foreign keys and RLS policy columns.
 - Partial indexes for common filters (for example `where status = 'active'`).
-- Short transactions; never hold a lock across a call to Stripe or another outside service.
+- Short transactions; never hold a lock across a call to an outside service.
 - `for update skip locked` for queue-style processing.
 - Consistent lock ordering to prevent deadlocks.
 
 ## Anti-patterns to flag
 
 - `auth.uid()` anywhere in a policy
-- A table without RLS, or a policy without a named role
+- A table without RLS, or any policy or grant that lets `anon` or `authenticated` reach a table
 - `grant all` to application roles
 - `timestamp` without time zone
 - Money in `float` or `real`
