@@ -26,6 +26,13 @@ export interface CardExample {
   height: number;
   /** One or two words for what kind of card it is, shown as a small label. */
   kind: string;
+  /** The card's print language. Leave it out for English. */
+  language?: "English" | "Japanese" | "Chinese";
+  /**
+   * A short tag for the row of cards, such as "Promo" or "Mid-era". Leave it
+   * out to use the language (for a non-English card) or `kind`.
+   */
+  badge?: string;
 }
 
 export const cardExamples: readonly CardExample[] = [
@@ -86,7 +93,76 @@ export const cardExamples: readonly CardExample[] = [
   },
 ] as const;
 
+/**
+ * More example cards, added for variety next to the owner's five: an old
+ * promo, a Japanese and a Chinese print, and a mid-era full art. Same rules:
+ * examples of cards we like to see, never stock, never a price.
+ *
+ * The names are the English names; the Japanese and Chinese cards print their
+ * names in their own language. Set names for those are the English set names.
+ */
+export const moreCardExamples: readonly CardExample[] = [
+  {
+    id: "dragonite-promo-wizards",
+    name: "Dragonite",
+    setName: "Wizards Black Star Promos",
+    number: "5",
+    year: 1999,
+    src: "/cards/dragonite-promo-wizards.webp",
+    width: 600,
+    height: 825,
+    kind: "Black Star promo",
+    badge: "Old promo",
+  },
+  {
+    id: "radiant-alakazam-japanese",
+    name: "Radiant Alakazam",
+    setName: "Incandescent Arcana",
+    number: "031/068",
+    year: 2022,
+    src: "/cards/radiant-alakazam-japanese.webp",
+    width: 600,
+    height: 825,
+    kind: "Radiant",
+    language: "Japanese",
+  },
+  {
+    id: "latias-ex-chinese-paradise-dragona",
+    name: "Latias ex",
+    setName: "Paradise Dragona",
+    number: "019/064",
+    year: 2025,
+    src: "/cards/latias-ex-chinese-paradise-dragona.webp",
+    width: 600,
+    height: 825,
+    kind: "Double rare ex",
+    language: "Chinese",
+  },
+  {
+    id: "black-kyurem-ex-legendary-treasures",
+    name: "Black Kyurem-EX",
+    setName: "Legendary Treasures",
+    number: "100/113",
+    year: 2013,
+    src: "/cards/black-kyurem-ex-legendary-treasures.webp",
+    width: 734,
+    height: 1024,
+    kind: "Full art",
+    badge: "Mid-era",
+  },
+] as const;
+
+/** The owner's five, then the extra variety: every example card, in the order the home page shows them. */
+export const allCardExamples: readonly CardExample[] = [...cardExamples, ...moreCardExamples];
+
+/** The small label shown with a card: its language if it is not English, otherwise its badge or kind. */
+export function cardBadge(card: CardExample): string {
+  if (card.language && card.language !== "English") return card.language;
+  return card.badge ?? card.kind;
+}
+
 /** Alt text for a card photo: what it is, without describing the artwork at length. */
 export function cardAlt(card: CardExample): string {
-  return `${card.name}, ${card.setName} ${card.number} (${card.year})`;
+  const base = `${card.name}, ${card.setName} ${card.number} (${card.year})`;
+  return card.language && card.language !== "English" ? `${base}, ${card.language} card` : base;
 }

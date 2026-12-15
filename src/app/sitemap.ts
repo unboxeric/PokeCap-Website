@@ -18,6 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: absoluteUrl(page.path, base),
     changeFrequency: page.changeFrequency,
     priority: page.priority,
-    ...(page.lastModified ? { lastModified: page.lastModified } : {}),
+    lastModified: page.lastModified,
   }));
 }

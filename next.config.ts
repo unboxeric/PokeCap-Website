@@ -21,6 +21,12 @@ function createConfig(phase: string): NextConfig {
     reactCompiler: true,
     // Do not advertise the framework in an "X-Powered-By" header.
     poweredByHeader: false,
+    images: {
+      // Modern formats first: AVIF is smallest, WebP is the fallback; browsers that take neither get the original.
+      formats: ["image/avif", "image/webp"],
+      // Screen widths to make copies at, up to 4K (3840), so the large photos stay sharp on big screens.
+      deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560, 3840],
+    },
     // PostHog's addresses end in a slash (/ingest/e/). Without this, Next.js would redirect them and lose the data.
     skipTrailingSlashRedirect: true,
     turbopack: {

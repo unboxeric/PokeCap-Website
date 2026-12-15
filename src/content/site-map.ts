@@ -13,19 +13,34 @@ export interface StaticPage {
   path: string;
   changeFrequency: ChangeFrequency;
   priority: number;
-  /** YYYY-MM-DD, only where we genuinely know when the page last changed. */
-  lastModified?: string;
+  /**
+   * YYYY-MM-DD: the day the page's words last really changed. Search engines
+   * use it to decide when to look again, so change it when you edit a page,
+   * and not otherwise.
+   */
+  lastModified: string;
 }
+
+/** The day these pages went up. A page that has changed since gets its own date below. */
+const LAUNCHED = "2026-12-15";
 
 const policyDate = siteConfig.legal.lastUpdated;
 
+/** The latest of some YYYY-MM-DD dates (they sort as plain text). */
+function latest(dates: readonly string[]): string {
+  return [...dates].sort().at(-1) ?? LAUNCHED;
+}
+
+/** The guides hub changes whenever a guide is added or changed. */
+const guidesUpdated = latest([LAUNCHED, ...guides.map((entry) => entry.updated)]);
+
 /** Every public page. Adding a new public page? Add its path here. */
 export const STATIC_PAGES: readonly StaticPage[] = [
-  { path: "/", changeFrequency: "weekly", priority: 1 },
-  { path: "/sell", changeFrequency: "monthly", priority: 0.9 },
-  { path: "/buy", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/schedule", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/guides", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/", changeFrequency: "weekly", priority: 1, lastModified: LAUNCHED },
+  { path: "/sell", changeFrequency: "monthly", priority: 0.9, lastModified: LAUNCHED },
+  { path: "/buy", changeFrequency: "monthly", priority: 0.8, lastModified: LAUNCHED },
+  { path: "/schedule", changeFrequency: "weekly", priority: 0.9, lastModified: LAUNCHED },
+  { path: "/guides", changeFrequency: "monthly", priority: 0.7, lastModified: guidesUpdated },
   ...guides.map(
     (entry): StaticPage => ({
       path: guidePath(entry.slug),
@@ -34,10 +49,10 @@ export const STATIC_PAGES: readonly StaticPage[] = [
       lastModified: entry.updated,
     }),
   ),
-  { path: "/condition-guide", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/faq", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/about", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/contact", changeFrequency: "yearly", priority: 0.5 },
+  { path: "/condition-guide", changeFrequency: "monthly", priority: 0.6, lastModified: LAUNCHED },
+  { path: "/faq", changeFrequency: "monthly", priority: 0.6, lastModified: LAUNCHED },
+  { path: "/about", changeFrequency: "monthly", priority: 0.5, lastModified: LAUNCHED },
+  { path: "/contact", changeFrequency: "yearly", priority: 0.5, lastModified: LAUNCHED },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2, lastModified: policyDate },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2, lastModified: policyDate },
 ];

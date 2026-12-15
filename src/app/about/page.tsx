@@ -27,7 +27,8 @@ import {
   type AboutPromise,
 } from "@/content/about";
 import { socialProfiles } from "@/content/facts";
-import { cardAlt, cardExamples } from "@/data/card-examples";
+import { allCardExamples, cardAlt } from "@/data/card-examples";
+import { showcaseCards } from "@/data/showcase-cards";
 import { photos, videos, type MediaCredit } from "@/data/media";
 import type { CardArtData } from "@/lib/cards/types";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,9 @@ const related: readonly RelatedLink[] = [
  * server, so nothing shifts while it loads.
  */
 const CardShowcase = dynamic(() => import("@/components/motion/card-showcase").then((mod) => mod.CardShowcase));
+
+/** The single cards on the home page's drawings that use a real card photo, for the credits. */
+const cardPhotosOnHomePage = showcaseCards.filter((card) => card.category === "singles" && card.photo);
 
 /** Every photo and clip from the media list, for the credits. Empty until media is added. */
 const mediaCredits: readonly { id: string; kind: "Photo" | "Video"; credit: MediaCredit }[] = [
@@ -134,10 +138,11 @@ export default function AboutPage() {
 
       <ContentSection id="cards-we-like" title="Cards we like to see" measure={false}>
         <p className="prose-measure">
-          A few real cards of the kind we are always glad to be shown, from modern special art to vintage Gold Stars.
-          They are examples, not stock: nothing here is for sale. Pick one to see it larger.
+          A few real cards of the kind we are always glad to be shown, from modern special art and old promos to vintage
+          Gold Stars, and Japanese and Chinese prints too. They are examples, not stock: nothing here is for sale. Pick
+          one to see it larger.
         </p>
-        <CardShowcase layout="grid" label="Examples of cards we like to buy" />
+        <CardShowcase cards={allCardExamples} layout="grid" label="Examples of cards we like to buy" />
       </ContentSection>
 
       <ContentSection id="how-it-works" title="How selling to us works" measure={false}>
@@ -221,8 +226,13 @@ export default function AboutPage() {
           them.
         </p>
         <ul className="flex list-disc flex-col gap-1 pl-5 text-ink-soft">
-          {cardExamples.map((card) => (
+          {allCardExamples.map((card) => (
             <li key={card.id}>{cardAlt(card)}</li>
+          ))}
+          {cardPhotosOnHomePage.map((card) => (
+            <li key={card.name}>
+              {card.name}, {card.setName} {card.cardNumber}
+            </li>
           ))}
         </ul>
         {mediaCredits.length > 0 ? (
@@ -234,7 +244,12 @@ export default function AboutPage() {
                 return (
                   <li key={id}>
                     {href ? (
-                      <a className="link [overflow-wrap:anywhere]" href={href} rel="noopener noreferrer" target="_blank">
+                      <a
+                        className="link [overflow-wrap:anywhere]"
+                        href={href}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
                         {credit.title}. {creditLine(credit, kind)}
                         <span className="visually-hidden"> (opens in a new tab)</span>
                       </a>

@@ -17,8 +17,9 @@
  *              "grid" two across on phones, three on tablets, five on desktop.
  *   label?     names the list for screen readers. Default "Examples of cards
  *              we like to buy".
- *   captions?  show each card's name, set and number under it. Default: on
- *              for "row" and "grid". Never shown in "fan" (no room).
+ *   captions?  show each card's name, set and number under it, with a small
+ *              label for its language or kind (cardBadge). Default: on for
+ *              "row" and "grid". Never shown in "fan" (no room).
  *   note?      the line under the details in the Lightbox. Default says the
  *              card is an example and not for sale. Pass null for no line.
  *   priority?  load the photos straight away. Only when the showcase is at
@@ -44,7 +45,7 @@ import { MagnifyingGlassPlusIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { HoloCard } from "@/components/cards/holo-card";
 import { Chip } from "@/components/ui/chip";
-import { cardAlt, cardExamples, type CardExample } from "@/data/card-examples";
+import { cardAlt, cardBadge, cardExamples, type CardExample } from "@/data/card-examples";
 import { cn } from "@/lib/utils";
 import { Lightbox, type LightboxItem } from "./lightbox";
 
@@ -176,7 +177,8 @@ export function CardShowcase({
         <p>
           {card.setName}, {card.number} ({card.year})
         </p>
-        <p className="mt-2">
+        <p className="mt-2 flex flex-wrap gap-2">
+          {card.language && card.language !== "English" ? <Chip tone="butter">{card.language}</Chip> : null}
           <Chip tone="aqua">{card.kind}</Chip>
         </p>
         {note ? <p className="mt-2 text-sm text-ink-soft">{note}</p> : null}
@@ -266,6 +268,11 @@ export function CardShowcase({
                   <p className="font-display leading-tight font-semibold text-ink">{card.name}</p>
                   <p className="mt-0.5 text-sm text-ink-soft">
                     {card.setName}, {card.number} ({card.year})
+                  </p>
+                  <p className="mt-2">
+                    <Chip tone={card.language && card.language !== "English" ? "butter" : "aqua"}>
+                      {cardBadge(card)}
+                    </Chip>
                   </p>
                 </div>
               ) : null}

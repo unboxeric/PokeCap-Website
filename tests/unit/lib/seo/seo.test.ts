@@ -51,12 +51,11 @@ describe("page metadata", () => {
     });
   });
 
-  it("keeps the share image, with its size and a description for screen readers", () => {
-    expect(sell.openGraph?.images).toEqual([
-      { url: "/opengraph-image.png", width: 1200, height: 630, alt: siteConfig.shareImageAlt },
-    ]);
+  it("names no share image, so the page's own opengraph-image file is used", () => {
+    // An image named here would override src/app/<page>/opengraph-image.tsx.
+    expect(sell.openGraph).not.toHaveProperty("images");
+    expect(sell.twitter).not.toHaveProperty("images");
     expect(siteConfig.shareImageAlt).not.toBe("");
-    expect(sell.twitter?.images).toEqual(["/opengraph-image.png"]);
   });
 
   it("uses a title exactly as written when asked to, for pages that already name PokeCap", () => {
@@ -88,7 +87,7 @@ describe("page metadata", () => {
       url: "/guides/old-pokemon-cards",
       title: "Found old cards? | PokeCap",
     });
-    expect(guide.openGraph?.images).toHaveLength(1);
+    expect(guide.openGraph).not.toHaveProperty("images");
   });
 
   it("leaves article dates out when they are not given, rather than sending empty ones", () => {
@@ -258,7 +257,7 @@ describe("a guide as an article", () => {
       mainEntityOfPage: { "@type": "WebPage", "@id": "https://pokecap.ca/guides/old-pokemon-cards" },
       author: { "@id": "https://pokecap.ca/#organization" },
       publisher: { "@id": "https://pokecap.ca/#organization" },
-      image: "https://pokecap.ca/opengraph-image.png",
+      image: "https://pokecap.ca/guides/old-pokemon-cards/opengraph-image",
       inLanguage: siteConfig.locale,
     });
   });
