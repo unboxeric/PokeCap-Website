@@ -96,6 +96,30 @@ supabase/migrations/     database schema, RLS policies, functions
 tests/                   Vitest unit tests and Playwright end-to-end tests
 ```
 
+## Skills and agents in this repo
+
+Third-party skills and agents are vendored under `.claude/` (reviewed and edited; no hooks, no scripts). This file wins wherever one of them disagrees with it. Full guide, including what was left out and why: `docs/skills.md`. Sources and edits: `.claude/THIRD_PARTY.md`.
+
+- **Design and UI** (`frontend-design`, `web-design-guidelines`, `frontend-a11y`, `composition-patterns`): when building or reviewing a page or component.
+- **React and performance** (`react-best-practices`, `react-view-transitions`): heuristics only; the bundled Next.js docs stay authoritative.
+- **Motion and scroll** (`motion-foundations`, `motion-patterns`, `lenis`): when adding animation or touching smooth scrolling.
+- **Working method** (`verification-before-completion`, `systematic-debugging`, `test-driven-development`): before saying work is done, when chasing a bug, when adding logic.
+- **Tests** (`react-testing`, `e2e-testing`): when writing Vitest or Playwright tests.
+- **Security and database** (`security-checklist`, `postgres-patterns`, `database-migrations`): while writing auth, forms, payments, queries or migrations. To review a finished diff use the built-in `/security-review`.
+- **Browser** (`chrome-devtools`, `a11y-debugging`, `debug-optimize-lcp`): need the chrome-devtools server in `.mcp.json`. Localhost and preview sites only, test accounts only, never the owner's own browser.
+
+Agents (all read-only; they report, they do not edit):
+
+- `payments-billing-engineer`: any change to checkout, the Stripe webhook or order status, and before going live.
+- `appsec-engineer`: threat model before a sensitive feature; review of Server Actions, Route Handlers and webhooks after.
+- `database-reviewer`: new or changed migrations, RLS policies and queries.
+- `react-reviewer`: a second look at `.tsx` changes before calling them finished.
+- `accessibility-auditor`: WCAG 2.2 AA audit from source, with a manual test plan.
+- `brand-guardian`: does new UI or copy look and sound like PokeCap.
+- `seo-specialist`, `tiktok-strategist`, `instagram-curator`: search and social planning; these three can also search the web.
+
+No plugin is enabled. superpowers, ECC and claude-mem are listed switched off in `.claude/settings.json`; read `docs/skills.md` before enabling one.
+
 ## Working agreements
 
 - Keep changes small and readable; comment the "why", not the "what".

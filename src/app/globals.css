@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* The vendored skill docs contain example class names; keep them out of our CSS. */
+@source not "../../.claude";
+@source not "../../docs";
+
 /*
  * PokeCap design tokens.
  * Every colour below is sampled from (or derived from) the PokeCap logo:
