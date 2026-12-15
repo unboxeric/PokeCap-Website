@@ -1,0 +1,39 @@
+/*
+ * Slide and fade for the cart drawer. These are CSS animations (not
+ * transitions) because Radix waits for an animation to finish before it
+ * removes a closed dialog from the page. People who ask for reduced motion
+ * get no movement: globals.css shortens every animation to nothing.
+ */
+.overlay[data-state="open"] {
+  animation: fade-in 0.2s linear both;
+}
+.overlay[data-state="closed"] {
+  animation: fade-out 0.18s linear both;
+}
+.panel[data-state="open"] {
+  animation: slide-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.panel[data-state="closed"] {
+  animation: slide-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}

@@ -4,8 +4,18 @@ import type { ZodError } from "zod";
  * The value every form server action returns, consumed with useActionState.
  * Shared so all forms report success and errors the same way.
  */
+/**
+ * Why a submit did not go through, so the form can react without reading the
+ * wording: "invalid" has fieldErrors to fix, "rate_limited" means wait,
+ * "not_connected" means the database is not set up yet (demo mode) and
+ * "failed" means something broke on our side.
+ */
+export type FormErrorCode = "invalid" | "rate_limited" | "not_connected" | "failed";
+
 export interface FormState {
   status: "idle" | "success" | "error";
+  /** Set on errors raised by the public forms. Optional, so older callers keep working. */
+  code?: FormErrorCode;
   /** A sentence for the form-level status region. */
   message?: string;
   /** Per-field messages, keyed by input name. */
@@ -32,6 +42,14 @@ export function formError(message: string, extra: Partial<FormState> = {}): Form
 
 export function formSuccess(message: string): FormState {
   return { status: "success", message };
+}
+
+/** The form-level sentence shown above a list of field errors. */
+export const CHECK_FIELDS_MESSAGE = "Some of the details need another look before this can be sent.";
+
+/** Field errors plus the values to put back in the form. */
+export function formInvalid(fieldErrors: Record<string, string>, values?: Record<string, string>): FormState {
+  return formError(CHECK_FIELDS_MESSAGE, { code: "invalid", fieldErrors, values });
 }
 
 /** Human wording for a rate-limit refusal. */

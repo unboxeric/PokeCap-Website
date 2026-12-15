@@ -1,4 +1,7 @@
-import type { CardCondition, CardElement, Product, ProductCategory } from "@/lib/catalog/types";
+import type { Product } from "@/lib/catalog/types";
+import { MAX_LINES, MAX_QUANTITY_PER_LINE, quantityLimit } from "./limits";
+import { lineFromProduct, parseStoredLine, type CartLine } from "./line";
+import { reconcileCart, type CartChange } from "./reconcile";
 
 /**
  * Client-side cart, persisted in localStorage.
@@ -8,33 +11,14 @@ import type { CardCondition, CardElement, Product, ProductCategory } from "@/lib
  * database when a checkout is created, so nothing in this file is trusted.
  */
 
-export interface CartLine {
-  productId: string;
-  quantity: number;
-  /** Snapshot for rendering the cart without a round trip. */
-  slug: string;
-  name: string;
-  category: ProductCategory;
-  element: CardElement;
-  setName: string | null;
-  cardNumber: string | null;
-  condition: CardCondition | null;
-  gradingCompany: string | null;
-  grade: number | null;
-  imageUrl: string | null;
-  priceCents: number;
-  currency: string;
-  /** Units that were available when the line was added or last refreshed. */
-  maxQuantity: number;
-}
+export { MAX_LINES, MAX_QUANTITY_PER_LINE, lineFromProduct };
+export type { CartLine };
 
 export interface CartState {
   lines: CartLine[];
 }
 
 export const CART_STORAGE_KEY = "pokecap.cart.v1";
-export const MAX_LINES = 50;
-export const MAX_QUANTITY_PER_LINE = 12;
 
 const EMPTY: CartState = Object.freeze({ lines: [] }) as CartState;
 
@@ -44,19 +28,6 @@ const listeners = new Set<() => void>();
 
 const isBrowser = () => typeof window !== "undefined";
 
-function isLine(value: unknown): value is CartLine {
-  if (typeof value !== "object" || value === null) return false;
-  const line = value as Record<string, unknown>;
-  return (
-    typeof line.productId === "string" &&
-    typeof line.slug === "string" &&
-    typeof line.name === "string" &&
-    typeof line.priceCents === "number" &&
-    Number.isInteger(line.quantity) &&
-    (line.quantity as number) > 0
-  );
-}
-
 function read(): CartState {
   if (!isBrowser()) return EMPTY;
   try {
@@ -65,7 +36,17 @@ function read(): CartState {
     const parsed: unknown = JSON.parse(raw);
     const lines = (parsed as { lines?: unknown })?.lines;
     if (!Array.isArray(lines)) return EMPTY;
-    return { lines: lines.filter(isLine).slice(0, MAX_LINES) };
+    const seen = new Set<string>();
+    const parsedLines: CartLine[] = [];
+    for (const entry of lines) {
+      const line = parseStoredLine(entry);
+      // One line per listing, even if storage was edited by hand.
+      if (!line || seen.has(line.productId)) continue;
+      seen.add(line.productId);
+      parsedLines.push(line);
+      if (parsedLines.length >= MAX_LINES) break;
+    }
+    return { lines: parsedLines };
   } catch {
     return EMPTY;
   }
@@ -94,27 +75,7 @@ function ensureLoaded() {
   });
 }
 
-const limitFor = (maxQuantity: number) => Math.max(0, Math.min(MAX_QUANTITY_PER_LINE, maxQuantity));
-
-export function lineFromProduct(product: Product, quantity: number): CartLine {
-  return {
-    productId: product.id,
-    quantity,
-    slug: product.slug,
-    name: product.name,
-    category: product.category,
-    element: product.element,
-    setName: product.setName,
-    cardNumber: product.cardNumber,
-    condition: product.condition,
-    gradingCompany: product.gradingCompany,
-    grade: product.grade,
-    imageUrl: product.imageUrls[0] ?? null,
-    priceCents: product.priceCents,
-    currency: product.currency,
-    maxQuantity: product.available,
-  };
-}
+const limitFor = quantityLimit;
 
 export type AddResult = { ok: true; quantity: number } | { ok: false; reason: "sold-out" | "limit" | "cart-full" };
 
@@ -180,17 +141,15 @@ export const cartStore = {
     write({ lines: [] });
   },
 
-  /** Replace snapshots with fresh server data (price or stock may have changed). */
-  refresh(products: Product[]) {
+  /**
+   * Replace snapshots with fresh server data (price or stock may have changed).
+   * Returns what changed so the page can tell the shopper.
+   */
+  refresh(products: Product[], checkedIds?: readonly string[]): CartChange[] {
     ensureLoaded();
-    const byId = new Map(products.map((product) => [product.id, product]));
-    write({
-      lines: state.lines.flatMap((line) => {
-        const product = byId.get(line.productId);
-        if (!product || product.available <= 0) return [];
-        return [lineFromProduct(product, Math.min(line.quantity, limitFor(product.available)))];
-      }),
-    });
+    const { lines, changes } = reconcileCart(state.lines, products, checkedIds);
+    write({ lines });
+    return changes;
   },
 
   /** Test helper: forget everything, including the "loaded" flag. */

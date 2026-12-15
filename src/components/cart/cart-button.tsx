@@ -17,6 +17,8 @@ export function CartButton() {
     <button
       type="button"
       onClick={open}
+      // Lets the drawer return keyboard focus here when it closes.
+      data-cart-button
       aria-haspopup="dialog"
       aria-expanded={isOpen}
       aria-label={shown > 0 ? `Open cart, ${plural(shown, "item")}` : "Open cart, empty"}
