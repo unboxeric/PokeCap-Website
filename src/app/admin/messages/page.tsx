@@ -76,7 +76,7 @@ async function Messages({ searchParams }: { searchParams: SearchParams }) {
                 key: "from",
                 header: "From",
                 rowHeader: true,
-                className: "max-w-[16rem] whitespace-normal [overflow-wrap:anywhere]",
+                className: "min-w-[11rem]",
                 cell: (message) => (
                   <Link href={`${PATH}/${message.id}`} className="link">
                     {message.name}
@@ -87,12 +87,22 @@ async function Messages({ searchParams }: { searchParams: SearchParams }) {
               {
                 key: "preview",
                 header: "Starts",
-                className: "max-w-[24rem] min-w-[14rem] whitespace-normal text-ink-soft [overflow-wrap:anywhere]",
+                className: "min-w-[14rem] text-ink-soft [overflow-wrap:anywhere]",
                 // The start of what they wrote, as plain text.
                 cell: (message) => message.preview,
               },
-              { key: "received", header: "Received", cell: (message) => formatDay(message.createdAt) },
-              { key: "status", header: "Status", cell: (message) => <MessageStatusBadge status={message.status} /> },
+              {
+                key: "received",
+                header: "Received",
+                className: "whitespace-nowrap",
+                cell: (message) => formatDay(message.createdAt),
+              },
+              {
+                key: "status",
+                header: "Status",
+                className: "whitespace-nowrap",
+                cell: (message) => <MessageStatusBadge status={message.status} />,
+              },
             ]}
           />
           <Pagination
@@ -104,8 +114,12 @@ async function Messages({ searchParams }: { searchParams: SearchParams }) {
           />
         </>
       ) : (
-        <EmptyState title={status ? `No messages are ${MESSAGE_STATUS_INFO[status].label.toLowerCase()}` : "No messages yet"}>
-          <p>{status ? "Choose “All” above to see the others." : "They appear here when someone sends the contact form."}</p>
+        <EmptyState
+          title={status ? `No messages are ${MESSAGE_STATUS_INFO[status].label.toLowerCase()}` : "No messages yet"}
+        >
+          <p>
+            {status ? "Choose “All” above to see the others." : "They appear here when someone sends the contact form."}
+          </p>
         </EmptyState>
       )}
     </>

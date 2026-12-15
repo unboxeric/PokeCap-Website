@@ -69,7 +69,11 @@ export function windowBounds(window: WeekWindow, timeZone: string): { start: Dat
 }
 
 /** Sorts ISO timestamps into the windows they fall in. Timestamps outside every window are ignored. */
-export function countByWeek(timestamps: readonly string[], windows: readonly WeekWindow[], timeZone: string): WeekPoint[] {
+export function countByWeek(
+  timestamps: readonly string[],
+  windows: readonly WeekWindow[],
+  timeZone: string,
+): WeekPoint[] {
   const bounds = windows.map((window) => windowBounds(window, timeZone));
   const counts = windows.map(() => 0);
   for (const timestamp of timestamps) {

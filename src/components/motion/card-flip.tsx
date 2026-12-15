@@ -20,6 +20,10 @@
  *   `flipped` prop were removed.
  * - Colours use PokeCap tokens and the dark-mode classes are gone.
  * - Nothing is written to a ref while rendering (the site runs the React Compiler).
+ * - The speed of a flick is capped, so a very fast swipe (or a jumpy
+ *   trackpad) cannot send the card spinning past the face it is aimed at.
+ * - `buttonClassName` lets the page give the button a scroll margin, so the
+ *   card stays in view when the button is reached with the keyboard.
  * - As in the original: the hidden face is `inert` and `aria-hidden`, and
  *   under reduced motion the card changes sides at once with no spin and no
  *   hover tilt.
@@ -40,6 +44,8 @@ const PROJECTION = 0.22;
 const FLICK_SPEED = 450;
 // Never spin more than this many half turns from one flick.
 const MAX_HALF_TURNS = 3;
+// A release is never treated as faster than this (deg/s), so the spring cannot overshoot wildly.
+const MAX_RELEASE_SPEED = 2400;
 // Movement below this (px) is a click, not a drag.
 const DRAG_SLOP = 4;
 // How far the card lifts toward the viewer at 90 degrees, in px.
@@ -69,6 +75,8 @@ export interface CardFlipProps {
   className?: string;
   /** Classes for both faces, such as background and border. */
   faceClassName?: string;
+  /** Classes for the button under the card, such as a scroll margin as tall as the card. */
+  buttonClassName?: string;
 }
 
 const mod2 = (n: number) => ((n % 2) + 2) % 2;
@@ -110,6 +118,7 @@ export function CardFlip({
   turnBackLabel = "Turn it back",
   className,
   faceClassName,
+  buttonClassName,
 }: CardFlipProps) {
   // Which face is turned toward the viewer right now (changes at 90 degrees).
   const [backVisible, setBackVisible] = useState(false);
@@ -298,7 +307,8 @@ export function CardFlip({
       return;
     }
 
-    const velocity = cancelled ? 0 : releaseVelocity(s.samples, e.timeStamp);
+    const measured = cancelled ? 0 : releaseVelocity(s.samples, e.timeStamp);
+    const velocity = Math.max(-MAX_RELEASE_SPEED, Math.min(MAX_RELEASE_SPEED, measured));
     const from = nearestFace(s.startAngle);
     let target = nearestFace(s.angle + velocity * PROJECTION);
     if (Math.abs(velocity) > FLICK_SPEED && target === from) target = from + 180 * Math.sign(velocity);
@@ -380,7 +390,7 @@ export function CardFlip({
         </div>
       </div>
 
-      <button type="button" className={capClass({ tone: "paper" })} onClick={() => flipBy(1)}>
+      <button type="button" className={cn(capClass({ tone: "paper" }), buttonClassName)} onClick={() => flipBy(1)}>
         <ArrowsClockwiseIcon aria-hidden="true" weight="bold" className="size-5" />
         {backVisible ? turnBackLabel : turnLabel}
       </button>

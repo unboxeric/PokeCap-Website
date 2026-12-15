@@ -17,7 +17,14 @@ interface FormSectionProps {
  * A titled panel: one group of fields in a form, or one block of facts on a
  * detail page. Calmer than the public site's stickers (no offset shadow).
  */
-export function FormSection({ title, description, headingLevel = 2, tone = "plain", className, children }: FormSectionProps) {
+export function FormSection({
+  title,
+  description,
+  headingLevel = 2,
+  tone = "plain",
+  className,
+  children,
+}: FormSectionProps) {
   const Heading = `h${headingLevel}` as const;
   const headingId = useId();
   return (

@@ -39,7 +39,8 @@ const SELL_TEMPLATES = [
   {
     collectionType: "sealed",
     estimatedCount: 12,
-    description: "Sample entry. Twelve sealed booster boxes, kept in a cupboard since I bought them.\nHappy to send photos of each one.",
+    description:
+      "Sample entry. Twelve sealed booster boxes, kept in a cupboard since I bought them.\nHappy to send photos of each one.",
     photoLink: null,
     preferredPayout: "in_person",
   },
@@ -62,7 +63,8 @@ const SELL_TEMPLATES = [
     collectionType: "other",
     estimatedCount: 40,
     // Angle brackets on purpose: what people type is always shown as plain text, never as a web page.
-    description: "Sample entry with <b>angle brackets</b> & symbols, to show that what people type is shown exactly as typed.",
+    description:
+      "Sample entry with <b>angle brackets</b> & symbols, to show that what people type is shown exactly as typed.",
     // Not https on purpose: the admin area shows this as text, not as a link.
     photoLink: "http://example.com/not-a-secure-link",
     preferredPayout: "undecided",
@@ -124,7 +126,8 @@ export function sampleSellRequests(today: string): AdminSellRequest[] {
 const MESSAGE_TEMPLATES: readonly { topic: string; message: string; status: MessageStatus; daysAgo: number }[] = [
   {
     topic: "show",
-    message: "Sample message. Will you be at the sample card show next weekend? I would like to bring a binder for you to look at.",
+    message:
+      "Sample message. Will you be at the sample card show next weekend? I would like to bring a binder for you to look at.",
     status: "new",
     daysAgo: 0,
   },

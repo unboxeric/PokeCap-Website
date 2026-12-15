@@ -29,7 +29,17 @@ import { cn } from "@/lib/utils";
  * the colour and the icon only back them up, so nothing here depends on
  * telling colours apart.
  */
-export function StatusBadge({ tone, icon: BadgeIcon, className, children }: { tone: BadgeTone; icon?: Icon; className?: string; children: string }) {
+export function StatusBadge({
+  tone,
+  icon: BadgeIcon,
+  className,
+  children,
+}: {
+  tone: BadgeTone;
+  icon?: Icon;
+  className?: string;
+  children: string;
+}) {
   return (
     <Chip tone={tone} className={cn("text-ink", className)}>
       {BadgeIcon ? <BadgeIcon aria-hidden="true" weight="bold" className="size-3.5 shrink-0" /> : null}

@@ -51,7 +51,8 @@ interface WeeklyChartProps {
 }
 
 const HEIGHT = 232;
-const MARGIN = { top: 18, right: 16, bottom: 30, left: 34 };
+/** The right-hand margin is wide enough for the name and number of the average line. */
+const MARGIN = { top: 18, right: 62, bottom: 30, left: 34 };
 /** The width assumed until the element has been measured (and when JavaScript is off). */
 const FALLBACK_WIDTH = 640;
 
@@ -138,7 +139,13 @@ export function WeeklyChart({ points, average, averageText, noun, className }: W
       }}
     >
       {/* The picture is described by the sentence, legend and table around it, and stepped through with the slider below. */}
-      <svg aria-hidden="true" width="100%" height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} className="block overflow-visible">
+      <svg
+        aria-hidden="true"
+        width="100%"
+        height={HEIGHT}
+        viewBox={`0 0 ${width} ${HEIGHT}`}
+        className="block overflow-visible"
+      >
         <defs>
           <clipPath id={aboveClip}>
             <rect x={0} y={0} width={width} height={Math.max(0, baseline)} />
@@ -151,8 +158,21 @@ export function WeeklyChart({ points, average, averageText, noun, className }: W
         {/* Scale lines and their numbers: quiet, so the data is the loudest thing. */}
         {ticks.map((tick) => (
           <g key={tick}>
-            <line x1={MARGIN.left} x2={width - MARGIN.right} y1={y(tick)} y2={y(tick)} className="stroke-pine/15" strokeWidth={1} />
-            <text x={MARGIN.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-ink-soft text-[0.75rem] tabular-nums">
+            <line
+              x1={MARGIN.left}
+              x2={width - MARGIN.right}
+              y1={y(tick)}
+              y2={y(tick)}
+              className="stroke-pine/15"
+              strokeWidth={1}
+            />
+            <text
+              x={MARGIN.left - 8}
+              y={y(tick)}
+              dy="0.32em"
+              textAnchor="end"
+              className="fill-ink-soft text-[0.75rem] tabular-nums"
+            >
               {tick}
             </text>
           </g>
@@ -164,7 +184,7 @@ export function WeeklyChart({ points, average, averageText, noun, className }: W
               key={point.label}
               x={x(index)}
               y={plotBottom + 20}
-              textAnchor={index === count - 1 ? "end" : index === 0 ? "start" : "middle"}
+              textAnchor="middle"
               className="fill-ink-soft text-[0.75rem]"
             >
               {point.tick}
@@ -207,19 +227,25 @@ export function WeeklyChart({ points, average, averageText, noun, className }: W
           strokeLinejoin="round"
         />
 
-        <text
-          x={width - MARGIN.right}
-          y={baseline - 7}
-          textAnchor="end"
-          className="fill-ink stroke-paper text-[0.78rem] font-bold [paint-order:stroke]"
-          strokeWidth={4}
-          strokeLinejoin="round"
-        >
-          Average {averageText}
+        {/* Named at its right-hand end, outside the plot, where no point can sit on top of it. */}
+        <text x={width - MARGIN.right + 9} y={baseline} className="fill-ink text-[0.75rem]">
+          <tspan x={width - MARGIN.right + 9} dy="-0.25em">
+            Average
+          </tspan>
+          <tspan x={width - MARGIN.right + 9} dy="1.15em" className="font-bold tabular-nums">
+            {averageText}
+          </tspan>
         </text>
 
         {active !== null ? (
-          <line x1={x(active)} x2={x(active)} y1={MARGIN.top} y2={plotBottom} className="stroke-ink/45" strokeWidth={1} />
+          <line
+            x1={x(active)}
+            x2={x(active)}
+            y1={MARGIN.top}
+            y2={plotBottom}
+            className="stroke-ink/45"
+            strokeWidth={1}
+          />
         ) : null}
 
         {/* Points: solid above the average, hollow below it, so the two never depend on colour. */}
@@ -228,7 +254,14 @@ export function WeeklyChart({ points, average, averageText, noun, className }: W
           const radius = isActive ? 6 : 4;
           if (point.side === "below") {
             return (
-              <circle key={point.label} cx={x(index)} cy={y(point.count)} r={radius} className="fill-paper stroke-berry" strokeWidth={2.5} />
+              <circle
+                key={point.label}
+                cx={x(index)}
+                cy={y(point.count)}
+                r={radius}
+                className="fill-paper stroke-berry"
+                strokeWidth={2.5}
+              />
             );
           }
           return (
@@ -308,7 +341,13 @@ export function SideKey({ side }: { side: ChartPoint["side"] | "average" }) {
           {side === "below" ? (
             <circle cx="13" cy="6" r="3.5" className="fill-paper stroke-berry" strokeWidth="2.5" />
           ) : (
-            <circle cx="13" cy="6" r="4.5" className={cn("stroke-paper", side === "above" ? "fill-leaf" : "fill-ink-soft")} strokeWidth="1.5" />
+            <circle
+              cx="13"
+              cy="6"
+              r="4.5"
+              className={cn("stroke-paper", side === "above" ? "fill-leaf" : "fill-ink-soft")}
+              strokeWidth="1.5"
+            />
           )}
         </>
       )}

@@ -73,7 +73,10 @@ async function Message({ params }: { params: Params }) {
         </FormSection>
 
         <div className="flex min-w-0 flex-col gap-5">
-          <FormSection title="Reply" description="Opens your own email app with their address filled in. Nothing is sent from this website.">
+          <FormSection
+            title="Reply"
+            description="Opens your own email app with their address filled in. Nothing is sent from this website."
+          >
             {mailto ? (
               <a href={mailto} className={capClass({ tone: "lagoon" })}>
                 <EnvelopeSimpleIcon aria-hidden="true" weight="bold" className="size-5" />
@@ -101,13 +104,21 @@ async function Message({ params }: { params: Params }) {
                 </ActionButton>
               ) : null}
               {message.status !== "archived" ? (
-                <ActionButton action={setMessageStatus} fields={{ id: message.id, status: "archived" }} pendingLabel="Saving">
+                <ActionButton
+                  action={setMessageStatus}
+                  fields={{ id: message.id, status: "archived" }}
+                  pendingLabel="Saving"
+                >
                   <ArchiveIcon aria-hidden="true" weight="bold" className="size-4" />
                   Archive
                 </ActionButton>
               ) : null}
               {message.status !== "new" ? (
-                <ActionButton action={setMessageStatus} fields={{ id: message.id, status: "new" }} pendingLabel="Saving">
+                <ActionButton
+                  action={setMessageStatus}
+                  fields={{ id: message.id, status: "new" }}
+                  pendingLabel="Saving"
+                >
                   <SparkleIcon aria-hidden="true" weight="bold" className="size-4" />
                   Mark as new
                 </ActionButton>

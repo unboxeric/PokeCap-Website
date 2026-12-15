@@ -125,7 +125,10 @@ export default function ContactPage() {
                   Email
                 </dt>
                 <dd className="pl-9">
-                  <a className="link inline-block py-1 [overflow-wrap:anywhere]" href={`mailto:${email}`}>
+                  <a
+                    className="link inline-flex min-h-11 items-center [overflow-wrap:anywhere]"
+                    href={`mailto:${email}`}
+                  >
                     {email}
                   </a>
                 </dd>
@@ -169,10 +172,11 @@ export default function ContactPage() {
             <h2 id="contact-help-heading" className="display-sm">
               It might already be answered
             </h2>
-            <ul className="mt-4 flex flex-col gap-4">
+            {/* Each link is a full 44px tall, so it is easy to hit with a thumb. */}
+            <ul className="mt-2 flex flex-col gap-2">
               {helpLinks.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="link inline-block py-1">
+                  <Link href={item.href} className="link inline-flex min-h-11 items-center">
                     {item.label}
                   </Link>
                   <p className="text-[0.95rem] text-ink-soft">{item.detail}</p>

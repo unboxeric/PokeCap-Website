@@ -14,7 +14,10 @@ export interface Column<Row> {
    * moving down a column.
    */
   rowHeader?: boolean;
-  /** Extra classes for the column's cells, such as a minimum width or `text-right`. */
+  /**
+   * Extra classes for the column's cells. Text wraps by default; give short
+   * columns (dates, badges, buttons) `whitespace-nowrap` so they stay on one line.
+   */
   className?: string;
   /** Hide the heading's words visually (they are still read out). For a column of buttons. */
   headerHidden?: boolean;
@@ -27,6 +30,8 @@ interface DataTableProps<Row> {
   columns: readonly Column<Row>[];
   rows: readonly Row[];
   rowKey: (row: Row) => string;
+  /** The narrowest the table may get before it scrolls sideways instead. A Tailwind min-width class. */
+  minWidth?: string;
   className?: string;
 }
 
@@ -37,15 +42,24 @@ interface DataTableProps<Row> {
  * its own frame (the page itself never scrolls sideways). The frame can be
  * focused, so keyboard users can scroll it with the arrow keys.
  */
-export function DataTable<Row>({ caption, captionHidden = false, columns, rows, rowKey, className }: DataTableProps<Row>) {
+export function DataTable<Row>({
+  caption,
+  captionHidden = false,
+  columns,
+  rows,
+  rowKey,
+  minWidth = "min-w-[38rem]",
+  className,
+}: DataTableProps<Row>) {
   return (
     <div
       role="region"
       aria-label={`${caption} (table, scrolls sideways on a small screen)`}
       tabIndex={0}
-      className={cn("overflow-x-auto rounded-[1.125rem] border-2 border-pine/25 bg-paper", className)}
+      // "relative" keeps visually hidden text inside the cells from stretching the page itself.
+      className={cn("relative overflow-x-auto rounded-[1.125rem] border-2 border-pine/25 bg-paper", className)}
     >
-      <table className="w-full min-w-max border-collapse text-left text-[0.97rem]">
+      <table className={cn("w-full border-collapse text-left text-[0.97rem]", minWidth)}>
         <caption
           className={cn(
             captionHidden ? "visually-hidden" : "px-4 pt-3.5 pb-2 text-left font-display text-[1.05rem] font-semibold",
@@ -74,7 +88,11 @@ export function DataTable<Row>({ caption, captionHidden = false, columns, rows, 
             <tr key={rowKey(row)} className="border-b border-pine/15 last:border-b-0 hover:bg-foam/60">
               {columns.map((column) =>
                 column.rowHeader ? (
-                  <th key={column.key} scope="row" className={cn("px-4 py-2.5 align-middle font-bold", column.className)}>
+                  <th
+                    key={column.key}
+                    scope="row"
+                    className={cn("px-4 py-2.5 align-middle font-bold [overflow-wrap:anywhere]", column.className)}
+                  >
                     {column.cell(row)}
                   </th>
                 ) : (

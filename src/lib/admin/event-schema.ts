@@ -1,7 +1,14 @@
 import { z } from "zod";
 import { normaliseHttpsUrl } from "@/lib/forms/schemas";
 import { EVENT_LIMITS } from "@/lib/schedule/types";
-import { HIDDEN_LINE_MESSAGE, HIDDEN_TEXT_MESSAGE, cleanLine, cleanText, hasHiddenInLine, hasHiddenInText } from "./text";
+import {
+  HIDDEN_LINE_MESSAGE,
+  HIDDEN_TEXT_MESSAGE,
+  cleanLine,
+  cleanText,
+  hasHiddenInLine,
+  hasHiddenInText,
+} from "./text";
 
 /**
  * Validation for one entry on the vending schedule, as typed into the admin

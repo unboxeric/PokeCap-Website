@@ -45,7 +45,13 @@ export function WeeklyRequests({ weeks, headingId }: { weeks: readonly WeekPoint
             {latestSide === "level" ? "level with" : latestSide} the average.
           </p>
 
-          <WeeklyChart points={points} average={summary.average} averageText={averageText} noun="request" className="mt-4" />
+          <WeeklyChart
+            points={points}
+            average={summary.average}
+            averageText={averageText}
+            noun="request"
+            className="mt-4"
+          />
 
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[0.9rem]">
             <li className="flex items-center gap-2">
@@ -70,11 +76,12 @@ export function WeeklyRequests({ weeks, headingId }: { weeks: readonly WeekPoint
               role="region"
               aria-label="Sell requests per week (table, scrolls sideways on a small screen)"
               tabIndex={0}
-              className="mt-2 overflow-x-auto rounded-xl border-2 border-pine/20"
+              className="relative mt-2 overflow-x-auto rounded-xl border-2 border-pine/20"
             >
-              <table className="w-full min-w-max border-collapse text-left text-[0.95rem]">
+              <table className="w-full min-w-[26rem] border-collapse text-left text-[0.95rem]">
                 <caption className="visually-hidden">
-                  Sell requests received in each of the last {weeks.length} weeks, oldest first. Each week is seven days.
+                  Sell requests received in each of the last {weeks.length} weeks, oldest first. Each week is seven
+                  days.
                 </caption>
                 <thead>
                   <tr className="bg-foam">

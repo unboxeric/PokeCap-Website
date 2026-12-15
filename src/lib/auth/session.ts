@@ -1,5 +1,5 @@
 import "server-only";
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
 import { ADMIN_HOME, SIGN_IN_PATH, safeReturnPath } from "./paths";
 import { isDevPreview, serverEnv, serverFeatures } from "@/lib/env.server";
@@ -24,7 +24,10 @@ export interface Session {
   userId: string | null;
   isAuthenticated: boolean;
   role: Role | null;
-  /** True for role "admin" in Clerk public metadata, or a user ID listed in ADMIN_USER_IDS. */
+  /**
+   * True for role "admin" in Clerk public metadata, a user ID listed in
+   * ADMIN_USER_IDS, or a verified primary email listed in ADMIN_EMAILS.
+   */
   isAdmin: boolean;
 }
 
@@ -41,12 +44,27 @@ export async function getSession(): Promise<Session> {
   const claimed = state.sessionClaims?.metadata?.role;
   const role: Role | null = claimed === "admin" || claimed === "staff" ? claimed : null;
 
-  return {
-    userId: state.userId,
-    isAuthenticated: true,
-    role,
-    isAdmin: role === "admin" || serverEnv.adminUserIds.includes(state.userId),
-  };
+  const isAdmin =
+    role === "admin" || serverEnv.adminUserIds.includes(state.userId) || (await hasAdminEmail());
+
+  return { userId: state.userId, isAuthenticated: true, role, isAdmin };
+}
+
+/**
+ * Is the signed-in account's primary email on the ADMIN_EMAILS list?
+ *
+ * Only a VERIFIED address counts: otherwise anyone could sign up claiming the
+ * owner's address. If Clerk cannot be asked, the answer is no.
+ */
+async function hasAdminEmail(): Promise<boolean> {
+  if (serverEnv.adminEmails.length === 0) return false;
+  try {
+    const email = (await currentUser())?.primaryEmailAddress;
+    if (!email || email.verification?.status !== "verified") return false;
+    return serverEnv.adminEmails.includes(email.emailAddress.trim().toLowerCase());
+  } catch {
+    return false;
+  }
 }
 
 /** True only in the local development preview described in src/lib/env.server.ts. */

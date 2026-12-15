@@ -81,7 +81,11 @@ async function SellRequest({ params }: { params: Params }) {
                   <a href={photoHref} target="_blank" rel="noopener noreferrer nofollow" className="link">
                     {photoHref}
                     <span className="visually-hidden"> (opens in a new tab)</span>
-                    <ArrowSquareOutIcon aria-hidden="true" weight="bold" className="ml-1 inline size-4 align-[-0.15em]" />
+                    <ArrowSquareOutIcon
+                      aria-hidden="true"
+                      weight="bold"
+                      className="ml-1 inline size-4 align-[-0.15em]"
+                    />
                   </a>
                 ) : request.photoLink ? (
                   <>
@@ -101,7 +105,10 @@ async function SellRequest({ params }: { params: Params }) {
             </DetailList>
           </FormSection>
 
-          <FormSection title="Reply" description="Opens your own email app with their address filled in. Nothing is sent from this website.">
+          <FormSection
+            title="Reply"
+            description="Opens your own email app with their address filled in. Nothing is sent from this website."
+          >
             {mailto ? (
               <a href={mailto} className={capClass({ tone: "lagoon" })}>
                 <EnvelopeSimpleIcon aria-hidden="true" weight="bold" className="size-5" />

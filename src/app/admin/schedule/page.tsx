@@ -68,31 +68,35 @@ function columns(kind: "upcoming" | "draft" | "past"): Column<AdminVendingEvent>
     {
       key: "date",
       header: "Date",
+      className: "whitespace-nowrap",
       cell: (event) => <time dateTime={event.startsOn}>{formatEventDatesShort(event)}</time>,
     },
     {
       key: "title",
-      header: "Name",
+      header: "Name and place",
       rowHeader: true,
-      className: "max-w-[20rem] whitespace-normal [overflow-wrap:anywhere]",
-      cell: (event) => event.title,
-    },
-    {
-      key: "place",
-      header: "Place",
-      className: "max-w-[18rem] whitespace-normal [overflow-wrap:anywhere]",
-      cell: (event) =>
-        [event.venue, event.city].filter(Boolean).join(", ") || <span className="text-ink-soft">Not filled in</span>,
+      className: "min-w-[12rem]",
+      // The place sits under the name, which leaves room for the buttons without scrolling sideways.
+      cell: (event) => (
+        <>
+          {event.title}
+          <span className="block text-[0.92rem] font-normal text-ink-soft">
+            {[event.venue, event.city].filter(Boolean).join(", ") || "No place filled in"}
+          </span>
+        </>
+      ),
     },
     {
       key: "status",
       header: "On the website",
+      className: "whitespace-nowrap",
       cell: (event) => <PublishedBadge published={event.published} ended={kind === "past"} />,
     },
     {
       key: "actions",
       header: "What you can do",
       headerHidden: true,
+      className: "whitespace-nowrap",
       cell: (event) => (
         <div className="flex items-start justify-end gap-2">
           <Link href={`/admin/schedule/${event.id}`} className={capClass({ tone: "paper", size: "sm" })}>
@@ -156,6 +160,7 @@ async function Schedule({ searchParams }: { searchParams: SearchParams }) {
               rows={schedule.upcoming}
               rowKey={(event) => event.id}
               columns={columns("upcoming")}
+              minWidth="min-w-[44rem]"
             />
           ) : (
             <EmptyState
@@ -185,6 +190,7 @@ async function Schedule({ searchParams }: { searchParams: SearchParams }) {
             rows={schedule.drafts}
             rowKey={(event) => event.id}
             columns={columns("draft")}
+            minWidth="min-w-[44rem]"
           />
         ) : (
           <p className="rounded-2xl border-2 border-dashed border-pine/30 bg-paper/60 px-4 py-3 text-ink-soft">
@@ -212,6 +218,7 @@ async function Schedule({ searchParams }: { searchParams: SearchParams }) {
               rows={past}
               rowKey={(event) => event.id}
               columns={columns("past")}
+              minWidth="min-w-[36rem]"
             />
           </details>
         ) : (

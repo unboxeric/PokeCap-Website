@@ -231,9 +231,10 @@ export default function SellPage() {
             <h2 id="sell-help-heading" className="display-sm">
               Before you start
             </h2>
-            <ul className="mt-3 flex flex-col gap-3">
+            {/* Each link is a full 44px tall, so it is easy to hit with a thumb. */}
+            <ul className="mt-2 flex flex-col gap-2">
               <li>
-                <Link href="/condition-guide" className="link inline-block py-1">
+                <Link href="/condition-guide" className="link inline-flex min-h-11 items-center">
                   Condition guide
                 </Link>
                 <p className="text-[0.95rem] text-ink-soft">
@@ -241,21 +242,18 @@ export default function SellPage() {
                 </p>
               </li>
               <li>
-                <Link href="/faq" className="link inline-block py-1">
+                <Link href="/faq" className="link inline-flex min-h-11 items-center">
                   Common questions
                 </Link>
                 <p className="text-[0.95rem] text-ink-soft">Answers to the things sellers ask us most.</p>
               </li>
               <li>
-                <Link href="/contact" className="link inline-block py-1">
+                <Link href="/contact" className="link inline-flex min-h-11 items-center">
                   Send us a message
                 </Link>
                 <p className="text-[0.95rem] text-ink-soft">
                   Or email{" "}
-                  <a
-                    className="link inline-block py-1 [overflow-wrap:anywhere]"
-                    href={`mailto:${siteConfig.contact.email}`}
-                  >
+                  <a className="link [overflow-wrap:anywhere]" href={`mailto:${siteConfig.contact.email}`}>
                     {siteConfig.contact.email}
                   </a>
                   .

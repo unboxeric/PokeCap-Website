@@ -69,7 +69,13 @@ export function ActionButton({
         {context ? <span className="visually-hidden"> {context}</span> : null}
       </Button>
       {/* Always in the page, so the answer is announced when it arrives. */}
-      <span role="status" className={cn("max-w-[32ch] text-[0.9rem] font-semibold whitespace-normal text-leaf", state.status !== "success" && "visually-hidden")}>
+      <span
+        role="status"
+        className={cn(
+          "max-w-[32ch] text-[0.9rem] font-semibold whitespace-normal text-leaf",
+          state.status !== "success" && "visually-hidden",
+        )}
+      >
         {pending ? "" : state.status === "success" ? state.message : ""}
       </span>
       {state.status === "error" && !pending ? (

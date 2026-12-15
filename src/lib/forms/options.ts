@@ -66,7 +66,7 @@ export const GENERIC_PAYOUT_OPTIONS = [
 export function payoutKey(label: string): string {
   return label
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "") // accents: "Café" -> "Cafe"
+    .replace(/[\u0300-\u036f]/g, "") // the accent marks NFKD splits off: "Café" -> "Cafe"
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .slice(0, PAYOUT_KEY_MAX)

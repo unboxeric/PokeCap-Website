@@ -84,12 +84,14 @@ const TONES: Record<HoldButtonTone, { button: string; fill: string; icon: string
   },
 };
 
-const TONE_DEFAULTS: Record<HoldButtonTone, { icon: Icon; label: string; completeLabel: string; confirmLabel: string }> =
-  {
-    berry: { icon: TrashIcon, label: "Hold to delete", completeLabel: "Deleted", confirmLabel: "Yes, delete" },
-    leaf: { icon: ArchiveIcon, label: "Hold to archive", completeLabel: "Archived", confirmLabel: "Yes, archive" },
-    pine: { icon: HandPalmIcon, label: "Hold to confirm", completeLabel: "Confirmed", confirmLabel: "Yes, go ahead" },
-  };
+const TONE_DEFAULTS: Record<
+  HoldButtonTone,
+  { icon: Icon; label: string; completeLabel: string; confirmLabel: string }
+> = {
+  berry: { icon: TrashIcon, label: "Hold to delete", completeLabel: "Deleted", confirmLabel: "Yes, delete" },
+  leaf: { icon: ArchiveIcon, label: "Hold to archive", completeLabel: "Archived", confirmLabel: "Yes, archive" },
+  pine: { icon: HandPalmIcon, label: "Hold to confirm", completeLabel: "Confirmed", confirmLabel: "Yes, go ahead" },
+};
 
 export interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   /** Colour family. Each tone also picks a default icon and default wording. */

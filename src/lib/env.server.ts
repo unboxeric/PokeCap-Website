@@ -20,6 +20,15 @@ export const serverEnv = {
     .split(",")
     .map((id) => id.trim())
     .filter(Boolean),
+  /**
+   * Comma-separated email addresses that may open /admin. The easy way to name
+   * the owner: no ID to look up. The address must be the account's primary
+   * email in Clerk and must have been verified there.
+   */
+  adminEmails: (clean(process.env.ADMIN_EMAILS) ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
 } as const;
 
 export const serverFeatures = {

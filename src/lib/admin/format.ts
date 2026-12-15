@@ -21,9 +21,10 @@ export function formatDateTime(iso: string): string {
 export function formatDay(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat(siteConfig.formatLocale, { dateStyle: "medium", timeZone: siteConfig.timeZone }).format(
-    date,
-  );
+  return new Intl.DateTimeFormat(siteConfig.formatLocale, {
+    dateStyle: "medium",
+    timeZone: siteConfig.timeZone,
+  }).format(date);
 }
 
 /** "Dec 9" from a calendar date (YYYY-MM-DD). */
@@ -47,7 +48,7 @@ export function formatCount(value: number): string {
   return value.toLocaleString(siteConfig.formatLocale);
 }
 
-/** "Sat, Mar 14, 2026" or "Sat, Mar 14 to Sun, Mar 15, 2026": an event's dates, short enough for a table. */
+/** "Sat, Mar 14, 2026", or "Mar 14 – 15, 2026" for more than one day: an event's dates, short enough for a table. */
 export function formatEventDatesShort(event: { startsOn: string; endsOn: string | null }): string {
   const short = new Intl.DateTimeFormat(siteConfig.formatLocale, {
     weekday: "short",
@@ -57,5 +58,11 @@ export function formatEventDatesShort(event: { startsOn: string; endsOn: string 
     timeZone: "UTC",
   });
   if (!event.endsOn || event.endsOn === event.startsOn) return short.format(dateOnly(event.startsOn));
-  return short.formatRange(dateOnly(event.startsOn), dateOnly(event.endsOn));
+  // A range leaves the weekdays out, which keeps it about as long as a single day.
+  return new Intl.DateTimeFormat(siteConfig.formatLocale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).formatRange(dateOnly(event.startsOn), dateOnly(event.endsOn));
 }

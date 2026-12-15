@@ -68,7 +68,9 @@ async function SellRequests({ searchParams }: { searchParams: SearchParams }) {
       {listing.rows.length > 0 ? (
         <>
           <DataTable
-            caption={status ? `Sell requests with the status ${SUBMISSION_STATUS_INFO[status].label}` : "All sell requests"}
+            caption={
+              status ? `Sell requests with the status ${SUBMISSION_STATUS_INFO[status].label}` : "All sell requests"
+            }
             captionHidden
             rows={listing.rows}
             rowKey={(request) => request.id}
@@ -77,18 +79,22 @@ async function SellRequests({ searchParams }: { searchParams: SearchParams }) {
                 key: "from",
                 header: "From",
                 rowHeader: true,
-                className: "max-w-[18rem] whitespace-normal [overflow-wrap:anywhere]",
+                className: "min-w-[11rem]",
                 cell: (request) => (
                   <Link href={`${PATH}/${request.id}`} className="link">
                     {request.name}
                   </Link>
                 ),
               },
-              { key: "what", header: "Selling", cell: (request) => optionLabel(COLLECTION_TYPES, request.collectionType) },
+              {
+                key: "what",
+                header: "Selling",
+                cell: (request) => optionLabel(COLLECTION_TYPES, request.collectionType),
+              },
               {
                 key: "count",
                 header: "Roughly how many",
-                className: "tabular text-right",
+                className: "tabular text-right whitespace-nowrap",
                 cell: (request) =>
                   request.estimatedCount === null ? (
                     <span className="text-ink-soft">Not given</span>
@@ -96,8 +102,18 @@ async function SellRequests({ searchParams }: { searchParams: SearchParams }) {
                     formatCount(request.estimatedCount)
                   ),
               },
-              { key: "received", header: "Received", cell: (request) => formatDay(request.createdAt) },
-              { key: "status", header: "Status", cell: (request) => <SubmissionStatusBadge status={request.status} /> },
+              {
+                key: "received",
+                header: "Received",
+                className: "whitespace-nowrap",
+                cell: (request) => formatDay(request.createdAt),
+              },
+              {
+                key: "status",
+                header: "Status",
+                className: "whitespace-nowrap",
+                cell: (request) => <SubmissionStatusBadge status={request.status} />,
+              },
             ]}
           />
           <Pagination
@@ -109,7 +125,13 @@ async function SellRequests({ searchParams }: { searchParams: SearchParams }) {
           />
         </>
       ) : (
-        <EmptyState title={status ? `No sell requests are ${SUBMISSION_STATUS_INFO[status].label.toLowerCase()}` : "No sell requests yet"}>
+        <EmptyState
+          title={
+            status
+              ? `No sell requests are ${SUBMISSION_STATUS_INFO[status].label.toLowerCase()}`
+              : "No sell requests yet"
+          }
+        >
           <p>
             {status
               ? "Choose “All” above to see the others."

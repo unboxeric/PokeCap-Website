@@ -103,8 +103,11 @@ async function Overview() {
         {overview.nextEvents.length > 0 ? (
           <ul className="mt-2 flex flex-col divide-y divide-pine/15">
             {overview.nextEvents.map((event) => (
-              <li key={event.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2.5 last:pb-0">
-                <time dateTime={event.startsOn} className="w-full font-bold sm:w-[15rem] sm:shrink-0">
+              <li
+                key={event.id}
+                className="grid grid-cols-1 gap-x-4 gap-y-0.5 py-2.5 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)]"
+              >
+                <time dateTime={event.startsOn} className="font-bold">
                   {formatEventDatesShort(event)}
                 </time>
                 <span className="min-w-0 [overflow-wrap:anywhere]">
@@ -158,7 +161,7 @@ async function Overview() {
                   key: "from",
                   header: "From",
                   rowHeader: true,
-                  className: "max-w-[16rem] whitespace-normal [overflow-wrap:anywhere]",
+                  className: "min-w-[11rem]",
                   cell: (request) => (
                     <Link href={`/admin/sell-requests/${request.id}`} className="link">
                       {request.name}
@@ -170,8 +173,18 @@ async function Overview() {
                   header: "Selling",
                   cell: (request) => optionLabel(COLLECTION_TYPES, request.collectionType),
                 },
-                { key: "received", header: "Received", cell: (request) => formatDay(request.createdAt) },
-                { key: "status", header: "Status", cell: (request) => <SubmissionStatusBadge status={request.status} /> },
+                {
+                  key: "received",
+                  header: "Received",
+                  className: "whitespace-nowrap",
+                  cell: (request) => formatDay(request.createdAt),
+                },
+                {
+                  key: "status",
+                  header: "Status",
+                  className: "whitespace-nowrap",
+                  cell: (request) => <SubmissionStatusBadge status={request.status} />,
+                },
               ]}
             />
           ) : (
@@ -201,7 +214,7 @@ async function Overview() {
                   key: "from",
                   header: "From",
                   rowHeader: true,
-                  className: "max-w-[16rem] whitespace-normal [overflow-wrap:anywhere]",
+                  className: "min-w-[11rem]",
                   cell: (message) => (
                     <Link href={`/admin/messages/${message.id}`} className="link">
                       {message.name}
@@ -209,8 +222,18 @@ async function Overview() {
                   ),
                 },
                 { key: "topic", header: "About", cell: (message) => optionLabel(CONTACT_TOPICS, message.topic) },
-                { key: "received", header: "Received", cell: (message) => formatDay(message.createdAt) },
-                { key: "status", header: "Status", cell: (message) => <MessageStatusBadge status={message.status} /> },
+                {
+                  key: "received",
+                  header: "Received",
+                  className: "whitespace-nowrap",
+                  cell: (message) => formatDay(message.createdAt),
+                },
+                {
+                  key: "status",
+                  header: "Status",
+                  className: "whitespace-nowrap",
+                  cell: (message) => <MessageStatusBadge status={message.status} />,
+                },
               ]}
             />
           ) : (

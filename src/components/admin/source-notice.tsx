@@ -12,18 +12,22 @@ export function SourceNotice({ source, what }: { source: DataSource; what: strin
 
   if (source === "sample") {
     return (
-      <p role="note" className="mb-4 flex gap-2.5 rounded-2xl border-2 border-caramel-deep bg-butter px-3.5 py-2.5 text-[0.95rem]">
-        <FlaskIcon aria-hidden="true" weight="fill" className="mt-0.5 size-5 shrink-0 text-caramel-deep" />
-        <span>
-          <strong>Sample data.</strong> The {what} below are made up for this preview. Nothing here was sent by a real
-          person, and changes are not saved.
+      // The banner at the top of the admin area explains the preview; this only labels the rows themselves.
+      <p role="note" className="mb-3 flex items-center gap-2 text-[0.92rem] text-ink-soft">
+        <span className="chip chip-butter text-ink">
+          <FlaskIcon aria-hidden="true" weight="fill" className="size-3.5 text-caramel-deep" />
+          Sample data
         </span>
+        Made-up {what}. Changes are not saved.
       </p>
     );
   }
 
   return (
-    <p role="note" className="mb-4 flex gap-2.5 rounded-2xl border-2 border-caramel-deep bg-butter px-3.5 py-2.5 text-[0.95rem]">
+    <p
+      role="note"
+      className="mb-4 flex gap-2.5 rounded-2xl border-2 border-caramel-deep bg-butter px-3.5 py-2.5 text-[0.95rem]"
+    >
       <PlugsIcon aria-hidden="true" weight="fill" className="mt-0.5 size-5 shrink-0 text-caramel-deep" />
       <span>
         <strong>The database is not connected yet,</strong> so there are no {what} to show and nothing can be saved.{" "}

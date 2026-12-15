@@ -49,7 +49,11 @@ async function Setup() {
               {item.ready ? (
                 <CheckCircleIcon aria-hidden="true" weight="fill" className="mt-0.5 size-6 shrink-0 text-leaf" />
               ) : (
-                <CircleDashedIcon aria-hidden="true" weight="bold" className="mt-0.5 size-6 shrink-0 text-caramel-deep" />
+                <CircleDashedIcon
+                  aria-hidden="true"
+                  weight="bold"
+                  className="mt-0.5 size-6 shrink-0 text-caramel-deep"
+                />
               )}
               <div className="min-w-0">
                 <h3 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-[1.02rem] leading-snug font-bold tracking-normal">
@@ -58,7 +62,7 @@ async function Setup() {
                 </h3>
                 <p className="mt-0.5 text-ink-soft">{item.purpose}</p>
                 <p className="mt-1">{item.status}</p>
-                <p className="mt-1 text-[0.9rem] text-ink-soft [overflow-wrap:anywhere]">
+                <p className="mt-1 text-[0.9rem] [overflow-wrap:anywhere] text-ink-soft">
                   {plural(item.settings.length, "Setting")}:{" "}
                   {item.settings.map((setting, index) => (
                     <span key={setting}>
@@ -93,13 +97,13 @@ async function Setup() {
                 key: "label",
                 header: "What is needed",
                 rowHeader: true,
-                className: "max-w-[22rem] min-w-[13rem] whitespace-normal",
+                className: "min-w-[13rem]",
                 cell: (todo) => todo.label,
               },
               {
                 key: "meanwhile",
                 header: "What the site does for now",
-                className: "max-w-[24rem] min-w-[14rem] whitespace-normal text-ink-soft",
+                className: "min-w-[14rem] text-ink-soft",
                 cell: (todo) => todo.meanwhile,
               },
               {
@@ -129,13 +133,13 @@ async function Setup() {
               key: "label",
               header: "Detail",
               rowHeader: true,
-              className: "max-w-[22rem] min-w-[13rem] whitespace-normal",
+              className: "min-w-[13rem]",
               cell: (check) => check.label,
             },
             {
               key: "value",
               header: "The site says",
-              className: "max-w-[22rem] whitespace-normal [overflow-wrap:anywhere]",
+              className: "[overflow-wrap:anywhere]",
               cell: (check) => check.value,
             },
             {
