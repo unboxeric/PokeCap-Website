@@ -6,6 +6,11 @@ import { publicEnv } from "@/lib/env";
  * Best available client address for rate limiting.
  * On Vercel, x-real-ip and the first x-forwarded-for entry are set by the
  * platform and cannot be spoofed by the visitor.
+ *
+ * This assumes visitors reach Vercel directly: pokecap.ca's DNS records at
+ * Cloudflare must stay "DNS only" (grey cloud). Behind Cloudflare's proxy every
+ * visitor would share the proxy's address and one rate limit. Do not switch to
+ * cf-connecting-ip without first proving a request really came through Cloudflare.
  */
 export function ipFromHeaders(source: Headers): string {
   const real = source.get("x-real-ip")?.trim();

@@ -12,6 +12,10 @@ describe("safeReturnPath", () => {
     ["a backslash trick", "/\\evil.example"],
     ["something that is not a path", "admin"],
     ["an empty value", ""],
+    ["a tab trick", "/\t/evil.example"],
+    ["a line-feed trick", "/\n/evil.example"],
+    ["a carriage-return trick", "/\r/evil.example"],
+    ["a space trick", "/ /evil.example"],
   ])("falls back to the admin home for %s", (_name, value) => {
     expect(safeReturnPath(value)).toBe(ADMIN_HOME);
   });

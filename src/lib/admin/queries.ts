@@ -249,6 +249,8 @@ export async function listSellRequests(
     // The status column is an enum, which sorts in the order its values were declared: "new" first.
     .order("status", { ascending: true })
     .order("created_at", { ascending: false })
+    // A unique last key, so rows with the same time never appear on two pages or on none.
+    .order("id", { ascending: true })
     .range(from, from + PAGE_SIZE - 1);
 
   if (error) {
@@ -341,6 +343,8 @@ export async function listMessages(
   const { data, error, count } = await query
     .order("status", { ascending: true })
     .order("created_at", { ascending: false })
+    // A unique last key, so rows with the same time never appear on two pages or on none.
+    .order("id", { ascending: true })
     .range(from, from + PAGE_SIZE - 1);
 
   if (error) {

@@ -5,6 +5,15 @@ export const ADMIN_HOME = "/admin";
 /** Only allow same-site paths as a post-sign-in destination (no open redirects). */
 export function safeReturnPath(path: string | null | undefined, fallback: string = ADMIN_HOME): string {
   if (!path || !path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return fallback;
+  // Browsers drop tabs and line breaks before reading an address, so "/\t/evil.example"
+  // would become "//evil.example": another site. Refuse control characters and spaces.
+  if (/[\u0000-\u001F\u007F\s]/.test(path)) return fallback;
+  // Belt and braces: the path must resolve to this site.
+  try {
+    if (new URL(path, "https://site.invalid").origin !== "https://site.invalid") return fallback;
+  } catch {
+    return fallback;
+  }
   return path;
 }
 

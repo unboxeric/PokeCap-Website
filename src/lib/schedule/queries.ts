@@ -98,6 +98,8 @@ export async function getSchedule(): Promise<Schedule> {
     .eq("published", true)
     .or(`ends_on.gte.${from},and(ends_on.is.null,starts_on.gte.${from})`)
     .order("starts_on", { ascending: true })
+    .order("title", { ascending: true })
+    .order("id", { ascending: true })
     .limit(60);
 
   if (error) {
