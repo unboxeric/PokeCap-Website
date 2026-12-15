@@ -71,10 +71,37 @@ export async function requireUser(returnTo = "/account"): Promise<SignedInSessio
 }
 
 /**
+ * Local preview of the admin area, for development only.
+ *
+ * It is on only when ALL of these hold: the app runs under `next dev`,
+ * ADMIN_DEMO_PREVIEW=1 is set, Clerk is not configured and no database secret
+ * key is configured. In that state there are no real accounts and no real
+ * data to protect, and admin pages show sample data. It can never be on in a
+ * production build (Vercel always builds with NODE_ENV=production).
+ */
+export function isAdminPreview(): boolean {
+  return (
+    process.env.NODE_ENV === "development" &&
+    process.env.ADMIN_DEMO_PREVIEW === "1" &&
+    !serverFeatures.clerk &&
+    !serverFeatures.supabaseAdmin
+  );
+}
+
+const PREVIEW_ADMIN: SignedInSession = {
+  userId: "preview_admin",
+  isAuthenticated: true,
+  role: "admin",
+  isAdmin: true,
+  getToken: async () => null,
+};
+
+/**
  * For admin pages: anyone who is not an admin gets a 404, so the admin area
  * does not reveal that it exists.
  */
 export async function requireAdmin(): Promise<SignedInSession> {
+  if (isAdminPreview()) return PREVIEW_ADMIN;
   const session = await getSession();
   if (!session.isAuthenticated || !session.userId || !session.isAdmin) notFound();
   return session as SignedInSession;
@@ -86,6 +113,7 @@ export async function requireAdmin(): Promise<SignedInSession> {
  * redirecting so the caller can answer with an error.
  */
 export async function getAdminSession(): Promise<SignedInSession | null> {
+  if (isAdminPreview()) return PREVIEW_ADMIN;
   const session = await getSession();
   return session.isAuthenticated && session.userId && session.isAdmin ? (session as SignedInSession) : null;
 }
