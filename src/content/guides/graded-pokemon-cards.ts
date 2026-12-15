@@ -242,9 +242,10 @@ export const rawNotes: readonly Block[] = [
   p("Leave a graded card in its case. Once a slab has been opened, the grade no longer goes with the card."),
 ];
 
-export const sellingToUs: ContentSection = {
+/** The closing panel: selling slabs to PokeCap. Only confirmed facts (see src/config/site.ts). */
+export const sell = {
   id: "selling",
-  title: "Selling graded cards to us",
+  heading: "Selling graded cards to us",
   blocks: [
     p(
       `${facts.name} buys graded cards as well as raw ones. On the `,
@@ -268,8 +269,8 @@ export const sellingToUs: ContentSection = {
     p(
       "If your cards are something we can buy, we make you an offer. You are free to say no, and nothing is agreed until you say yes.",
     ),
-  ],
-};
+  ] satisfies Block[],
+} as const;
 
 /** Every section in page order, for the "On this page" list. */
 export const sectionOrder: readonly Pick<ContentSection, "id" | "title">[] = [
@@ -279,5 +280,5 @@ export const sectionOrder: readonly Pick<ContentSection, "id" | "title">[] = [
   companies,
   shouldYouGrade,
   rawAgainstGrade,
-  sellingToUs,
+  { id: sell.id, title: sell.heading },
 ];

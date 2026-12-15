@@ -204,20 +204,25 @@ export const sections: readonly ContentSection[] = [
       ),
     ],
   },
-  {
-    id: "sending",
-    title: "Sending cards to us",
-    blocks: [
-      p(strong("Please do not send us anything until we have agreed it with you by email.")),
-      p(
-        "How your cards reach us is agreed with you when you accept an offer: for example handing them over at a show or a meetup, or posting them.",
-      ),
-      p(...postageLine),
-      p(
-        "If posting is what we agree, pack the cards as described above and keep your tracking number. Until then, the first step is simply to ",
-        link("tell us what you have", SELL),
-        ".",
-      ),
-    ],
-  },
 ];
+
+/**
+ * The closing panel: getting cards to PokeCap. It repeats the rule the rest of
+ * the site states, and promises nothing the config does not confirm.
+ */
+export const sell = {
+  id: "sending",
+  heading: "Sending cards to us",
+  blocks: [
+    p(strong("Please do not send us anything until we have agreed it with you by email.")),
+    p(
+      "How your cards reach us is agreed with you when you accept an offer: for example handing them over at a show or a meetup, or posting them.",
+    ),
+    p(...postageLine),
+    p(
+      "If posting is what we agree, pack the cards as described above and keep your tracking number. Until then, the first step is simply to ",
+      link("tell us what you have", SELL),
+      ".",
+    ),
+  ] satisfies Block[],
+} as const;

@@ -2,7 +2,7 @@
 import type { GuideTableData } from "@/components/guides/guide-table";
 import { siteConfig } from "@/config/site";
 import { facts } from "../facts";
-import { link, list, p, steps, strong, type ContentSection } from "../rich-text";
+import { link, list, p, steps, strong, type Block, type ContentSection } from "../rich-text";
 import { guidePath } from "./registry";
 
 /**
@@ -215,25 +215,30 @@ export const sections: readonly ContentSection[] = [
       ),
     ],
   },
-  {
-    id: "offer",
-    title: "An offer, not an appraisal",
-    blocks: [
-      p(
-        `${facts.name} buys Pokémon cards and collections. Tell us what you have through the `,
-        link("sell form", SELL),
-        `, bring your cards to our table at a card show, or arrange a meetup with us in ${siteConfig.inPerson.meetupArea}.`,
-      ),
-      p(
-        "If your cards are something we can buy, we make you an offer: the amount we would pay for those cards on the day we make it. If they are not, we tell you that too. You are free to say no, and nothing is agreed until you say yes.",
-      ),
-      p(
-        strong("An offer is not an appraisal. "),
-        "It does not say what a card would sell for somewhere else, and it is not a written valuation of the kind an insurer or an estate asks for. It is what one buyer would pay.",
-      ),
-      p(
-        "You do not have to work out any values before you write to us. The clues on this page are enough to tell us which cards stand out, and a rough count covers the rest.",
-      ),
-    ],
-  },
 ];
+
+/**
+ * The closing panel: what PokeCap does, and what an offer is and is not.
+ * Only confirmed facts (see src/config/site.ts).
+ */
+export const sell = {
+  id: "offer",
+  heading: "An offer, not an appraisal",
+  blocks: [
+    p(
+      `${facts.name} buys Pokémon cards and collections. Tell us what you have through the `,
+      link("sell form", SELL),
+      `, bring your cards to our table at a card show, or arrange a meetup with us in ${siteConfig.inPerson.meetupArea}.`,
+    ),
+    p(
+      "If your cards are something we can buy, we make you an offer: the amount we would pay for those cards on the day we make it. If they are not, we tell you that too. You are free to say no, and nothing is agreed until you say yes.",
+    ),
+    p(
+      strong("An offer is not an appraisal. "),
+      "It does not say what a card would sell for somewhere else, and it is not a written valuation of the kind an insurer or an estate asks for. It is what one buyer would pay.",
+    ),
+    p(
+      "You do not have to work out any values before you write to us. The clues on this page are enough to tell us which cards stand out, and a rough count covers the rest.",
+    ),
+  ] satisfies Block[],
+} as const;
