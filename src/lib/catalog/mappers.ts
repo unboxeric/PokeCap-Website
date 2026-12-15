@@ -3,7 +3,7 @@ import { CARD_ELEMENTS } from "./types";
 
 /** Columns the storefront reads. Keep in sync with supabase/migrations. */
 export const PRODUCT_COLUMNS =
-  "id, slug, name, category, description, set_name, card_number, rarity, condition, finish, language, grading_company, grade, element, price_cents, compare_at_cents, currency, stock, reserved, image_urls, featured, created_at";
+  "id, slug, name, category, description, set_name, card_number, rarity, condition, finish, language, grading_company, grade, element, price_cents, compare_at_cents, currency, available, image_urls, featured, created_at";
 
 export interface ProductRow {
   id: string;
@@ -23,8 +23,7 @@ export interface ProductRow {
   price_cents: number;
   compare_at_cents: number | null;
   currency: string | null;
-  stock: number;
-  reserved: number;
+  available: number;
   image_urls: string[] | null;
   featured: boolean | null;
   created_at: string;
@@ -52,7 +51,7 @@ export function mapProductRow(row: ProductRow): Product {
     priceCents: row.price_cents,
     compareAtCents: row.compare_at_cents,
     currency: (row.currency ?? "USD").toUpperCase(),
-    available: Math.max(0, row.stock - row.reserved),
+    available: Math.max(0, row.available),
     imageUrls: row.image_urls ?? [],
     featured: Boolean(row.featured),
     createdAt: row.created_at,

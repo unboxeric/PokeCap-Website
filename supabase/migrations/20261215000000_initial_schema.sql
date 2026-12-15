@@ -79,6 +79,8 @@ create table public.products (
   ),
   price_cents integer not null check (price_cents >= 0 and price_cents <= 100000000),
   compare_at_cents integer check (compare_at_cents is null or compare_at_cents >= 0),
+  -- what the shop paid for one unit; private, used for the profit report
+  cost_cents integer check (cost_cents is null or cost_cents >= 0),
   currency text not null default 'USD' check (currency ~ '^[A-Z]{3}$'),
   stock integer not null default 0 check (stock >= 0),
   -- units held by open (unpaid) checkouts
@@ -111,7 +113,13 @@ create trigger products_set_updated_at
 
 alter table public.products enable row level security;
 
-grant select on table public.products to anon, authenticated;
+-- Shoppers get the storefront columns only. Cost, raw stock and holds stay private,
+-- so "select *" from the browser-facing roles is refused outright.
+grant select (
+  id, slug, name, category, description, set_name, card_number, rarity, condition, finish, language,
+  grading_company, grade, cert_number, element, price_cents, compare_at_cents, currency, available,
+  image_urls, featured, status, search_text, created_at
+) on table public.products to anon, authenticated;
 grant select, insert, update, delete on table public.products to service_role;
 
 create policy "Anyone can read active products"
@@ -194,7 +202,12 @@ create trigger orders_set_updated_at
 
 alter table public.orders enable row level security;
 
-grant select on table public.orders to authenticated;
+-- Customers see the customer-facing columns of their own orders (not internal review notes).
+grant select (
+  id, order_number, clerk_user_id, email, status, currency, subtotal_cents, shipping_cents, tax_cents,
+  total_cents, shipping_name, shipping_address, tracking_number, tracking_url, paid_at, shipped_at,
+  created_at, updated_at
+) on table public.orders to authenticated;
 grant select, insert, update, delete on table public.orders to service_role;
 
 create policy "Customers read their own orders"
@@ -210,6 +223,8 @@ create table public.order_items (
   product_name text not null,
   product_slug text not null,
   unit_price_cents integer not null check (unit_price_cents >= 0),
+  -- cost at the time of sale; private, used for the profit report
+  unit_cost_cents integer check (unit_cost_cents is null or unit_cost_cents >= 0),
   quantity integer not null check (quantity between 1 and 99),
   created_at timestamptz not null default now()
 );
@@ -219,7 +234,8 @@ create index order_items_product_idx on public.order_items (product_id);
 
 alter table public.order_items enable row level security;
 
-grant select on table public.order_items to authenticated;
+grant select (id, order_id, product_id, product_name, product_slug, unit_price_cents, quantity, created_at)
+  on table public.order_items to authenticated;
 grant select, insert, update, delete on table public.order_items to service_role;
 
 create policy "Customers read items of their own orders"
@@ -420,8 +436,11 @@ begin
       raise exception 'mixed_currency' using errcode = 'P0001';
     end if;
 
-    insert into public.order_items (order_id, product_id, product_name, product_slug, unit_price_cents, quantity)
-    values (v_order_id, v_product.id, v_product.name, v_product.slug, v_product.price_cents, v_line.quantity);
+    insert into public.order_items
+      (order_id, product_id, product_name, product_slug, unit_price_cents, unit_cost_cents, quantity)
+    values
+      (v_order_id, v_product.id, v_product.name, v_product.slug, v_product.price_cents, v_product.cost_cents,
+       v_line.quantity);
 
     v_subtotal := v_subtotal + v_product.price_cents::bigint * v_line.quantity;
     v_lines := v_lines || jsonb_build_object(
