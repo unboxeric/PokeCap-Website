@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { ContentPage, ContentSection, type RelatedLink } from "@/components/content/content-page";
+import { JsonLd } from "@/components/content/json-ld";
 import { GUIDES_CRUMB, SellPanel } from "@/components/guides/guide-page";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@/config/site";
 import { guideGroups, guidePath, guidesIn, type GuideGroup } from "@/content/guides/registry";
+import { publicEnv } from "@/lib/env";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { itemListJsonLd } from "@/lib/seo/structured-data";
 
 export const metadata = pageMetadata({
   title: "Pokémon card guides for collectors and sellers",
@@ -68,6 +71,8 @@ const related: readonly RelatedLink[] = [
  */
 export default function GuidesPage() {
   const groups = Object.keys(guideGroups) as GuideGroup[];
+  // The same guides, in the same order, as structured data for search engines.
+  const listed = groups.flatMap(itemsIn).map((item) => ({ name: item.title, path: item.href }));
 
   return (
     <ContentPage
@@ -102,6 +107,7 @@ export default function GuidesPage() {
         </ContentSection>
       ))}
       <SellPanel />
+      <JsonLd data={itemListJsonLd("Pokémon card guides", listed, publicEnv.siteUrl)} />
     </ContentPage>
   );
 }

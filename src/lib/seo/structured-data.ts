@@ -104,7 +104,8 @@ export function articleJsonLd(article: ArticleInput, siteUrl: string) {
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     author: publisher,
     publisher,
-    image: absoluteUrl("/opengraph-image.png", siteUrl),
+    // The guide's own share image (src/app/guides/<slug>/opengraph-image.tsx).
+    image: absoluteUrl(`${article.path.replace(/\/+$/, "")}/opengraph-image`, siteUrl),
   };
 }
 
@@ -122,5 +123,26 @@ export function buyingServiceJsonLd(siteUrl: string) {
       ...siteConfig.serviceCountries.map((code) => ({ "@type": "Country", name: code })),
     ],
     url: absoluteUrl("/sell", siteUrl),
+  };
+}
+
+export interface ItemListEntry {
+  name: string;
+  path: string;
+}
+
+/** A list of pages in the order shown, for example the guides on /guides. */
+export function itemListJsonLd(name: string, items: readonly ItemListEntry[], siteUrl: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: absoluteUrl(item.path, siteUrl),
+    })),
   };
 }

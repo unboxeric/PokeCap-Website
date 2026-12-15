@@ -35,7 +35,20 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: siteConfig.name, locale: "en_CA" },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
+  verification: searchVerification(),
 };
+
+/**
+ * The ownership codes for Google Search Console and Bing Webmaster Tools,
+ * from siteConfig.searchVerification. A code left as null adds no tag.
+ */
+function searchVerification(): Metadata["verification"] {
+  const { google, bing } = siteConfig.searchVerification;
+  return {
+    ...(google ? { google } : {}),
+    ...(bing ? { other: { "msvalidate.01": bing } } : {}),
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#d4eefb",

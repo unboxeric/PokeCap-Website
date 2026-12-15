@@ -13,12 +13,15 @@ import {
 import { PuffText } from "@/components/brand/puff-text";
 import { JumpLink } from "@/components/forms/jump-link";
 import { SellForm } from "@/components/forms/sell-form";
+import { JsonLd } from "@/components/content/json-ld";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { facts, joinWithOr } from "@/content/facts";
 import { guide, guidePath } from "@/content/guides/registry";
+import { publicEnv } from "@/lib/env";
 import { serverFeatures } from "@/lib/env.server";
+import { buyingServiceJsonLd } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = pageMetadata({
   title: "Sell Pokémon cards in Ottawa",
@@ -161,6 +164,8 @@ export default function SellPage() {
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       <Breadcrumbs trail={[{ label: "Sell us your cards", path: "/sell" }]} className="mb-4 sm:mb-6" />
+      {/* Tells search engines what this page offers: PokeCap buys cards in Ottawa. */}
+      <JsonLd data={buyingServiceJsonLd(publicEnv.siteUrl)} />
       <header>
         <PuffText as="h1" text="Sell your Pokémon cards in Ottawa" animate className="display-lg" />
         <p className="lede mt-5">

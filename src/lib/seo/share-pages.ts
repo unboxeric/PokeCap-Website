@@ -16,7 +16,7 @@ export interface SharePage {
 }
 
 function card(title: string): SharePage {
-  return { title, alt: `${title}: ${siteConfig.name}, ${siteConfig.shareImageTagline.toLowerCase()}` };
+  return { title, alt: `${title}. ${siteConfig.shareImageAlt}` };
 }
 
 export const SHARE_PAGES = {

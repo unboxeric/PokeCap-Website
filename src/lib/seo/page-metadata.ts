@@ -14,7 +14,12 @@ import { siteConfig } from "@/config/site";
  * Why a helper: in this version of Next.js a page that sets `openGraph`
  * replaces the root layout's `openGraph` whole, and a page that sets none
  * inherits the home page's share title. Going through here gives each page
- * its own share title, description and address, and keeps the share image.
+ * its own share title, description and address.
+ *
+ * The share IMAGE is deliberately not set here. It comes from the nearest
+ * `opengraph-image.tsx` file (the page's own folder first, then its parents,
+ * up to src/app/opengraph-image.tsx). Naming an image in `openGraph.images`
+ * would override a page's own image file, so this helper never does.
  */
 export interface PageMetadataInput {
   /** Shown in the browser tab and search results. " | PokeCap" is added unless `absoluteTitle` is true. */
@@ -41,9 +46,6 @@ export function fullTitle(input: Pick<PageMetadataInput, "title" | "absoluteTitl
   return input.absoluteTitle ? input.title : `${input.title} | ${siteConfig.name}`;
 }
 
-/** The share image is the file src/app/opengraph-image.png, which Next.js serves at this address. */
-const SHARE_IMAGE = { url: "/opengraph-image.png", width: 1200, height: 630, alt: siteConfig.shareImageAlt };
-
 export function pageMetadata(input: PageMetadataInput): Metadata {
   const title = fullTitle(input);
   const base = {
@@ -52,7 +54,6 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
     url: input.path,
     title,
     description: input.description,
-    images: [SHARE_IMAGE],
   };
 
   return {
@@ -68,6 +69,7 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
             ...(input.updated ? { modifiedTime: input.updated } : {}),
           }
         : { ...base, type: "website" },
-    twitter: { card: "summary_large_image", title, description: input.description, images: [SHARE_IMAGE.url] },
+    // No `images` here either: Next.js uses the page's Open Graph image for the X/Twitter card too.
+    twitter: { card: "summary_large_image", title, description: input.description },
   };
 }
