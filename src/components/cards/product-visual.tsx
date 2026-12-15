@@ -26,7 +26,9 @@ export function ProductVisual({ product, sizes = "(min-width: 1024px) 22vw, 45vw
         alt={`Photo of ${product.name}`}
         fill
         sizes={sizes}
-        priority={priority}
+        // Next 16 retired the "priority" prop: eager loading plus a high fetch priority is the replacement.
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
         className="object-cover"
       />
     </div>

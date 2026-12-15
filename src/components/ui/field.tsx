@@ -45,8 +45,8 @@ function FieldShell({
           {hint}
         </p>
       ) : null}
-      {/* Always rendered so screen readers announce the error when it appears. */}
-      <p id={errorId} className="field-error" role="alert" hidden={!error}>
+      {/* Tied to the control with aria-describedby. The form's own summary is the one live announcement. */}
+      <p id={errorId} className="field-error" hidden={!error}>
         {error}
       </p>
     </div>

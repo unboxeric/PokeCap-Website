@@ -18,7 +18,8 @@ export function Logo({ width = 148, priority = false, className }: LogoProps) {
       alt="PokeCap"
       width={width}
       height={height}
-      priority={priority}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : "auto"}
       sizes={`${width}px`}
       className={cn("h-auto select-none", className)}
       draggable={false}

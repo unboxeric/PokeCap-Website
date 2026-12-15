@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import { cn, formatMoney } from "@/lib/utils";
 
 interface PriceProps {
@@ -10,7 +11,7 @@ interface PriceProps {
   className?: string;
 }
 
-export function Price({ amountCents, currency = "USD", compareAtCents, variant = "tag", className }: PriceProps) {
+export function Price({ amountCents, currency = siteConfig.commerce.currency, compareAtCents, variant = "tag", className }: PriceProps) {
   const wasHigher = typeof compareAtCents === "number" && compareAtCents > amountCents;
   return (
     <span className={cn("inline-flex flex-wrap items-baseline gap-x-2 gap-y-1", className)}>

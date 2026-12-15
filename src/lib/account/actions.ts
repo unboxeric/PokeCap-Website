@@ -138,7 +138,7 @@ export async function updateAccountSettings(_previous: FormState, formData: Form
   if (!parsed.success) return formInvalid(fieldErrorsFrom(parsed.error), values);
 
   // Its own counter per customer, separate from the public forms (which count by address).
-  const limit = await rateLimit("form", `settings:${session.userId}`);
+  const limit = await rateLimit("account", session.userId);
   if (!limit.success) {
     return formError(tooManyRequestsMessage(limit.retryAfter), { code: "rate_limited", values });
   }

@@ -13,7 +13,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 pt-3">
       <div className="shell">
-        <div className="sticker flex h-[3.75rem] items-center justify-between gap-3 rounded-full bg-white/85 pr-2.5 pl-5 backdrop-blur-md">
+        <div className="sticker flex h-[3.75rem] items-center justify-between gap-2 rounded-full bg-white/85 pr-2.5 pl-4 backdrop-blur-md sm:gap-3 sm:pl-5">
           <Link href="/" aria-label="PokeCap home" className="shrink-0 rounded-full">
             <Logo width={124} priority />
           </Link>
@@ -24,8 +24,11 @@ export function SiteHeader() {
             </Suspense>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <AccountButton />
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* On the narrowest phones the account link lives in the menu instead, so the bar fits. */}
+            <div className="hidden min-[380px]:block">
+              <AccountButton />
+            </div>
             <CartButton />
             <MobileNav />
           </div>

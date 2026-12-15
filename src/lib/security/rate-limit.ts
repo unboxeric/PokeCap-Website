@@ -25,6 +25,10 @@ const BUCKETS = {
   /** Cart price refresh and other light reads. */
   cart: { limit: 60, window: "1 m" },
   wishlist: { limit: 40, window: "1 m" },
+  /** Typed searches and filters on the shop page. */
+  search: { limit: 60, window: "1 m" },
+  /** Saving account settings. */
+  account: { limit: 10, window: "10 m" },
   /** Catch-all for /api routes, applied in proxy.ts. */
   api: { limit: 90, window: "1 m" },
   /** Signed-in admin writes. */

@@ -51,8 +51,7 @@ async function searchAllowed(query: ShopQuery) {
   if (!isFreeFormQuery(query)) return { success: true, retryAfter: 0 };
   // The limiter reads the clock, which Next.js only allows once we have said "this runs per request".
   await connection();
-  // Shares the "light reads" allowance (60 a minute), counted separately from the cart.
-  return rateLimit("cart", `shop-search:${await getClientIp()}`);
+  return rateLimit("search", await getClientIp());
 }
 
 interface ShopBrowserProps {

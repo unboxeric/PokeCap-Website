@@ -21,7 +21,8 @@ export function CartButton() {
       data-cart-button
       aria-haspopup="dialog"
       aria-expanded={isOpen}
-      aria-label={shown > 0 ? `Open cart, ${plural(shown, "item")}` : "Open cart, empty"}
+      // The spoken name includes the number that is shown, so voice control users can say what they see.
+      aria-label={`Open cart, ${plural(shown, "item")}`}
       className={capClass({ tone: "caramel", size: "sm" }, "relative gap-1.5 px-3.5")}
     >
       <ShoppingBagIcon size={22} weight="fill" aria-hidden="true" />
