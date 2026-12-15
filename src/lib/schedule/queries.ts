@@ -40,8 +40,15 @@ export function toVendingEvent(row: PublicEventRow): VendingEvent {
   };
 }
 
+export interface Schedule {
+  /** The calendar date (YYYY-MM-DD) the list was worked out for, in the business time zone. */
+  today: string;
+  /** Published events that have not finished yet, soonest first. */
+  events: VendingEvent[];
+}
+
 /**
- * Published events that have not finished yet, soonest first.
+ * The public schedule: published events that have not finished yet.
  *
  * Cached and shared by every visitor (it reads nothing from the request), so
  * the schedule page and the home page stay static. It refreshes about hourly,
@@ -49,7 +56,7 @@ export function toVendingEvent(row: PublicEventRow): VendingEvent {
  * With no database connected it returns an empty list: the pages then say
  * that no dates have been announced.
  */
-export async function listUpcomingEvents(): Promise<VendingEvent[]> {
+export async function getSchedule(): Promise<Schedule> {
   "use cache";
   cacheLife("hours");
   cacheTag(SCHEDULE_TAG);
@@ -57,25 +64,29 @@ export async function listUpcomingEvents(): Promise<VendingEvent[]> {
   const today = todayIn(siteConfig.timeZone);
 
   if (isDevPreview) {
-    return sampleEvents(today)
+    // Leave `published` behind: visitors only ever get the public fields.
+    const events = sampleEvents(today)
       .filter((event) => event.published)
-      .map((event) => ({
-        id: event.id,
-        title: event.title,
-        venue: event.venue,
-        city: event.city,
-        startsOn: event.startsOn,
-        endsOn: event.endsOn,
-        hours: event.hours,
-        details: event.details,
-        link: event.link,
-      }));
+      .map(
+        (event): VendingEvent => ({
+          id: event.id,
+          title: event.title,
+          venue: event.venue,
+          city: event.city,
+          startsOn: event.startsOn,
+          endsOn: event.endsOn,
+          hours: event.hours,
+          details: event.details,
+          link: event.link,
+        }),
+      );
+    return { today, events };
   }
 
   const supabase = getAdminSupabase();
-  if (!supabase) return [];
+  if (!supabase) return { today, events: [] };
 
-  // Ask for a day's margin either side of "today", then decide precisely below,
+  // Ask for a day's margin before "today", then decide precisely below,
   // so the answer does not depend on the database server's own time zone.
   const margin = new Date(`${today}T12:00:00Z`);
   margin.setUTCDate(margin.getUTCDate() - 1);
@@ -91,8 +102,14 @@ export async function listUpcomingEvents(): Promise<VendingEvent[]> {
 
   if (error) {
     console.error("[schedule] could not load events", { code: error.code, message: error.message });
-    return [];
+    return { today, events: [] };
   }
 
-  return (data as PublicEventRow[]).map(toVendingEvent).filter((event) => isUpcoming(event, today));
+  const events = (data as PublicEventRow[]).map(toVendingEvent).filter((event) => isUpcoming(event, today));
+  return { today, events };
+}
+
+/** Just the events of getSchedule(). */
+export async function listUpcomingEvents(): Promise<VendingEvent[]> {
+  return (await getSchedule()).events;
 }

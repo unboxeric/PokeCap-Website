@@ -11,13 +11,13 @@ import { serverEnv, serverFeatures } from "@/lib/env.server";
  * each instance, so forms are never left completely open.
  *
  * Limits fail OPEN: if Redis is unreachable, the request goes through. A
- * rate-limiter outage should not take the shop down with it.
+ * rate-limiter outage should not take the site down with it.
  */
 
 type Window = `${number} ${"s" | "m" | "h"}`;
 
 const BUCKETS = {
-  /** The contact, sell and buy-request forms. */
+  /** The sell and contact forms. */
   form: { limit: 5, window: "10 m" },
   /** Catch-all for /api routes, applied in proxy.ts. */
   api: { limit: 90, window: "1 m" },
