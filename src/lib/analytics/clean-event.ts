@@ -42,3 +42,24 @@ export function cleanAnalyticsEvent(event: CaptureResult | null, pathname: strin
 
   return { ...event, properties };
 }
+
+const MAX_LABEL_LENGTH = 80;
+const LOOKS_LIKE_EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+
+/**
+ * Tidies the properties passed to `track()`. They are meant to be short facts
+ * (which topic was picked, whether a link was given). As a safety net against
+ * a future mistake, anything long enough to be a sentence or that looks like
+ * an email address is left out, along with empty values.
+ */
+export function safeEventProps(
+  props: Record<string, string | number | boolean | null | undefined> | undefined,
+): Record<string, string | number | boolean> {
+  const safe: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(props ?? {})) {
+    if (value === null || value === undefined) continue;
+    if (typeof value === "string" && (value.length > MAX_LABEL_LENGTH || LOOKS_LIKE_EMAIL.test(value))) continue;
+    safe[key] = value;
+  }
+  return safe;
+}

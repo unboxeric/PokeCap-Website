@@ -14,16 +14,20 @@
  *   sizes?       how wide the still image is drawn, as for <img sizes>.
  *                Default "100vw".
  *   scrim?       a dark gradient over the footage so text can sit on it:
- *                "none" (default), "bottom", "top", "left" or "full". Text goes
- *                on the dark end.
+ *                "none" (default), "bottom", "top", "left" or "full". The
+ *                gradients are solid for their first third and text must stay
+ *                inside that third (a heading and a line, not a paragraph).
  *   parallax?    pixels of scroll drift for the footage (see Parallax). Default 0.
  *   decorative?  true (default) hides it from screen readers. false gives the
  *                still image the clip's alt text from the media list.
- *   credit?      show a small "Video: name (licence)" caption in a corner.
+ *   credit?      show a small "Video: name (licence)" caption, in the corner
+ *                diagonally opposite the pause button.
  *   priority?    load the still image straight away (only at the very top of a page).
  *   controlPosition?  corner for the pause button: "bottom-right" (default),
  *                "bottom-left", "top-right" or "top-left". Keep content out of it.
- *   children?    content drawn on top of the footage and scrim.
+ *   children?    content drawn on top of the footage and scrim. Its wrapper
+ *                is as tall as the box, so `contentClassName="flex items-end
+ *                p-6"` puts text at the bottom, on a "bottom" scrim.
  *   className?          for the box.
  *   contentClassName?   for the wrapper around `children`.
  *
@@ -249,7 +253,8 @@ export function BackgroundVideo({
   return (
     <div
       ref={rootRef}
-      className={cn(fill ? "absolute inset-0" : "relative w-full", "isolate overflow-clip", className)}
+      // A one-cell grid, so the content wrapper stretches to the full height of the box.
+      className={cn(fill ? "absolute inset-0" : "relative w-full", "isolate grid overflow-clip", className)}
       style={fill ? undefined : { aspectRatio: ratio ?? `${clip.width} / ${clip.height}` }}
     >
       {parallax !== 0 ? (
@@ -264,15 +269,16 @@ export function BackgroundVideo({
         <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0", scrimClass[scrim])} />
       ) : null}
 
-      {children ? <div className={cn("relative", fill && "h-full", contentClassName)}>{children}</div> : null}
+      {children ? <div className={cn("relative", contentClassName)}>{children}</div> : null}
 
       {credit ? (
         <p
           className={cn(
-            "bg-paper/90 text-ink absolute max-w-[calc(100%-5rem)] rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            // Opposite the pause button, so the two never overlap.
+            "absolute max-w-[calc(100%-5rem)] rounded-full bg-paper/90 px-2.5 py-0.5 text-xs font-semibold text-ink",
+            // The corner diagonally opposite the pause button: clear of the button, and
+            // clear of text, which sits along the button's edge (the scrim's dark end).
             controlPosition.endsWith("right") ? "left-3" : "right-3",
-            controlPosition.startsWith("bottom") ? "bottom-3" : "top-3",
+            controlPosition.startsWith("bottom") ? "top-3" : "bottom-3",
           )}
         >
           {creditLine(clip.credit, "Video")}

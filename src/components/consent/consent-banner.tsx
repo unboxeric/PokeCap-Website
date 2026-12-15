@@ -21,9 +21,13 @@ const CONFIRMATION: Record<ConsentChoice, string> = {
  * when PostHog is configured.
  *
  * It is a banner, not a dialog: the page behind it stays usable, focus is not
- * trapped, and the two answers look the same so neither is nudged. It comes
- * first in the page so keyboard and screen-reader users meet it before the
- * rest of the content, even though it sits at the bottom of the screen.
+ * trapped, and the two answers look the same so neither is nudged.
+ *
+ * It comes last in the page, after the footer, which matches where it sits on
+ * screen and keeps "Skip to main content" the first stop for keyboard users.
+ * Nobody has to reach it: until someone answers, analytics simply stays off.
+ * Screen-reader users can jump to it as a named region, and "Privacy choices"
+ * in the footer moves focus straight to it.
  */
 export function ConsentBanner() {
   const { bannerOpen, choice, reopened } = useConsent();
@@ -51,8 +55,25 @@ export function ConsentBanner() {
     publish();
     const observer = new ResizeObserver(publish);
     observer.observe(panel);
+
+    // A browser only scrolls to a newly focused field when it is off screen.
+    // One that is on screen but tucked behind the banner would stay there, so
+    // nudge it into the clear space above (scrollIntoView respects the
+    // scroll-padding set above).
+    const keepFocusClear = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || panel.contains(target)) return;
+      // Menus and other overlays sit above the banner and look after their own scrolling.
+      if (target.closest('[role="dialog"]')) return;
+      if (target.getBoundingClientRect().bottom > panel.getBoundingClientRect().top) {
+        target.scrollIntoView({ block: "nearest" });
+      }
+    };
+    document.addEventListener("focusin", keepFocusClear);
+
     return () => {
       observer.disconnect();
+      document.removeEventListener("focusin", keepFocusClear);
       root.style.removeProperty(HEIGHT_VARIABLE);
       root.style.scrollPaddingBottom = "";
     };
@@ -85,20 +106,25 @@ export function ConsentBanner() {
             className={`${styles.panel} sticker pointer-events-auto mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5`}
           >
             <div className="flex min-w-0 flex-1 gap-3">
-              <ChartBarIcon aria-hidden="true" weight="duotone" className="text-teal-deep mt-0.5 size-8 shrink-0" />
+              {/* The icon steps aside on the narrowest phones so the words get the full width. */}
+              <ChartBarIcon
+                aria-hidden="true"
+                weight="duotone"
+                className="mt-0.5 hidden size-8 shrink-0 text-teal-deep min-[360px]:block"
+              />
               <div className="min-w-0">
-                <p id="consent-banner-title" className="font-display text-ink text-lg leading-tight font-semibold">
+                <p id="consent-banner-title" className="font-display text-lg leading-tight font-semibold text-ink">
                   Can we count your visit?
                 </p>
-                <p className="text-ink-soft mt-1 text-[0.95rem] leading-snug">
-                  If you say yes, we see which pages get read, so we can improve the site. It keeps a random ID in
-                  this browser and never includes what you type into a form.{" "}
+                <p className="mt-1 text-[0.95rem] leading-snug text-ink-soft">
+                  If you say yes, we see which pages get read, so we can improve the site. It keeps a random ID in this
+                  browser and never includes what you type into a form.{" "}
                   <Link href="/privacy" className="link text-ink">
                     Privacy policy
                   </Link>
                 </p>
                 {reopened && choice ? (
-                  <p className="text-ink mt-2 text-[0.95rem] font-bold">
+                  <p className="mt-2 text-[0.95rem] font-bold text-ink">
                     {choice === "granted" ? "Analytics is on at the moment." : "Analytics is off at the moment."}
                   </p>
                 ) : null}
@@ -127,5 +153,5 @@ export function ConsentBanner() {
  * the footer's colour, so it reads as part of the footer. Zero height otherwise.
  */
 export function ConsentBannerSpacer() {
-  return <div aria-hidden="true" className="bg-ink h-[var(--consent-banner-height,0px)] shrink-0" />;
+  return <div aria-hidden="true" className="h-[var(--consent-banner-height,0px)] shrink-0 bg-ink" />;
 }

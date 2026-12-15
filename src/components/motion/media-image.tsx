@@ -67,7 +67,6 @@ export function MediaImage({
   const hasBlur = photo.blurDataURL.startsWith("data:image/");
   const shared = {
     src: photo.src,
-    alt: altText,
     sizes,
     placeholder: hasBlur ? ("blur" as const) : ("empty" as const),
     blurDataURL: hasBlur ? photo.blurDataURL : undefined,
@@ -85,12 +84,13 @@ export function MediaImage({
       >
         <Image
           {...shared}
+          alt={altText}
           fill
           className={cn("object-cover", imageClassName)}
           style={position ? { objectPosition: position } : undefined}
         />
         {caption ? (
-          <p className="bg-paper/90 text-ink absolute right-2 bottom-2 max-w-[calc(100%-1rem)] rounded-full px-2.5 py-0.5 text-xs font-semibold">
+          <p className="absolute right-2 bottom-2 max-w-[calc(100%-1rem)] rounded-full bg-paper/90 px-2.5 py-0.5 text-xs font-semibold text-ink">
             {caption}
           </p>
         ) : null}
@@ -101,6 +101,7 @@ export function MediaImage({
   const image = (
     <Image
       {...shared}
+      alt={altText}
       width={photo.width}
       height={photo.height}
       className={cn("h-auto w-full", imageClassName)}
@@ -114,7 +115,7 @@ export function MediaImage({
   return (
     <figure className={className}>
       {image}
-      <figcaption className="text-ink-soft mt-1.5 text-sm">{caption}</figcaption>
+      <figcaption className="mt-1.5 text-sm text-ink-soft">{caption}</figcaption>
     </figure>
   );
 }

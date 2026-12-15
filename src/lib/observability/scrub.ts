@@ -4,13 +4,14 @@
  * Sentry is told not to collect cookies, request bodies, query strings or
  * local variables in the first place (see `dataCollection` in
  * sentry-options.ts). These functions are the second lock on the same door:
- * whatever a future SDK version or integration adds, an error report never
- * carries an email address, a cookie, a sign-in header or anything a visitor
- * typed into a form.
+ * whatever a future SDK version or integration adds, nothing sent to Sentry
+ * (an error report, a timing "span" or a log line) carries an email address,
+ * a cookie, a sign-in header, the "?..." part of an address or anything a
+ * visitor typed into a form.
  *
  * Pure functions with type-only imports, so they can be unit tested.
  */
-import type { Breadcrumb, ErrorEvent, Log } from "@sentry/nextjs";
+import type { Breadcrumb, BrowserOptions, ErrorEvent, Log } from "@sentry/nextjs";
 
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+/gi;
 const MAX_TEXT = 2000;
@@ -127,8 +128,14 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
 
   for (const exception of event.exception?.values ?? []) {
     if (exception.value) exception.value = redactText(exception.value);
-    // Local variables at each step of the stack can hold form input. Drop them all.
-    for (const frame of exception.stacktrace?.frames ?? []) delete frame.vars;
+    for (const frame of exception.stacktrace?.frames ?? []) {
+      // Local variables at each step of the stack can hold form input. Drop them all.
+      delete frame.vars;
+      // The lines of our own code around the failure are kept, minus any email address written in them.
+      if (frame.context_line) frame.context_line = redactText(frame.context_line);
+      if (frame.pre_context) frame.pre_context = frame.pre_context.map(redactText);
+      if (frame.post_context) frame.post_context = frame.post_context.map(redactText);
+    }
   }
 
   if (event.breadcrumbs) {
@@ -149,4 +156,46 @@ export function scrubLog(log: Log): Log {
     message: redactText(String(log.message)),
     ...(log.attributes ? { attributes: scrubValue(log.attributes, true) as Record<string, unknown> } : {}),
   };
+}
+
+/** One timing record ("span"): how long a page load, a request or one step of it took. */
+type Span = Parameters<NonNullable<BrowserOptions["beforeSendSpan"]>>[0];
+
+/**
+ * Span details that are dropped whatever they hold: cookies and sign-in
+ * headers, query strings, request and response bodies, and anything that says
+ * who or where the visitor is (their address on the network).
+ */
+const SPAN_ATTRIBUTE_DROPPED =
+  /cookie|authorization|(?:^|\.)query$|fragment$|(?:^|\.)body(?:\.|$)|^client\.|^user\.|peer\.(?:address|ip|port)|sock\.peer|client_ip|ip_address|forwarded/i;
+
+/** A recorded request or response header, for example "http.request.header.referer". */
+const SPAN_HEADER = /^http\.(?:request|response)\.header\.(.+)$/i;
+
+/** Addresses ("/sell?x=1", "https://...") lose their "?..." part; every string loses email addresses. */
+function scrubSpanText(text: string): string {
+  return redactText(/^(?:https?:\/\/|\/)/i.test(text) ? stripQuery(text) : text);
+}
+
+function scrubSpanValue(value: unknown): unknown {
+  if (typeof value === "string") return scrubSpanText(value);
+  if (Array.isArray(value)) return value.map(scrubSpanValue);
+  // Sentry also accepts { value, unit } pairs.
+  if (value !== null && typeof value === "object" && "value" in value) {
+    return { ...value, value: scrubSpanValue(value.value) };
+  }
+  return value;
+}
+
+/** Runs on every timing record just before it is sent, in the browser and on the server. */
+export function scrubSpan(span: Span): Span {
+  const attributes: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(span.attributes ?? {})) {
+    if (SPAN_ATTRIBUTE_DROPPED.test(key)) continue;
+    const header = SPAN_HEADER.exec(key)?.[1]?.toLowerCase();
+    if (header !== undefined && !SAFE_HEADERS.has(header)) continue;
+    attributes[key] = scrubSpanValue(value);
+  }
+  // A span's name is usually "GET /sell"; make sure it can never carry a query string or an email address.
+  return { ...span, name: redactText(stripQuery(span.name)), attributes } as Span;
 }

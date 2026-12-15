@@ -42,14 +42,17 @@ interface ContentPageProps {
   art?: ReactNode;
   /** Links to other pages, shown at the foot of the page. */
   related?: readonly RelatedLink[];
+  /** The trail back to the home page, shown above the title: pass <Breadcrumbs trail={...} />. */
+  breadcrumbs?: ReactNode;
   children: ReactNode;
 }
 
-export function ContentPage({ title, lede, toc, meta, art, related, children }: ContentPageProps) {
+export function ContentPage({ title, lede, toc, meta, art, related, breadcrumbs, children }: ContentPageProps) {
   const hasToc = Boolean(toc && toc.length > 0);
 
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
+      {breadcrumbs ? <div className="mb-4 sm:mb-6">{breadcrumbs}</div> : null}
       <header className={cn(art && "grid grid-cols-1 items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto]")}>
         <div className="min-w-0">
           <PuffText as="h1" text={title} animate className="display-lg" />

@@ -70,14 +70,15 @@ export function videoSources(clip: VideoClip, quality: "hd" | "uhd"): VideoSourc
 export type Scrim = "none" | "bottom" | "top" | "left" | "full";
 
 /**
- * Scrim classes. The dark end of every gradient is at least 78% ink, which
- * keeps white or paper text above 4.5:1 even over a pure white frame. Text
- * should still sit on the dark end, or better, on a solid panel.
+ * Scrim classes. Each gradient is a solid 85% ink for its first third (30 to
+ * 35% of the box), which keeps white or paper text above 4.5:1 even over a
+ * pure white frame, and only then fades out. Text must stay inside that dark
+ * third; anything longer belongs on a solid panel (see PhotoBand) or on "full".
  */
 export const scrimClass: Record<Scrim, string> = {
   none: "",
-  bottom: "bg-linear-to-t from-ink/85 via-ink/40 via-45% to-transparent",
-  top: "bg-linear-to-b from-ink/85 via-ink/40 via-45% to-transparent",
-  left: "bg-linear-to-r from-ink/85 via-ink/45 via-55% to-transparent",
+  bottom: "bg-linear-to-t from-ink/85 from-30% via-ink/50 via-60% to-transparent",
+  top: "bg-linear-to-b from-ink/85 from-30% via-ink/50 via-60% to-transparent",
+  left: "bg-linear-to-r from-ink/85 from-35% via-ink/50 via-65% to-transparent",
   full: "bg-ink/78",
 };

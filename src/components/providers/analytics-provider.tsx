@@ -17,9 +17,9 @@ export function AnalyticsProvider({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <ConsentBanner />
       {children}
       <ConsentBannerSpacer />
+      <ConsentBanner />
     </>
   );
 }

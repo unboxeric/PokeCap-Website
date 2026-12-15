@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Button, ButtonLink, capClass } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
-import { Glass, LiquidGlassDefs } from "@/components/ui/glass";
+import { Glass } from "@/components/ui/glass";
 
 describe("Button", () => {
   it("does not send the form it sits in unless it is asked to", async () => {
@@ -160,24 +160,5 @@ describe("Glass", () => {
     );
 
     expect(screen.getByTestId("pane")).toHaveClass("sticker", "glass", "glass-clear", "glass-refract");
-  });
-});
-
-describe("LiquidGlassDefs", () => {
-  it("is hidden from assistive technology and cannot take focus", () => {
-    const { container } = render(<LiquidGlassDefs />);
-
-    // An <svg> with no role or name: there is nothing to query by, so look at the element itself.
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("aria-hidden", "true");
-    expect(svg).toHaveAttribute("focusable", "false");
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
-  });
-
-  it("defines the filter that the glass styles point at", () => {
-    const { container } = render(<LiquidGlassDefs />);
-
-    // globals.css refers to this id: backdrop-filter: url("#pokecap-liquid-glass").
-    expect(container.querySelector("filter")).toHaveAttribute("id", "pokecap-liquid-glass");
   });
 });

@@ -2,7 +2,7 @@
 
 # PokeCap
 
-Information website for a Pokémon card business that buys cards and vends at shows. Visitors read about the business, see the **vending schedule** (where PokeCap has a table next), and fill in one of two forms: **sell us your cards** or **contact**. The owner reads submissions and edits the schedule in a small admin area, and replies by email.
+Information website for an Ottawa-based Pokémon card business (domain `pokecap.ca`) that buys cards, vends at shows and meets people in the Ottawa area. It also sells cards in person, at its show table and at arranged meetups, but never through this website. Visitors read about the business, see the **vending schedule** (where PokeCap has a table next), and fill in one of two forms: **sell us your cards** or **contact**. The owner reads submissions and edits the schedule in a small admin area, and replies by email.
 
 There is deliberately **no shop**: no card listings, no prices, no cart, no checkout, no payments, no "ask to buy" form, no customer accounts. Selling cards through the site is archived until the owner asks for it (see `docs/archive.md`); do not add any of it back before then. Only the owner (and staff they invite) ever sign in.
 
@@ -85,6 +85,7 @@ The look comes from the logo: a puffy, friendly "sticker and bottle cap" world. 
 - Touch targets at least 44 by 44 CSS pixels. Layouts work from 320px wide to large desktop, and at 200% zoom.
 - Images: meaningful `alt`, or `alt=""` / `aria-hidden` when decorative.
 - Dialogs and drawers use Radix primitives (`radix-ui`), call `useScrollLock(open)`, and put `data-lenis-prevent` on their scrolling panel.
+- Scrolling is the browser's own by default (`smoothScroll: false` in the config); Lenis is an optional extra. Scroll-linked effects use `motion/react` `useScroll`, never a scroll event listener that does work on every frame.
 
 ## Layout of the code
 

@@ -51,8 +51,8 @@ export function ScrollProgress({ className, springOptions }: ScrollProgressProps
       )}
     >
       <div className="shell">
-        <motion.div className="bg-pine/15 mx-6 h-1 overflow-hidden rounded-full sm:mx-8" style={{ opacity }}>
-          <motion.div className="bg-teal h-full w-full rounded-full" style={{ x }} />
+        <motion.div className="mx-6 h-1 overflow-hidden rounded-full bg-pine/15 sm:mx-8" style={{ opacity }}>
+          <motion.div className="h-full w-full rounded-full bg-teal" style={{ x }} />
         </motion.div>
       </div>
     </div>

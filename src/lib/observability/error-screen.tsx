@@ -39,18 +39,19 @@ export function ErrorScreen({ error, retry, boundary }: ErrorScreenProps) {
       <div className="sticker mx-auto flex max-w-2xl flex-col items-center px-6 py-12 text-center sm:px-10">
         {/* A card that landed face down: decoration only. */}
         <div aria-hidden="true" className="relative mb-8 h-40 w-64">
-          <div className="border-pine/45 absolute top-4 left-1/2 aspect-[63/88] w-24 -translate-x-[115%] -rotate-12 rounded-[0.6rem] border-[2.5px] border-dashed bg-white/60" />
-          <div className="border-pine bg-foam shadow-sticker-sm absolute top-0 left-1/2 flex aspect-[63/88] w-28 -translate-x-[35%] rotate-6 items-center justify-center rounded-[0.7rem] border-[length:var(--outline-width)]">
+          <div className="absolute top-4 left-1/2 aspect-[63/88] w-24 -translate-x-[115%] -rotate-12 rounded-[0.6rem] border-[2.5px] border-dashed border-pine/45 bg-white/60" />
+          <div className="absolute top-0 left-1/2 flex aspect-[63/88] w-28 -translate-x-[35%] rotate-6 items-center justify-center rounded-[0.7rem] border-[length:var(--outline-width)] border-pine bg-foam shadow-sticker-sm">
             <span className="puff text-5xl">
               <span className="puff-letter [--puff-fill:var(--color-caramel)]">!</span>
             </span>
           </div>
         </div>
 
-        <h1 ref={headingRef} tabIndex={-1} className="display-md">
+        {/* Focus is moved here by the code above, not by the Tab key, so the heading does not need a focus ring. */}
+        <h1 ref={headingRef} tabIndex={-1} className="display-md outline-none">
           Something went wrong on our side
         </h1>
-        <p className="text-ink-soft mt-3 max-w-[46ch]">
+        <p className="mt-3 max-w-[46ch] text-ink-soft">
           This page hit a problem and could not finish loading. Trying again often fixes it.
           {features.sentry ? " A report of the error has been sent to us." : null}
         </p>
@@ -66,7 +67,7 @@ export function ErrorScreen({ error, retry, boundary }: ErrorScreenProps) {
           </a>
         </div>
 
-        <p className="text-ink-soft mt-8 max-w-[46ch] text-[0.95rem]">
+        <p className="mt-8 max-w-[46ch] text-[0.95rem] text-ink-soft">
           If it keeps happening, email{" "}
           <a className="link text-ink" href={`mailto:${siteConfig.contact.email}`}>
             {siteConfig.contact.email}
@@ -75,7 +76,7 @@ export function ErrorScreen({ error, retry, boundary }: ErrorScreenProps) {
           {digest ? (
             <>
               {" "}
-              Quoting this reference helps us find it: <span className="text-ink font-bold">{digest}</span>
+              Quoting this reference helps us find it: <span className="font-bold text-ink">{digest}</span>
             </>
           ) : null}
         </p>

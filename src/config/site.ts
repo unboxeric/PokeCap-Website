@@ -17,11 +17,18 @@ export const siteConfig = {
   legalName: "PokeCap", // TODO(owner): registered business name, if any
   tagline: "We buy Pokémon cards",
   description:
-    "PokeCap buys Pokémon cards and collections. Tell us what you have and we will get back to you, or come and find us at a show.",
-  locale: "en",
+    "PokeCap buys Pokémon cards and collections in Ottawa. Tell us what you have and we will get back to you, or come and find us at a show.",
+  locale: "en-CA",
+  /** Read aloud by screen readers when the share image is shown, and used by social networks. */
+  shareImageAlt: "PokeCap: Pokémon card buyer and vendor in Ottawa",
   /** Locale and currency used to show money amounts (for example an offer in the admin area). */
   formatLocale: "en-CA",
   currency: "CAD",
+  /**
+   * Scrolling feel. false = the browser's own scrolling (fastest, smoothest).
+   * true = eased "floaty" wheel scrolling with Lenis.
+   */
+  smoothScroll: false as boolean,
   /** Decides what "today" is for the vending schedule. TODO(owner): confirm your time zone. */
   timeZone: "America/Toronto",
 
@@ -41,6 +48,38 @@ export const siteConfig = {
   /** Where PokeCap deals with people. The owner confirmed Canada and the United States. */
   serviceArea: "Canada and the United States",
 
+  /** The countries in `serviceArea`, as two-letter codes, for search engines. Keep the two in step. */
+  serviceCountries: ["CA", "US"] as readonly string[],
+
+  /**
+   * Where the business is based. The owner confirmed Ottawa. There is no shop
+   * to visit, so no street address is shown anywhere on the site.
+   */
+  location: {
+    city: "Ottawa",
+    region: "Ontario",
+    regionCode: "ON",
+    country: "Canada",
+    countryCode: "CA",
+    /** A public address people can visit, or null when there is none. */
+    streetAddress: null as string | null,
+  },
+
+  /**
+   * Meeting PokeCap in person (owner confirmed): at its table at card shows,
+   * and at meetups arranged in the Ottawa area.
+   */
+  inPerson: {
+    shows: true,
+    meetups: true,
+    meetupArea: "the Ottawa area",
+    /**
+     * PokeCap also SELLS cards in person, at its show table and at arranged
+     * meetups. Never through this website: there is no online shop.
+     */
+    sellsCards: true,
+  },
+
   /** Facts about selling cards TO PokeCap, shown on /sell and /faq. */
   selling: {
     /** TODO(owner): how you pay people for their cards, for example ["e-Transfer", "PayPal", "Store credit"]. */
@@ -51,8 +90,8 @@ export const siteConfig = {
     postagePaidBy: null as "seller" | "pokecap" | null,
     /** TODO(owner): the smallest collection you will look at, for example "about 20 cards", or null for no minimum. */
     minimumCollection: null as string | null,
-    /** TODO(owner): can people bring cards to you in person? Say where, or leave null. */
-    inPerson: null as string | null,
+    /** Where people can bring cards in person. Shown as a sentence on /sell, /faq and /schedule. */
+    inPerson: "At our table at card shows, or at a meetup we arrange with you in the Ottawa area." as string | null,
   },
 
   nav: {

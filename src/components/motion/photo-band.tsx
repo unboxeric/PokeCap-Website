@@ -128,7 +128,14 @@ export function PhotoBand({
               />
             </Parallax>
           ) : (
-            <MediaImage photo={photo} fill sizes="100vw" decorative={decorative} priority={priority} position={position} />
+            <MediaImage
+              photo={photo}
+              fill
+              sizes="100vw"
+              decorative={decorative}
+              priority={priority}
+              position={position}
+            />
           )}
           {shade !== "none" ? (
             <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0", scrimClass[shade])} />
@@ -150,7 +157,7 @@ export function PhotoBand({
         )}
       >
         {panel === "paper" ? (
-          <div className={cn("sticker text-ink pointer-events-auto w-full max-w-xl p-6 sm:p-8", panelClassName)}>
+          <div className={cn("sticker pointer-events-auto w-full max-w-xl p-6 text-ink sm:p-8", panelClassName)}>
             {children}
           </div>
         ) : (
@@ -170,7 +177,7 @@ function PhotoCredit({ photo, align }: { photo: Photo | string; align: keyof typ
   return (
     <p
       className={cn(
-        "bg-paper/90 text-ink absolute top-3 max-w-[calc(100%-1.5rem)] rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        "absolute top-3 max-w-[calc(100%-1.5rem)] rounded-full bg-paper/90 px-2.5 py-0.5 text-xs font-semibold text-ink",
         align === "right" ? "left-3" : "right-3",
       )}
     >

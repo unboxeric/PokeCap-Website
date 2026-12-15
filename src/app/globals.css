@@ -142,13 +142,26 @@
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.6;
-    background:
-      radial-gradient(120% 90% at 0% 0%, var(--color-sky) 0%, transparent 60%),
-      radial-gradient(120% 90% at 100% 100%, var(--color-butter) 0%, transparent 62%), var(--color-mist);
-    background-attachment: fixed;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  /*
+   * The sky-to-butter backdrop stays still while the page scrolls. It is its
+   * own fixed layer, which the browser moves for free; "background-attachment:
+   * fixed" would repaint the whole page on every frame of a scroll.
+   * <body> has the `isolate` class, so this sits behind everything in it.
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 0% 0%, var(--color-sky) 0%, transparent 60%),
+      radial-gradient(120% 90% at 100% 100%, var(--color-butter) 0%, transparent 62%), var(--color-mist);
   }
 
   h1,
@@ -331,8 +344,8 @@
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass::before {
       background-color: var(--glass-tint);
-      -webkit-backdrop-filter: blur(14px) saturate(1.7);
-      backdrop-filter: blur(14px) saturate(1.7);
+      -webkit-backdrop-filter: blur(10px) saturate(1.6);
+      backdrop-filter: blur(10px) saturate(1.6);
     }
   }
   /* A clearer pane, for small decorative pieces that sit over the page backdrop only. */
@@ -340,19 +353,17 @@
     --glass-tint: rgb(255 255 255 / 0.4);
   }
   /*
-   * Refraction: bends what is behind the glass, like a thick lens. Only
-   * Chromium browsers draw an SVG filter here; the others skip this layer and
-   * keep the plain glass. Needs <LiquidGlassDefs /> on the page (root layout).
-   * Keep it to small pieces: it is costly on a large or sticky surface.
+   * .glass-refract used to bend what is behind the glass with an SVG filter.
+   * Browsers draw that filter on the processor, and with a moving page behind
+   * it the filter ran on every frame, so it was removed for speed. The class
+   * is kept so existing markup stays valid; it adds a slightly stronger rim.
    */
-  .glass-refract::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    border-radius: inherit;
-    pointer-events: none;
-    backdrop-filter: url("#pokecap-liquid-glass");
+  .glass-refract::before {
+    box-shadow:
+      inset 2px 2px 1px -1px rgb(255 255 255 / 1),
+      inset -2px -2px 1px -1px rgb(255 255 255 / 0.75),
+      inset 0 0 14px 4px rgb(255 255 255 / 0.36),
+      inset 0 -12px 16px -12px rgb(1 151 150 / 0.24);
   }
 
   /* Cap button: the pill-shaped "cap" with a gloss streak. ------------------ */
@@ -610,11 +621,12 @@
     transform-style: preserve-3d;
     transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
     transition: transform 0.45s var(--ease-settle);
-    will-change: transform;
   }
   .holo[data-active="true"] {
     --foil-opacity: 1;
     transition: transform 0.08s linear;
+    /* Its own layer only while it is being tilted: a layer per card all the time costs memory. */
+    will-change: transform;
   }
   .holo-foil,
   .holo-glare {
@@ -624,6 +636,11 @@
     pointer-events: none;
     opacity: var(--foil-opacity);
     transition: opacity 0.4s linear;
+  }
+  /* A resting card skips its blended foil layers altogether (they are costly to draw). */
+  .holo:not([data-active="true"], [data-idle="true"]) > .holo-foil,
+  .holo:not([data-active="true"], [data-idle="true"]) > .holo-glare {
+    visibility: hidden;
   }
   .holo-foil {
     background-image:
@@ -712,7 +729,7 @@
   }
 }
 
-/* Lenis smooth scrolling: base rules are imported from the package in smooth-scroll.tsx. */
+/* Scrolling is the browser's own (see src/components/providers/smooth-scroll.tsx). */
 html {
   scrollbar-gutter: stable;
   scroll-padding-top: 6rem;
@@ -745,9 +762,6 @@ html {
     backdrop-filter: none;
     box-shadow: none;
   }
-  .glass-refract::after {
-    display: none;
-  }
 }
 
 /* Windows high-contrast: keep outlines meaningful. */
@@ -762,8 +776,7 @@ html {
   }
   .holo-foil,
   .holo-glare,
-  .glass::before,
-  .glass-refract::after {
+  .glass::before {
     display: none;
   }
 }

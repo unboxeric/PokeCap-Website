@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import { guidePath, guides } from "./guides/registry";
 
 /**
  * Which pages search engines are told about (sitemap.xml) and which they are
@@ -22,7 +23,17 @@ const policyDate = siteConfig.legal.lastUpdated;
 export const STATIC_PAGES: readonly StaticPage[] = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/sell", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/buy", changeFrequency: "monthly", priority: 0.8 },
   { path: "/schedule", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/guides", changeFrequency: "monthly", priority: 0.7 },
+  ...guides.map(
+    (entry): StaticPage => ({
+      path: guidePath(entry.slug),
+      changeFrequency: "yearly",
+      priority: 0.6,
+      lastModified: entry.updated,
+    }),
+  ),
   { path: "/condition-guide", changeFrequency: "monthly", priority: 0.6 },
   { path: "/faq", changeFrequency: "monthly", priority: 0.6 },
   { path: "/about", changeFrequency: "monthly", priority: 0.5 },

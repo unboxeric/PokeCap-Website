@@ -131,7 +131,10 @@ export function StickyScenes({
       <div
         ref={rootRef}
         data-pinned={pinned ? "true" : "false"}
-        className={cn(pinned ? "relative grid grid-cols-2 gap-x-12 lg:gap-x-20" : "relative flex flex-col gap-14", className)}
+        className={cn(
+          pinned ? "relative grid grid-cols-2 gap-x-12 lg:gap-x-20" : "relative flex flex-col gap-14",
+          className,
+        )}
       >
         {stage ? (
           <div
@@ -147,10 +150,7 @@ export function StickyScenes({
           return (
             // `contents` removes this wrapper from the layout when pinned, so
             // the picture and the text can sit in different grid columns.
-            <div
-              key={scene.id}
-              className={pinned ? "contents" : "grid items-center gap-6 md:grid-cols-2 md:gap-12"}
-            >
+            <div key={scene.id} className={pinned ? "contents" : "grid items-center gap-6 md:grid-cols-2 md:gap-12"}>
               {scene.media ? (
                 <div
                   className={cn(
@@ -181,7 +181,7 @@ export function StickyScenes({
                   pinned
                     ? cn(
                         textColumn,
-                        "border-pine/20 data-[active=true]:border-teal flex min-h-[72svh] flex-col justify-center border-l-4 pl-6 transition-colors duration-300",
+                        "flex min-h-[72svh] flex-col justify-center border-l-4 border-pine/20 pl-6 transition-colors duration-300 data-[active=true]:border-teal",
                       )
                     : "w-full",
                   stepClassName,

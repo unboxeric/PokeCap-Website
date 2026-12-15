@@ -233,9 +233,11 @@ export function backingScale(
   cssHeight: number,
   devicePixelRatio: number,
   isPhone: boolean,
-  pixelBudget = 2_400_000,
+  pixelBudget = 1_000_000,
 ): number {
-  let scale = Math.min(Math.max(devicePixelRatio, 1), isPhone ? 1.5 : 2);
+  // The scene is all soft shapes, so it is drawn small and stretched: a
+  // quarter of the pixels costs a quarter of the time and looks the same.
+  let scale = Math.min(Math.max(devicePixelRatio, 1), isPhone ? 1 : 1.25);
   const pixels = cssWidth * cssHeight * scale * scale;
   if (pixels > pixelBudget) scale *= Math.sqrt(pixelBudget / pixels);
   return scale;

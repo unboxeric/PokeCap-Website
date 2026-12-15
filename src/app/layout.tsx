@@ -5,7 +5,6 @@ import { publicEnv } from "@/lib/env";
 import { AppProviders } from "@/components/providers/app-providers";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { LiquidGlassDefs } from "@/components/ui/glass";
 import { InteractiveBackground } from "@/components/motion/interactive-background";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import "./globals.css";
@@ -30,13 +29,10 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  openGraph: {
-    type: "website",
-    siteName: siteConfig.name,
-    title: `${siteConfig.name}: ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    locale: "en_CA",
-  },
+  // No title or description here: a page that sets none of its own would
+  // inherit them and share as if it were the home page. Pages build theirs
+  // with pageMetadata() (src/lib/seo/page-metadata.ts).
+  openGraph: { type: "website", siteName: siteConfig.name, locale: "en_CA" },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
 };
@@ -50,7 +46,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en-CA" className={`${display.variable} ${body.variable}`}>
       {/* `isolate` lets the background canvas (negative z-index) sit above the body's gradient but below the page. */}
       <body className="isolate flex min-h-dvh flex-col">
         <AppProviders>
@@ -63,7 +59,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter />
-          <LiquidGlassDefs />
           <InteractiveBackground />
         </AppProviders>
       </body>

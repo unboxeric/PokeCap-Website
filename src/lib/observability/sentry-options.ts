@@ -8,7 +8,7 @@
  */
 import type { BrowserOptions } from "@sentry/nextjs";
 import { publicEnv } from "@/lib/env";
-import { scrubBreadcrumb, scrubEvent, scrubLog } from "./scrub";
+import { scrubBreadcrumb, scrubEvent, scrubLog, scrubSpan } from "./scrub";
 
 type DataCollection = NonNullable<BrowserOptions["dataCollection"]>;
 
@@ -66,5 +66,6 @@ export function sharedSentryOptions() {
     beforeSend: scrubEvent,
     beforeBreadcrumb: scrubBreadcrumb,
     beforeSendLog: scrubLog,
+    beforeSendSpan: scrubSpan,
   };
 }

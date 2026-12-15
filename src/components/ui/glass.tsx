@@ -1,8 +1,7 @@
 /*
  * Liquid Glass surface.
  *
- * The inset rim and the SVG refraction filter are adapted from the glass
- * primitives in Kokonut UI (https://kokonutui.com), MIT License,
+ * The inset rim is adapted from the glass primitives in Kokonut UI (https://kokonutui.com), MIT License,
  * Copyright (c) 2025 kokonutUI. See THIRD_PARTY_NOTICES.md.
  */
 import type { ComponentProps, ElementType } from "react";
@@ -13,7 +12,7 @@ type GlassProps<T extends ElementType> = {
   as?: T;
   /** A clearer pane. Only for small decorative pieces over the page backdrop. */
   clear?: boolean;
-  /** Bend what is behind the glass (Chromium only). Keep it to small pieces. */
+  /** A brighter rim, for the small showpiece badge. (It used to bend the backdrop; that was removed for speed.) */
   refract?: boolean;
 } & Omit<ComponentProps<T>, "as">;
 
@@ -33,30 +32,5 @@ export function Glass<T extends ElementType = "div">({ as, clear, refract, class
       className={cn("sticker glass text-ink", clear && "glass-clear", refract && "glass-refract", className)}
       {...props}
     />
-  );
-}
-
-/**
- * The SVG filter behind `refract`. Rendered once, in the root layout.
- * It draws nothing itself.
- */
-export function LiquidGlassDefs() {
-  return (
-    <svg aria-hidden="true" focusable="false" className="pointer-events-none absolute size-0">
-      <defs>
-        <filter
-          id="pokecap-liquid-glass"
-          x="-20%"
-          y="-20%"
-          width="140%"
-          height="140%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="1" seed="4" result="noise" />
-          <feGaussianBlur in="noise" stdDeviation="2" result="softNoise" />
-          <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="26" xChannelSelector="R" yChannelSelector="B" />
-        </filter>
-      </defs>
-    </svg>
   );
 }
