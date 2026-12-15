@@ -7,10 +7,13 @@ import {
   CardsThreeIcon,
   ClockIcon,
   EnvelopeSimpleIcon,
+  MapPinIcon,
+  StorefrontIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { PuffText } from "@/components/brand/puff-text";
 import { ContactForm } from "@/components/forms/contact-form";
+import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@/config/site";
 import { socialProfiles } from "@/content/facts";
 import { serverFeatures } from "@/lib/env.server";
@@ -43,6 +46,12 @@ const shortcuts = [
     title: "Looking for us in person?",
     detail: "The vending schedule lists the shows where we have a table next.",
   },
+  {
+    href: "/buy",
+    Icon: StorefrontIcon,
+    title: "Want to buy cards?",
+    detail: "We sell in person at shows and meetups. Here is how it works.",
+  },
 ] as const;
 
 /** Pages that answer common questions, so people can skip the wait for a reply. */
@@ -70,10 +79,12 @@ export default function ContactPage() {
 
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
+      <Breadcrumbs trail={[{ label: "Contact", path: "/contact" }]} className="mb-4 sm:mb-6" />
       <header>
         <PuffText as="h1" text="Get in touch" animate className="display-lg" />
         <p className="lede mt-5">
-          Ask us about selling your cards, a show we are vending at, or anything else you would like to know. We reply{" "}
+          Ask us about selling your cards, buying from us, a show we are vending at or a meetup in{" "}
+          {siteConfig.location.city}. We reply{" "}
           {responseTime}.
         </p>
       </header>
@@ -82,7 +93,7 @@ export default function ContactPage() {
         <h2 id="contact-shortcuts-heading" className="visually-hidden">
           Quicker ways to get what you need
         </h2>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {shortcuts.map(({ href, Icon, title, detail }) => (
             <li key={href} className="flex">
               {/* The whole card is one link, so it is one big target and one stop for the Tab key. */}
@@ -141,6 +152,16 @@ export default function ContactPage() {
                   When we reply
                 </dt>
                 <dd className="pl-9">{sentenceCase(responseTime)}</dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-3 font-bold">
+                  <MapPinIcon aria-hidden="true" weight="duotone" className="size-6 shrink-0 text-teal-deep" />
+                  Where we are
+                </dt>
+                <dd className="pl-9">
+                  {siteConfig.location.city}, {siteConfig.location.region}. There is no shop to visit; we meet at shows
+                  and arranged meetups.
+                </dd>
               </div>
               {socials.length > 0 ? (
                 <div>

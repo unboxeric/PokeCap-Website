@@ -1,5 +1,6 @@
 import { CONDITION_ORDER, conditionSummaries } from "@/lib/cards/conditions";
 import { conditionLabels } from "@/lib/cards/types";
+import { siteConfig } from "@/config/site";
 import { emailLink, facts, joinWithOr } from "./facts";
 import { blocksToPlainText, link, list, p, steps, strong, type Block, type Line } from "./rich-text";
 
@@ -33,6 +34,11 @@ export interface FaqGroup {
 const SELL = "/sell";
 const SCHEDULE = "/schedule";
 const GUIDE = "/condition-guide";
+const BUY = "/buy";
+
+/** Where PokeCap is based and meets people, from src/config/site.ts. */
+const { city, region } = siteConfig.location;
+const { meetupArea } = siteConfig.inPerson;
 
 /* ----------------------- answers that depend on the config ----------------------- */
 
@@ -84,9 +90,11 @@ const postageLine: Line =
 
 const inPersonAnswer: Block[] = [
   p(
-    "Yes. As well as taking requests through the form, we buy cards face to face at our table at shows. The ",
+    "Yes. As well as taking requests through the form, we buy cards face to face at our table at shows and at meetups we arrange in ",
+    meetupArea,
+    ". The ",
     link("vending schedule", SCHEDULE),
-    " lists where we will be next.",
+    " lists where our table will be next.",
   ),
   ...(facts.inPerson ? [p(strong("Where we meet people: "), facts.inPerson)] : []),
   p(
@@ -270,12 +278,43 @@ export const faqGroups: readonly FaqGroup[] = [
   },
   {
     id: "shows",
-    title: "Finding us at a show",
+    title: "Meeting us in person",
     items: [
+      {
+        id: "where-based",
+        question: "Where are you based?",
+        answer: [
+          p(
+            `In ${city}, ${region}. There is no shop to visit: we meet people at our table at card shows and at meetups we arrange in ${meetupArea}.`,
+          ),
+        ],
+      },
       {
         id: "sell-in-person",
         question: "Can I sell to you in person?",
         answer: inPersonAnswer,
+      },
+      {
+        id: "meet-in-ottawa",
+        question: `Can we meet in ${city} instead of at a show?`,
+        answer: [
+          p(
+            `Yes. We arrange meetups in ${meetupArea}. `,
+            link("Send the form", SELL),
+            " or ",
+            link("a message", "/contact"),
+            " with what you have, and we will agree a time and place with you by email.",
+          ),
+        ],
+      },
+      {
+        id: "outside-ottawa",
+        question: `Do you buy from people outside ${city}?`,
+        answer: [
+          p(
+            `Yes. We deal with collectors in ${facts.serviceArea}. If we cannot meet in person, we agree by email how your cards get to us.`,
+          ),
+        ],
       },
       {
         id: "where-next",
@@ -296,9 +335,13 @@ export const faqGroups: readonly FaqGroup[] = [
         question: "Can I buy cards from you?",
         answer: [
           p(
-            "Not through this website. There is no shop here: no listings, no prices and no checkout. We sell from our table at shows, so come and see us there. The ",
+            "Yes, in person. We sell cards at our table at shows and at meetups we arrange in ",
+            meetupArea,
+            ". Not through this website, though: there is no shop here, so no listings, no prices and no checkout. ",
+            link("Buying from us", BUY),
+            " explains how it works, and the ",
             link("vending schedule", SCHEDULE),
-            " shows where.",
+            " shows where our table is next.",
           ),
         ],
       },

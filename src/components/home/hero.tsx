@@ -1,23 +1,25 @@
+import Link from "next/link";
 import { PuffText } from "@/components/brand/puff-text";
 import { Magnetic } from "@/components/motion/magnetic";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
-import type { CardArtData } from "@/lib/cards/types";
+import type { CardExample } from "@/data/card-examples";
 import { BottleCap } from "./bottle-cap";
 import { CardFan } from "./card-fan";
 import { HeroBadge } from "./hero-badge";
 import type { NextShowBadge } from "./next-show-badge";
 
 interface HeroProps {
-  /** Decorative cards for the fanned hand. */
-  cards: readonly CardArtData[];
+  /** Real card photos for the fanned hand (decoration; the first lands in the middle). */
+  cards: readonly CardExample[];
   /** The next date on the schedule, or null when there is none. */
   nextShow: NextShowBadge | null;
 }
 
 /**
  * Top of the home page: what PokeCap is, the two things a visitor can do,
- * and a hand of drawn cards with a glass badge over it. The headline and the
+ * a quiet link for people who want to buy, and a hand of real card photos
+ * with a glass badge over it. The headline and the
  * sentence under it come straight from src/config/site.ts (tagline and
  * description).
  */
@@ -42,9 +44,14 @@ export function Hero({ cards, nextShow }: HeroProps) {
               </ButtonLink>
             </Magnetic>
             <ButtonLink href="/schedule" tone="paper" size="lg">
-              Vending schedule
+              Show schedule
             </ButtonLink>
           </div>
+          <p className="mt-4">
+            <Link href="/buy" className="link inline-flex min-h-11 items-center">
+              Buy from us in person
+            </Link>
+          </p>
         </div>
 
         <div className="relative mx-auto w-full max-w-[34rem] lg:max-w-none">

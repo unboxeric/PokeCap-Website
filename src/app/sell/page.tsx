@@ -2,13 +2,22 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CardsThreeIcon, MedalIcon, PackageIcon, SquaresFourIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  CalendarDotsIcon,
+  CardsThreeIcon,
+  HandshakeIcon,
+  MedalIcon,
+  PackageIcon,
+  SquaresFourIcon,
+} from "@phosphor-icons/react/dist/ssr";
 import { PuffText } from "@/components/brand/puff-text";
 import { JumpLink } from "@/components/forms/jump-link";
 import { SellForm } from "@/components/forms/sell-form";
+import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { facts, joinWithOr } from "@/content/facts";
+import { guide, guidePath } from "@/content/guides/registry";
 import { serverFeatures } from "@/lib/env.server";
 
 export const metadata: Metadata = pageMetadata({
@@ -59,8 +68,8 @@ const steps: readonly { title: string; body: ReactNode }[] = [
     title: "We sort out payment and handover",
     body: (
       <>
-        We agree with you by email how the cards get to us and how you are paid. Or we do both face to face at a show:
-        the{" "}
+        We agree with you by email how the cards get to us and how you are paid. Or we do both face to face, at a show
+        or a meetup in {siteConfig.inPerson.meetupArea}: the{" "}
         <Link href="/schedule" className="link">
           vending schedule
         </Link>{" "}
@@ -90,6 +99,27 @@ const buying = [
     Icon: SquaresFourIcon,
     title: "Whole collections",
     body: "Binders, boxes and mixed lots. You do not need to list every card.",
+  },
+] as const;
+
+/** The guides most useful before selling. Titles come from the guide list, so they never drift. */
+const sellerGuides = ["old-pokemon-cards", "valuable-pokemon-cards", "where-to-sell-pokemon-cards"].map(guide);
+
+/** The two ways to meet in person (owner confirmed in src/config/site.ts). */
+const inPersonWays = [
+  {
+    Icon: CalendarDotsIcon,
+    title: "At our table at a show",
+    body: "Bring your cards to any show on the schedule and we can look through them together at the table.",
+    href: "/schedule",
+    label: "See the show schedule",
+  },
+  {
+    Icon: HandshakeIcon,
+    title: "At a meetup we arrange",
+    body: `Send the form below with what you have, and we will agree a time and place in ${siteConfig.inPerson.meetupArea} by email.`,
+    href: "#sell-form",
+    label: "Start with the form",
   },
 ] as const;
 
@@ -130,6 +160,7 @@ function goodToKnow(): { term: string; detail: string }[] {
 export default function SellPage() {
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
+      <Breadcrumbs trail={[{ label: "Sell us your cards", path: "/sell" }]} className="mb-4 sm:mb-6" />
       <header>
         <PuffText as="h1" text="Sell your Pokémon cards in Ottawa" animate className="display-lg" />
         <p className="lede mt-5">
@@ -191,6 +222,35 @@ export default function SellPage() {
         </ul>
       </section>
 
+      <section id="in-person" aria-labelledby="sell-in-person-heading" className="mt-16 scroll-mt-28">
+        <h2 id="sell-in-person-heading" className="display-md">
+          Selling in person in {siteConfig.location.city}
+        </h2>
+        <p className="prose-measure mt-3">
+          We are based in {siteConfig.location.city}, {siteConfig.location.region}. There is no shop to visit, so we
+          meet people face to face instead.
+        </p>
+        <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {inPersonWays.map(({ Icon, title, body, href, label }) => (
+            <li key={title} className="sticker sticker-flat flex flex-col items-start bg-foam p-5 sm:p-6">
+              <Icon aria-hidden="true" weight="duotone" className="size-9 text-teal-deep" />
+              <h3 className="display-sm mt-3">{title}</h3>
+              <p className="mt-1 mb-3 text-ink-soft">{body}</p>
+              {/* A plain <a> for the jump to the form on this page; Link for another page. */}
+              {href.startsWith("#") ? (
+                <a href={href} className="link mt-auto inline-flex min-h-11 items-center">
+                  {label}
+                </a>
+              ) : (
+                <Link href={href} className="link mt-auto inline-flex min-h-11 items-center">
+                  {label}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <div className="mt-16 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
         <section id="sell-form" aria-labelledby="sell-form-heading" className="sticker scroll-mt-28 p-5 sm:p-8">
           {/* tabIndex -1: "Start your request" at the top of the page moves keyboard focus here. */}
@@ -243,6 +303,14 @@ export default function SellPage() {
                   The words we use for the state a card is in, so you can describe yours.
                 </p>
               </li>
+              {sellerGuides.map((entry) => (
+                <li key={entry.slug}>
+                  <Link href={guidePath(entry.slug)} className="link inline-flex min-h-11 items-center">
+                    {entry.heading}
+                  </Link>
+                  <p className="text-[0.95rem] text-ink-soft">{entry.summary}</p>
+                </li>
+              ))}
               <li>
                 <Link href="/faq" className="link inline-flex min-h-11 items-center">
                   Common questions

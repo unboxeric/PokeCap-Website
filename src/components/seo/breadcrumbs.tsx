@@ -29,8 +29,11 @@ export function Breadcrumbs({ trail, className }: { trail: readonly Crumb[]; cla
                   </span>
                 ) : (
                   <>
-                    {/* Tall enough to tap comfortably. */}
-                    <Link href={crumb.path} className="link inline-flex min-h-11 items-center">
+                    {/* Tall enough to tap comfortably; the short "Home" link is also made 44px wide. */}
+                    <Link
+                      href={crumb.path}
+                      className={cn("link inline-flex min-h-11 items-center", index === 0 && "min-w-11 justify-center")}
+                    >
                       {crumb.label}
                     </Link>
                     <CaretRightIcon aria-hidden="true" className="size-3.5 shrink-0" weight="bold" />

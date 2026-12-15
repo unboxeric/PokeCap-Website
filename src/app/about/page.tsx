@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import Link from "next/link";
 import {
@@ -13,6 +14,8 @@ import type { Icon } from "@phosphor-icons/react";
 import { CardArt } from "@/components/cards/card-art";
 import { HoloCard } from "@/components/cards/holo-card";
 import { ContentPage, ContentSection, TrademarkNotice, type RelatedLink } from "@/components/content/content-page";
+import { creditLine, safeSourceUrl } from "@/components/motion/media-source";
+import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink, type ButtonTone } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import {
@@ -24,6 +27,8 @@ import {
   type AboutPromise,
 } from "@/content/about";
 import { socialProfiles } from "@/content/facts";
+import { cardAlt, cardExamples } from "@/data/card-examples";
+import { photos, videos, type MediaCredit } from "@/data/media";
 import type { CardArtData } from "@/lib/cards/types";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +43,20 @@ export const metadata: Metadata = pageMetadata({
 const related: readonly RelatedLink[] = [
   { href: "/sell", label: "Sell us your cards", detail: "Tell us what you have and we will reply by email." },
   { href: "/schedule", label: "Vending schedule", detail: "The shows and markets where we have a table next." },
-  { href: "/faq", label: "Questions", detail: "Quick answers about selling, offers and meeting us." },
+  { href: "/buy", label: "Buy from us", detail: "How to buy cards from us in person in Ottawa." },
+];
+
+/**
+ * The real card photos sit well below the fold, so their script (tilt, foil,
+ * lightbox) is split into its own chunk. The cards are still drawn on the
+ * server, so nothing shifts while it loads.
+ */
+const CardShowcase = dynamic(() => import("@/components/motion/card-showcase").then((mod) => mod.CardShowcase));
+
+/** Every photo and clip from the media list, for the credits. Empty until media is added. */
+const mediaCredits: readonly { id: string; kind: "Photo" | "Video"; credit: MediaCredit }[] = [
+  ...photos.map((item) => ({ id: item.id, kind: "Photo" as const, credit: item.credit })),
+  ...videos.map((item) => ({ id: item.id, kind: "Video" as const, credit: item.credit })),
 ];
 
 const activityStyle: Record<AboutActivity["id"], { Icon: Icon; tone: ButtonTone; surface: string }> = {
@@ -83,8 +101,9 @@ export default function AboutPage() {
   return (
     <ContentPage
       title={`About ${siteConfig.name}`}
-      lede={`${siteConfig.name} buys Pokémon cards and collections, and sets up a table at card shows. We deal with collectors in ${siteConfig.serviceArea}.`}
+      lede={`${siteConfig.name} is based in ${siteConfig.location.city}. We buy Pokémon cards and collections, and sell in person at card shows and at meetups in ${siteConfig.inPerson.meetupArea}. We deal with collectors in ${siteConfig.serviceArea}.`}
       art={<CardFan />}
+      breadcrumbs={<Breadcrumbs trail={[{ label: "About", path: "/about" }]} />}
       related={related}
     >
       <ContentSection id="what-we-do" title="What we do" measure={false}>
@@ -105,8 +124,20 @@ export default function AboutPage() {
         </ul>
         <p className="prose-measure">
           This website is not a shop. Nothing is listed, priced or paid for here. If you would like to buy cards from
-          us, come and see us at a show.
+          us, come and see us at a show or arrange a meetup: read{" "}
+          <Link href="/buy" className="link">
+            how buying from us works
+          </Link>
+          . We are based in {siteConfig.location.city}, with no shop to visit.
         </p>
+      </ContentSection>
+
+      <ContentSection id="cards-we-like" title="Cards we like to see" measure={false}>
+        <p className="prose-measure">
+          A few real cards of the kind we are always glad to be shown, from modern special art to vintage Gold Stars.
+          They are examples, not stock: nothing here is for sale. Pick one to see it larger.
+        </p>
+        <CardShowcase layout="grid" label="Examples of cards we like to buy" />
       </ContentSection>
 
       <ContentSection id="how-it-works" title="How selling to us works" measure={false}>
@@ -181,6 +212,41 @@ export default function AboutPage() {
           it has no connection to them.
         </p>
         <TrademarkNotice />
+      </ContentSection>
+
+      <ContentSection id="credits" title="Photo credits">
+        <p>
+          The card photos on this site show cards that are © their owners (The Pokémon Company, Nintendo, Creatures and
+          GAME FREAK). They appear only as examples of cards we buy. {siteConfig.name} is not affiliated with any of
+          them.
+        </p>
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-ink-soft">
+          {cardExamples.map((card) => (
+            <li key={card.id}>{cardAlt(card)}</li>
+          ))}
+        </ul>
+        {mediaCredits.length > 0 ? (
+          <>
+            <p>The scenery photos and video clips are public domain or CC0. Thank you to the people who shared them.</p>
+            <ul className="flex flex-col gap-2">
+              {mediaCredits.map(({ id, kind, credit }) => {
+                const href = safeSourceUrl(credit.sourceUrl);
+                return (
+                  <li key={id}>
+                    {href ? (
+                      <a className="link [overflow-wrap:anywhere]" href={href} rel="noopener noreferrer" target="_blank">
+                        {credit.title}. {creditLine(credit, kind)}
+                        <span className="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                    ) : (
+                      `${credit.title}. ${creditLine(credit, kind)}`
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : null}
       </ContentSection>
 
       <ContentSection id="say-hello" title="Say hello">

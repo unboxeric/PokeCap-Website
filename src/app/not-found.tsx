@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { PuffText } from "@/components/brand/puff-text";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
+import { cardExamples } from "@/data/card-examples";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -10,8 +12,13 @@ export const metadata: Metadata = {
 };
 
 /** The other ways back in, for people who were not looking for the home page or the sell form. */
+/** A real card (Gengar ex, a ghost) peeks out of the binder where the page should be. Decoration only. */
+const peekingCard = cardExamples.find((card) => card.id === "gengar-ex-firered-leafgreen") ?? cardExamples[0];
+
 const otherPlaces = [
+  { href: "/buy", label: "Buy from us" },
   { href: "/schedule", label: "Vending schedule" },
+  { href: "/guides", label: "Guides" },
   { href: "/contact", label: "Contact" },
   { href: "/faq", label: "Questions" },
   { href: "/condition-guide", label: "Condition guide" },
@@ -28,13 +35,25 @@ export default function NotFound() {
       <div className="sticker mx-auto flex max-w-2xl flex-col items-center px-6 py-12 text-center sm:px-10">
         {/* An empty binder pocket where the page should have been: decoration only. */}
         <div aria-hidden="true" className="relative mb-8 h-40 w-64">
-          {[-16, 16].map((tilt) => (
+          <div
+            className="absolute top-3 left-1/2 aspect-[63/88] w-24 origin-bottom rounded-[0.6rem] border-[2.5px] border-dashed border-pine/45 bg-white/60"
+            style={{ transform: "translateX(-50%) rotate(-16deg) translateX(-54px)" }}
+          />
+          {peekingCard ? (
             <div
-              key={tilt}
-              className="absolute top-3 left-1/2 aspect-[63/88] w-24 origin-bottom rounded-[0.6rem] border-[2.5px] border-dashed border-pine/45 bg-white/60"
-              style={{ transform: `translateX(-50%) rotate(${tilt}deg) translateX(${tilt * 3.4}px)` }}
-            />
-          ))}
+              className="absolute top-3 left-1/2 aspect-[63/88] w-24 origin-bottom overflow-hidden rounded-[0.6rem] border-[length:var(--outline-width)] border-pine shadow-sticker-sm"
+              style={{ transform: "translateX(-50%) rotate(16deg) translateX(54px)" }}
+            >
+              <Image
+                src={peekingCard.src}
+                width={peekingCard.width}
+                height={peekingCard.height}
+                alt=""
+                sizes="96px"
+                className="size-full object-cover"
+              />
+            </div>
+          ) : null}
           <div className="absolute top-0 left-1/2 flex aspect-[63/88] w-28 -translate-x-1/2 items-center justify-center rounded-[0.7rem] border-[length:var(--outline-width)] border-pine bg-foam shadow-sticker-sm">
             <span className="puff text-5xl">
               <span className="puff-letter [--puff-fill:var(--color-caramel)]">?</span>

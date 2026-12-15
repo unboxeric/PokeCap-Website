@@ -4,6 +4,7 @@ import { ContentPage, ContentSection, type RelatedLink } from "@/components/cont
 import { FaqAccordion, type FaqAccordionGroup } from "@/components/content/faq-accordion";
 import { JsonLd } from "@/components/content/json-ld";
 import { Prose } from "@/components/content/prose";
+import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { faqGroups, faqJsonLd } from "@/content/faq";
@@ -33,16 +34,17 @@ const related: readonly RelatedLink[] = [
     label: "Condition guide",
     detail: "How to check your cards and describe their condition.",
   },
-  { href: "/schedule", label: "Vending schedule", detail: "The shows and markets where we have a table next." },
+  { href: "/buy", label: "Buy from us", detail: "How to buy cards from us in person, at a show or a meetup." },
 ];
 
 export default function FaqPage() {
   return (
     <ContentPage
       title="Questions and answers"
-      lede="The things people ask before they sell cards to us or come to find us at a show. Pick a question to see its answer."
+      lede={`The things people ask before they sell cards to us, or before they meet us at a show or a meetup in ${siteConfig.location.city}. Pick a question to see its answer.`}
       toc={faqGroups.map(({ id, title }) => ({ id, title }))}
       related={related}
+      breadcrumbs={<Breadcrumbs trail={[{ label: "Questions", path: "/faq" }]} />}
     >
       <FaqAccordion groups={groups} />
 

@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import { facts } from "./facts";
 
 /**
@@ -46,8 +47,8 @@ export const aboutActivities: readonly AboutActivity[] = [
   },
   {
     id: "vending",
-    title: "We set up at card shows",
-    body: "You will find us behind a table at card shows and markets. The schedule lists where we are next, with the dates, the hours and the venue.",
+    title: `We sell in person in ${siteConfig.location.city}`,
+    body: `You will find us behind a table at card shows, and we arrange meetups in ${siteConfig.inPerson.meetupArea}. We sell cards in person only, never through this website. The schedule lists where our table is next.`,
     // Kept short: the button must fit a 320px wide phone without wrapping.
     link: { label: "See the schedule", href: "/schedule" },
   },

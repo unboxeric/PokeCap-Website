@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { CardArt } from "@/components/cards/card-art";
 import { CheckFigure } from "@/components/content/check-figure";
 import { ContentPage, ContentSection, type RelatedLink, type TocEntry } from "@/components/content/content-page";
 import { WornCard } from "@/components/content/worn-card";
+import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
 import { siteConfig } from "@/config/site";
@@ -18,6 +20,7 @@ import {
   slabFacts,
   type ConditionDetail,
 } from "@/content/condition-guide";
+import { cardAlt, cardExamples } from "@/data/card-examples";
 import type { CardCondition } from "@/lib/cards/types";
 
 export const metadata: Metadata = pageMetadata({
@@ -152,6 +155,9 @@ function GradeDetail({ grade }: { grade: ConditionDetail }) {
   );
 }
 
+/** One real card beside the drawn figure, so the four places to look can be found on the real thing. */
+const realCard = cardExamples.find((card) => card.id === "umbreon-vmax-evolving-skies") ?? cardExamples[0];
+
 export default function ConditionGuidePage() {
   return (
     <ContentPage
@@ -159,6 +165,7 @@ export default function ConditionGuidePage() {
       lede={`Condition is one of the things an offer from ${siteConfig.name} depends on most. This guide shows how to check your own cards and how to describe what you find.`}
       toc={toc}
       related={related}
+      breadcrumbs={<Breadcrumbs trail={[{ label: "Condition guide", path: "/condition-guide" }]} />}
     >
       <ContentSection id="scale" title="The five grades at a glance" measure={false} className="max-w-3xl">
         <p className="prose-measure">
@@ -174,7 +181,24 @@ export default function ConditionGuidePage() {
           numbers on the picture show where to look.
         </p>
         <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 sm:grid-cols-[12rem_minmax(0,1fr)]">
-          <CheckFigure className="mx-auto w-44 sm:mt-2 sm:w-full" />
+          <div className="flex items-start justify-center gap-4 sm:flex-col sm:items-stretch sm:gap-6">
+            <CheckFigure className="w-40 shrink-0 sm:mt-2 sm:w-full" />
+            {realCard ? (
+              <figure className="w-32 shrink-0 sm:w-full sm:px-3.5">
+                <Image
+                  src={realCard.src}
+                  width={realCard.width}
+                  height={realCard.height}
+                  alt={cardAlt(realCard)}
+                  sizes="(min-width: 640px) 10rem, 8rem"
+                  className="h-auto w-full rounded-[0.6rem] border-[length:var(--outline-width)] border-pine shadow-sticker-sm"
+                />
+                <figcaption className="mt-2 text-[0.9rem] leading-snug text-ink-soft">
+                  A real card. Check the same four places on yours.
+                </figcaption>
+              </figure>
+            ) : null}
+          </div>
           {/* role="list" keeps the list announced as a list in Safari once the default numbers are styled away. */}
           <ol role="list" className="flex flex-col gap-5">
             {checkSteps.map((step, index) => (
