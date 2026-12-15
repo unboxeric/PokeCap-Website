@@ -1,0 +1,693 @@
+@import "tailwindcss";
+
+/*
+ * PokeCap design tokens.
+ * Every colour below is sampled from (or derived from) the PokeCap logo:
+ * a sky-to-butter gradient, puffy aqua / caramel / teal letters and
+ * thick cocoa and pine outlines. Keep new colours inside this family.
+ */
+@theme {
+  /* Page backdrop (the logo's gradient) */
+  --color-sky: #d4eefb;
+  --color-mist: #e6f7f1;
+  --color-butter: #fff3bf;
+
+  /* Letter fills */
+  --color-aqua: #a6f4fb;
+  --color-bluebell: #82d7fe;
+  --color-lagoon: #25b6d3;
+  --color-teal: #019796;
+  --color-teal-deep: #017574;
+  --color-caramel: #cdab72;
+  --color-caramel-deep: #8a6a36;
+
+  /* Outlines and ink */
+  --color-pine: #1f5c5c;
+  --color-ink: #123b3b;
+  --color-ink-soft: #3a5f5e;
+  --color-cocoa: #7a4f3d;
+
+  /* Surfaces */
+  --color-paper: #fffdf4;
+  --color-cream: #fff8dc;
+  --color-foam: #f1fbfd;
+
+  /* Feedback */
+  --color-berry: #b3324b;
+  --color-berry-soft: #fde4e8;
+  --color-leaf: #1c7a4c;
+  --color-leaf-soft: #dcf5e6;
+
+  --font-display: var(--font-dynapuff), "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+
+  --radius-cap: 999px;
+  --radius-sticker: 1.375rem;
+  --radius-card: 4.75% / 3.5%;
+
+  --shadow-sticker: 4px 5px 0 0 var(--color-pine);
+  --shadow-sticker-sm: 2px 3px 0 0 var(--color-pine);
+  --shadow-sticker-cocoa: 4px 5px 0 0 var(--color-cocoa);
+  --shadow-float: 0 18px 40px -18px rgb(18 59 59 / 0.45);
+
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-letter-pop: letter-pop 0.7s var(--ease-pop) both;
+  --animate-deal-in: deal-in 0.9s var(--ease-settle) both;
+  --animate-bob: bob 6s ease-in-out infinite;
+  --animate-ticker: ticker 38s linear infinite;
+  --animate-foil-idle: foil-idle 7s ease-in-out infinite;
+
+  @keyframes letter-pop {
+    0% {
+      opacity: 0;
+      transform: translateY(0.6em) scale(0.6) rotate(-8deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(var(--letter-tilt, 0deg));
+    }
+  }
+  @keyframes deal-in {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 40%, 0) rotate(0deg) scale(0.8);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(var(--fan-x, 0), var(--fan-y, 0), 0) rotate(var(--fan-rotate, 0deg)) scale(1);
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes foil-idle {
+    0%,
+    100% {
+      --mx: 30%;
+      --my: 25%;
+    }
+    50% {
+      --mx: 70%;
+      --my: 65%;
+    }
+  }
+}
+
+@property --mx {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --my {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --header-height: 4.5rem;
+    --outline-width: 2.5px;
+    accent-color: var(--color-teal);
+  }
+
+  html {
+    background-color: var(--color-mist);
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    background:
+      radial-gradient(120% 90% at 0% 0%, var(--color-sky) 0%, transparent 60%),
+      radial-gradient(120% 90% at 100% 100%, var(--color-butter) 0%, transparent 62%), var(--color-mist);
+    background-attachment: fixed;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--color-ink);
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 0.09em;
+  }
+
+  /* One focus treatment everywhere: a thick pine ring with a paper gap. */
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+
+  ::selection {
+    background: var(--color-bluebell);
+    color: var(--color-ink);
+  }
+
+  /* Tabular figures wherever money or counts line up. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* iOS zooms inputs below 16px; never go smaller. */
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 16px);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  /* Layout ---------------------------------------------------------------- */
+  .shell {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+
+  .prose-measure {
+    max-width: 68ch;
+  }
+
+  /* Type ------------------------------------------------------------------ */
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.75rem, 7.2vw + 0.5rem, 6.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+  }
+  .display-lg {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 4vw + 0.75rem, 3.75rem);
+    line-height: 1;
+  }
+  .display-md {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 2vw + 0.9rem, 2.4rem);
+    line-height: 1.08;
+  }
+  .display-sm {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.2rem, 0.6vw + 1.05rem, 1.45rem);
+    line-height: 1.15;
+  }
+  .lede {
+    font-size: clamp(1.1rem, 0.5vw + 1rem, 1.3rem);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    max-width: 58ch;
+  }
+
+  /* Puffy lettering: outlined, glossy, like the logo. Apply to a heading and
+     wrap each letter in <span class="puff-letter" style="--puff-fill: ..."> */
+  .puff {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.045em;
+  }
+  .puff-letter {
+    display: inline-block;
+    color: var(--puff-fill, var(--color-aqua));
+    -webkit-text-stroke: 0.11em var(--puff-stroke, var(--color-cocoa));
+    paint-order: stroke fill;
+    text-shadow: 0.03em 0.05em 0 var(--puff-stroke, var(--color-cocoa));
+    transform: rotate(var(--letter-tilt, 0deg));
+  }
+
+  /* Sticker surface: paper fill, thick outline, hard offset shadow. --------- */
+  .sticker {
+    background: var(--color-paper);
+    border: var(--outline-width) solid var(--color-pine);
+    border-radius: var(--radius-sticker);
+    box-shadow: var(--shadow-sticker);
+  }
+  .sticker-cocoa {
+    border-color: var(--color-cocoa);
+    box-shadow: var(--shadow-sticker-cocoa);
+  }
+  .sticker-flat {
+    box-shadow: none;
+  }
+
+  /* Cap button: the pill-shaped "cap" with a gloss streak. ------------------ */
+  .cap {
+    --cap-fill: var(--color-aqua);
+    --cap-ink: var(--color-ink);
+    --cap-edge: var(--color-pine);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0.6rem 1.4rem;
+    border: var(--outline-width) solid var(--cap-edge);
+    border-radius: var(--radius-cap);
+    background: var(--cap-fill);
+    color: var(--cap-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 4px 0 0 var(--cap-edge);
+    transition:
+      transform 0.14s var(--ease-settle),
+      box-shadow 0.14s var(--ease-settle),
+      filter 0.14s linear;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .cap::before {
+    /* gloss streak, as on the logo letters */
+    content: "";
+    position: absolute;
+    top: 0.32rem;
+    left: 0.85rem;
+    width: 1.15rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.75);
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
+  .cap:hover {
+    filter: brightness(1.04) saturate(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 0 var(--cap-edge);
+  }
+  .cap:active,
+  .cap[data-pressed="true"] {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 0 var(--cap-edge);
+  }
+  .cap:disabled,
+  .cap[aria-disabled="true"] {
+    cursor: not-allowed;
+    filter: grayscale(0.55) opacity(0.7);
+    transform: none;
+    box-shadow: 0 4px 0 0 var(--cap-edge);
+  }
+  .cap-lagoon {
+    --cap-fill: var(--color-lagoon);
+  }
+  .cap-teal {
+    --cap-fill: var(--color-teal-deep);
+    --cap-ink: #ffffff;
+  }
+  .cap-caramel {
+    --cap-fill: var(--color-caramel);
+    --cap-edge: var(--color-cocoa);
+  }
+  .cap-paper {
+    --cap-fill: var(--color-paper);
+  }
+  .cap-berry {
+    --cap-fill: var(--color-berry);
+    --cap-ink: #ffffff;
+    --cap-edge: #5e1424;
+  }
+  .cap-sm {
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    font-size: 0.94rem;
+  }
+  .cap-lg {
+    min-height: 3.5rem;
+    padding: 0.85rem 1.9rem;
+    font-size: 1.15rem;
+  }
+  .cap-icon {
+    width: 2.875rem;
+    padding: 0;
+  }
+  .cap-icon::before {
+    left: 0.6rem;
+    width: 0.8rem;
+  }
+
+  /* Quiet text link with a marker-style underline. ------------------------- */
+  .link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-lagoon);
+    text-decoration-thickness: 0.14em;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.15s linear;
+  }
+  .link:hover {
+    text-decoration-color: var(--color-ink);
+  }
+
+  /* Chips: condition grades, rarity, stock. -------------------------------- */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.14rem 0.6rem;
+    border: 2px solid var(--color-pine);
+    border-radius: var(--radius-cap);
+    background: var(--color-paper);
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .chip-aqua {
+    background: var(--color-aqua);
+  }
+  .chip-butter {
+    background: var(--color-butter);
+  }
+  .chip-caramel {
+    background: var(--color-caramel);
+    border-color: var(--color-cocoa);
+  }
+  .chip-leaf {
+    background: var(--color-leaf-soft);
+    border-color: var(--color-leaf);
+    color: #0f4f30;
+  }
+  .chip-berry {
+    background: var(--color-berry-soft);
+    border-color: var(--color-berry);
+    color: #7c1c30;
+  }
+
+  /* Price tag: a little die-cut sticker. ----------------------------------- */
+  .price-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.15rem;
+    padding: 0.2rem 0.75rem 0.25rem;
+    border: var(--outline-width) solid var(--color-cocoa);
+    border-radius: 0.9rem 0.9rem 0.9rem 0.25rem;
+    background: var(--color-butter);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    box-shadow: 2px 3px 0 0 var(--color-cocoa);
+  }
+
+  /* Form controls ---------------------------------------------------------- */
+  .field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .field-hint {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+  }
+  .field-error {
+    margin-top: 0.3rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-berry);
+  }
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0.95rem;
+    border: var(--outline-width) solid var(--color-pine);
+    border-radius: 0.95rem;
+    background: var(--color-paper);
+    box-shadow: inset 0 2px 0 0 rgb(18 59 59 / 0.07);
+    transition:
+      border-color 0.12s linear,
+      box-shadow 0.12s linear;
+  }
+  .input::placeholder {
+    color: #5c7b7a;
+    opacity: 1;
+  }
+  .input:hover {
+    border-color: var(--color-ink);
+  }
+  .input:focus-visible {
+    outline: 3px solid var(--color-lagoon);
+    outline-offset: 2px;
+    border-radius: 0.95rem;
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-berry);
+    background: #fff7f8;
+  }
+  textarea.input {
+    min-height: 8rem;
+    resize: vertical;
+  }
+  select.input {
+    appearance: none;
+    padding-right: 2.6rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23123b3b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+  }
+
+  /* Booster-pack crimp: the zig-zag edge of a sealed pack. ------------------ */
+  .crimp-top {
+    --crimp: 14px;
+    --crimp-teeth: conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 0 / calc(var(--crimp) * 2)
+      var(--crimp) repeat-x;
+    --crimp-body: linear-gradient(#000 0 0) 0 calc(var(--crimp) - 0.5px) / 100% calc(100% - var(--crimp) + 0.5px)
+      no-repeat;
+    -webkit-mask: var(--crimp-teeth), var(--crimp-body);
+    mask: var(--crimp-teeth), var(--crimp-body);
+    padding-top: var(--crimp);
+  }
+
+  /* Trading card ----------------------------------------------------------- */
+  .tcg-card {
+    position: relative;
+    aspect-ratio: 63 / 88;
+    border-radius: var(--radius-card);
+    isolation: isolate;
+  }
+
+  /* Holographic foil. Pointer position arrives as --mx / --my (0-100%). */
+  .holo {
+    --mx: 50%;
+    --my: 50%;
+    --rx: 0deg;
+    --ry: 0deg;
+    --foil-opacity: 0;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.45s var(--ease-settle);
+    will-change: transform;
+  }
+  .holo[data-active="true"] {
+    --foil-opacity: 1;
+    transition: transform 0.08s linear;
+  }
+  .holo-foil,
+  .holo-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--foil-opacity);
+    transition: opacity 0.4s linear;
+  }
+  .holo-foil {
+    background-image:
+      repeating-linear-gradient(
+        115deg,
+        rgb(255 119 168 / 0.55) 0%,
+        rgb(255 230 120 / 0.55) 9%,
+        rgb(120 255 214 / 0.55) 18%,
+        rgb(120 190 255 / 0.55) 27%,
+        rgb(200 140 255 / 0.55) 36%,
+        rgb(255 119 168 / 0.55) 45%
+      ),
+      repeating-linear-gradient(-28deg, rgb(255 255 255 / 0) 0 7px, rgb(255 255 255 / 0.22) 7px 9px);
+    background-size:
+      220% 220%,
+      100% 100%;
+    background-position:
+      var(--mx) var(--my),
+      0 0;
+    mix-blend-mode: color-dodge;
+    filter: saturate(1.2) brightness(0.9);
+  }
+  .holo-glare {
+    background: radial-gradient(
+      farthest-corner circle at var(--mx) var(--my),
+      rgb(255 255 255 / 0.75) 0%,
+      rgb(255 255 255 / 0.25) 22%,
+      rgb(0 0 0 / 0.18) 90%
+    );
+    mix-blend-mode: overlay;
+  }
+  .holo[data-idle="true"] {
+    --foil-opacity: 0.55;
+    animation: var(--animate-foil-idle);
+  }
+
+  /* Binder-pocket shine on product tiles */
+  .sleeve {
+    position: relative;
+  }
+  .sleeve::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      125deg,
+      rgb(255 255 255 / 0.5) 0%,
+      rgb(255 255 255 / 0) 22%,
+      rgb(255 255 255 / 0) 70%,
+      rgb(255 255 255 / 0.28) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    transition: top 0.15s var(--ease-settle);
+  }
+  .skip-link:focus-visible {
+    top: 1rem;
+  }
+}
+
+@layer utilities {
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Lenis smooth scrolling (the library's recommended base rules). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Respect the reader's motion setting everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .holo {
+    transform: none !important;
+  }
+  .holo[data-idle="true"] {
+    animation: none;
+    --foil-opacity: 0.35;
+  }
+}
+
+/* Windows high-contrast: keep outlines meaningful. */
+@media (forced-colors: active) {
+  .cap,
+  .sticker,
+  .chip,
+  .input,
+  .price-tag {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .holo-foil,
+  .holo-glare {
+    display: none;
+  }
+}

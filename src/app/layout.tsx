@@ -1,0 +1,67 @@
+import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible_Next, DynaPuff } from "next/font/google";
+import { siteConfig } from "@/config/site";
+import { publicEnv } from "@/lib/env";
+import { AppProviders } from "@/components/providers/app-providers";
+import { CartDrawer } from "@/components/cart/cart-drawer";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import "./globals.css";
+
+const display = DynaPuff({
+  subsets: ["latin"],
+  variable: "--font-dynapuff",
+  display: "swap",
+});
+
+const body = Atkinson_Hyperlegible_Next({
+  subsets: ["latin"],
+  variable: "--font-atkinson",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(publicEnv.siteUrl),
+  title: {
+    default: `${siteConfig.name}: ${siteConfig.tagline}`,
+    template: `%s | ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title: `${siteConfig.name}: ${siteConfig.tagline}`,
+    description: siteConfig.description,
+    locale: "en_US",
+  },
+  twitter: { card: "summary_large_image" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#d4eefb",
+  colorScheme: "light",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <AppProviders>
+          <a href="#main" className="skip-link cap cap-paper">
+            Skip to main content
+          </a>
+          <SiteHeader />
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+          <SiteFooter />
+          <CartDrawer />
+        </AppProviders>
+      </body>
+    </html>
+  );
+}
