@@ -8,7 +8,9 @@ import { ipFromHeaders } from "@/lib/security/request";
  * it used to be "middleware").
  *
  *   1. Rate limits the JSON API by client address.
- *   2. Runs Clerk so the admin area can tell who is signed in.
+ *   2. Runs Clerk, but ONLY for the admin area and its sign-in page. Visitors
+ *      never sign in, and running Clerk on public pages makes a development
+ *      instance bounce every first-time visitor through an extra redirect.
  *
  * It deliberately does NOT decide who may see which page. Each protected
  * page, route handler and server action checks that itself (see
@@ -36,8 +38,19 @@ const withClerk = clerkMiddleware(async (_auth, request) => {
   return (await guard(request)) ?? NextResponse.next();
 });
 
+/** The only addresses that need to know who is signed in. */
+function needsClerk(pathname: string): boolean {
+  return (
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/sign-in" ||
+    pathname.startsWith("/sign-in/") ||
+    pathname.startsWith("/__clerk/")
+  );
+}
+
 export default async function proxy(request: NextRequest, event: NextFetchEvent) {
-  if (hasClerk) return withClerk(request, event);
+  if (hasClerk && needsClerk(request.nextUrl.pathname)) return withClerk(request, event);
   return (await guard(request)) ?? NextResponse.next();
 }
 
