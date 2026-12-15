@@ -109,7 +109,7 @@ export default async function BuyPage() {
         <p className="prose-measure">{otherPlacesIntro}</p>
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {placeKinds.map((kind) => (
-            <li key={kind.id} className="sticker sticker-flat flex flex-col gap-2 p-5">
+            <li key={kind.id} className="sticker sticker-flat flex flex-col gap-2 p-5 sm:last:odd:col-span-2">
               <h3 className="display-sm">{kind.title}</h3>
               <p>{kind.body}</p>
               <p className="text-ink-soft">

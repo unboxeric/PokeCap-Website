@@ -31,6 +31,17 @@ const WHERE_TO_SELL = guidePath("where-to-sell-pokemon-cards");
 export const lede =
   "Most cards in a collection are ordinary, and a few are not. These are the clues that tell you which ones deserve a closer look. There are no prices on this page, because prices move and any list would soon be wrong.";
 
+/**
+ * One real card that shows several of the clues at once, pictured under
+ * "Clues printed on the card". `cardId` is an id from src/data/card-examples.ts.
+ * It is an example of what the clues look like, never stock, and it has no price.
+ */
+export const clueExample = {
+  cardId: "umbreon-vmax-evolving-skies",
+  note: "Three clues on one card: VMAX after the name, artwork that fills the whole front, and a number higher than the set total.",
+  disclaimer: "A real card, shown as an example. It is not for sale here.",
+} as const;
+
 /** Older and newer cards side by side, shown under "Older cards and newer cards". */
 export const erasTable: GuideTableData = {
   caption: "Older and newer cards: what tends to matter",

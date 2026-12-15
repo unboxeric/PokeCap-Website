@@ -33,7 +33,7 @@ export const siteConfig = {
   timeZone: "America/Toronto",
 
   contact: {
-    email: "hello@pokecap.example", // TODO(owner): real contact address
+    email: "pokecapcollects@gmail.com",
     responseTime: "as soon as we can", // TODO(owner): say how quickly you usually reply, for example "within two business days"
   },
 

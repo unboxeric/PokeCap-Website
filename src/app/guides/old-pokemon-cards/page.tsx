@@ -1,13 +1,6 @@
 import { Prose } from "@/components/content/prose";
 import { GuideArt } from "@/components/guides/guide-art";
-import {
-  GuidePage,
-  GuideSections,
-  GuideTable,
-  guideLinks,
-  guideMetadata,
-  tocOf,
-} from "@/components/guides/guide-page";
+import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata, tocOf } from "@/components/guides/guide-page";
 import { choicesTable, lede, sections, sell } from "@/content/guides/old-pokemon-cards";
 
 const SLUG = "old-pokemon-cards";

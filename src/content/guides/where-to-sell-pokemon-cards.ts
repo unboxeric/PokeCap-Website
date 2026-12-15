@@ -31,9 +31,24 @@ export const optionsTable: GuideTableData = {
   rows: [
     ["A card buyer", "Least", "One offer, below what collectors pay", "A whole collection, or a quick and simple sale"],
     ["A card show", "An afternoon", "Offers from several vendors on one day", "Comparing offers face to face"],
-    ["A local game store", "Little", "An offer in cash or store credit", "Cards the store needs, or swapping for other cards"],
-    ["Online, yourself", "Most", "Closest to what collectors pay, less fees and postage", "A few cards that are in demand"],
-    ["Classifieds and groups", "Varies", "Whatever you agree, with no fees", "Selling nearby, lots and binders included"],
+    [
+      "A local game store",
+      "Little",
+      "An offer in cash or store credit",
+      "Cards the store needs, or swapping for other cards",
+    ],
+    [
+      "Online, yourself",
+      "Most",
+      "Closest to what collectors pay, less fees and postage",
+      "A few cards that are in demand",
+    ],
+    [
+      "Classifieds and groups",
+      "Varies",
+      "Whatever you agree, with no fees",
+      "Selling nearby, lots and binders included",
+    ],
   ],
 };
 

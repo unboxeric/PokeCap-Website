@@ -88,10 +88,10 @@ export const scaleTable: GuideTableData = {
   rows: [
     ["10", "As good as it gets", "No wear you can find, sharp corners, a clean surface and a well-centred picture"],
     ["9", "Mint", "One tiny flaw, such as a speck of white on a corner or a picture slightly off centre"],
-    ["7 to 8", "Near mint", "Light wear that shows on a close look: a little whitening, a faint scratch"],
-    ["5 to 6", "Lightly to moderately worn", "Wear that is easy to see: whitening along the edges, scratches, softer corners"],
-    ["3 to 4", "Well worn", "Rounded corners and heavy whitening, possibly a light crease"],
-    ["1 to 2", "Heavily worn or damaged", "Creases, heavy scuffing, stains or other damage"],
+    ["7\u00a0to\u00a08", "Near mint", "Light wear that shows on a close look: a little whitening, a faint scratch"],
+    ["5\u00a0to\u00a06", "Lightly to moderately worn", "Wear that is easy to see: whitening along the edges, scratches, softer corners"],
+    ["3\u00a0to\u00a04", "Well worn", "Rounded corners and heavy whitening, possibly a light crease"],
+    ["1\u00a0to\u00a02", "Heavily worn or damaged", "Creases, heavy scuffing, stains or other damage"],
   ],
 };
 

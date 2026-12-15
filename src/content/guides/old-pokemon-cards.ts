@@ -31,40 +31,36 @@ export const sections: readonly ContentSection[] = [
     title: "First, do no harm",
     blocks: [
       p(
-        "A card's condition is a large part of what makes it wanted, and damage cannot be undone. The easiest damage to avoid is the kind that happens after a collection is found, usually while someone is trying to tidy it up.",
+        "A card's condition is a large part of what makes it wanted, and damage cannot be undone. The easiest damage to avoid is the kind done while tidying up a collection that has just been found.",
       ),
       list(
         [
           strong("Do not clean the cards. "),
-          "No water, wipes, erasers or polish. Rubbing a card can scratch it or lift the print, and a card that has been cleaned is not a better card.",
+          "No water, wipes, erasers or polish. Rubbing a card can scratch it or lift the print.",
         ],
         [
           strong("Take off rubber bands, and do not put new ones on. "),
-          "They dent the edges, and old rubber can stick to the card it touches. If a band has stuck, leave it alone.",
+          "They dent the edges, and old rubber can stick to a card. If a band has stuck, leave it alone.",
         ],
-        [strong("No tape, glue, staples, paper clips or sticky notes. "), "Nothing should be fixed to a card."],
+        [strong("No tape, glue, staples, paper clips or sticky notes.")],
         [
           strong("Do not try to flatten a bent or creased card. "),
-          "Pressing it under books or warming it will not take a crease out, and can make things worse.",
+          "Pressing or warming it will not take a crease out, and can make things worse.",
         ],
         [
           strong("Leave cards in the pockets or sleeves they are in. "),
           "If a card seems stuck to its binder pocket, leave it there instead of peeling it out.",
         ],
-        [
-          strong("Hold a card by its edges, with clean, dry hands. "),
-          "Work on a clean, dry table, away from food and drinks.",
-        ],
+        [strong("Hold a card by its edges, with clean, dry hands, "), "away from food and drinks."],
         [
           strong("Keep everything somewhere dry and out of the sun. "),
           "Damp makes cards warp, and sunlight fades them.",
         ],
         [
-          strong("Do not open anything that is still sealed. "),
-          "An unopened pack or box is a different thing from loose cards, and opening it cannot be undone.",
+          strong("Do not open anything that is still sealed, "),
+          "and do not throw anything away yet, including the tins, boxes and binders the cards came in.",
         ],
       ),
-      p("And do not throw anything away yet, including the tins, boxes and binders the cards came in."),
     ],
   },
   {
@@ -89,19 +85,19 @@ export const sections: readonly ContentSection[] = [
         ],
         [
           strong("Pull out anything shiny or unusual. "),
-          "A picture that glints when you tilt the card, a card that shines all over, a card whose picture fills the whole front, a stamp, or writing in another language. This is your closer-look pile.",
+          "A picture that glints when you tilt the card, a card that shines all over, a picture that fills the whole front, a stamp, or writing in another language. This is your closer-look pile.",
         ],
         [
           strong("Leave the rest together. "),
-          "If the collection is already in binder pages, leave it in them. Cards with the same design and the same small symbol usually come from the same set, so keeping them together saves time later.",
+          "If the collection is already in binder pages, leave it in them. Cards with the same design and the same small symbol usually come from the same set, so keep them together.",
         ],
         [
           strong("Take a few photos. "),
-          "Open binder pages, the stacks, and the front and back of each card in the closer-look pile, in daylight near a window.",
+          "Open binder pages, the stacks, and the front and back of each closer-look card, in daylight near a window.",
         ],
       ),
       p(
-        "If you have soft card sleeves, put the closer-look cards into them. If you do not, they are fine where they are for now. Our guide to ",
+        "If you have soft card sleeves, put the closer-look cards into them. If not, they are fine where they are for now. Our guide to ",
         link("storing and shipping cards", STORE),
         " covers sleeves, toploaders and binders.",
       ),
@@ -111,9 +107,7 @@ export const sections: readonly ContentSection[] = [
     id: "closer-look",
     title: "Cards worth a closer look",
     blocks: [
-      p(
-        "A few things printed on a card suggest it deserves a second look. None of them proves anything by itself, and a card can have all of them and still be an ordinary one.",
-      ),
+      p("A few things printed on a card suggest it deserves a second look. None of them proves anything by itself."),
       list(
         [
           strong("A shiny picture or a shiny card. "),
@@ -129,15 +123,15 @@ export const sections: readonly ContentSection[] = [
         ],
         [
           strong("A number higher than the set total. "),
-          "A card numbered 4/102 is the fourth card of a 102-card set. A number that runs past the total, such as 199/165, marks an extra card beyond the main list, which collectors call a secret rare.",
+          "A card numbered 4/102 is the fourth card of a 102-card set. A number that runs past the total, such as 199/165, marks an extra card beyond the main list. Collectors call these secret rares.",
         ],
         [
           strong("Age. "),
-          "The first English cards came out in 1999. The small print along the bottom of a card includes a copyright line with a year (sometimes several: go by the latest), which gives a rough idea of when it was printed. Old does not mean valuable, but older rare cards in good condition are among the ones collectors look for.",
+          "The first English cards came out in 1999. The copyright line in the small print at the bottom of a card gives a year (sometimes several: go by the latest), and so a rough idea of when it was printed. Old does not mean valuable, but older rare cards in good condition are among the ones collectors look for.",
         ],
       ),
       p(
-        "Be ready for an ordinary answer. Most cards in most collections are commons that were printed in very large numbers, and a childhood collection that was played with is usually worn. That is normal, and it is still worth finding out.",
+        "Be ready for an ordinary answer. Most cards in most collections are commons that were printed in very large numbers, and a collection that was played with is usually worn. That is normal, and it is still worth finding out.",
       ),
       p(
         "For each of these clues in more detail, read ",
@@ -155,7 +149,7 @@ export const sections: readonly ContentSection[] = [
         [strong("Its name, "), "printed at the top."],
         [
           strong("Its set. "),
-          "Most sets have a small symbol printed on every card, and the newest cards may show a short letter code instead. Where it sits depends on when the card was made, and the very first English set has no symbol at all.",
+          "Most sets mark every card with a small symbol, and the newest cards may show a short letter code instead. Where it sits depends on the card's age, and the very first English set has none.",
         ],
         [strong("Its number, "), "in one of the bottom corners, written like 4/102 on most cards."],
         [
@@ -175,7 +169,7 @@ export const sections: readonly ContentSection[] = [
     title: "Check condition",
     blocks: [
       p(
-        "Two copies of the same card can be worth very different amounts, depending on wear. Look at each closer-look card in four places, front and back, under a bright light: the corners, the edges, the surface, and any creases or bends.",
+        "Two copies of the same card can be worth very different amounts, depending on wear. Look at each closer-look card in four places, front and back, under a bright light: corners, edges, surface, and any creases or bends.",
       ),
       p(
         "Loose cards are described with five grades, from Near Mint (almost no wear) to Damaged. Our ",
@@ -197,9 +191,9 @@ export const sections: readonly ContentSection[] = [
         " compares the options.",
       ),
       p(
-        "Grading is for a small number of cards, not a whole collection. ",
+        "Grading is for a few cards, not a whole collection. ",
         link("Graded Pokémon cards explained", GRADED),
-        " covers what it involves and when it makes sense.",
+        " covers when it makes sense.",
       ),
     ],
   },
@@ -234,7 +228,7 @@ export const sell = {
   heading: "Selling the lot to us",
   blocks: [
     p(
-      "PokeCap buys Pokémon cards and whole collections. You do not need to list every card: a rough count, the years or sets most of it comes from, and the cards you think are the best are enough to start with. Photos help, and the ones you took while sorting will do.",
+      "PokeCap buys Pokémon cards and whole collections. You do not need to list every card: a rough count, the years or sets most of it comes from, and the cards you think are the best are enough to start with. The photos you took while sorting will help.",
     ),
     p(
       "Send the form and we reply by email. If your cards are something we can buy, we make you an offer, and if they are not, we tell you that too. Nothing is agreed until you say yes. You can also bring the cards to our table at a card show, or we can arrange a meetup with you in the Ottawa area.",

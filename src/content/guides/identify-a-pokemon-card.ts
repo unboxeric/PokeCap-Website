@@ -71,7 +71,7 @@ export const whereToLook = {
   /** Above the drawings. */
   intro: [
     p(
-      "The two drawings show a typical layout from the first years of the game and a typical recent one. The numbers match the list beside them. Positions moved more than once in the years between, so if something is not where the drawing shows it, check both bottom corners.",
+      "The two drawings show a typical layout from the first years of the game and a typical recent one. The numbers match the list below them. Positions moved more than once in the years between, so if something is not where the drawing shows it, check both bottom corners.",
     ),
   ] satisfies Block[],
   /** Under the drawings: tells the reader what they are looking at. */

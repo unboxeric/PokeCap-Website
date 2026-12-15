@@ -169,10 +169,7 @@ export const beforeYouBuy: readonly Line[] = [
     strong("Know what the card has been selling for. "),
     "Go by sales that have actually happened, not by asking prices, and decide your budget before you start.",
   ],
-  [
-    strong("Ask about returns before you pay. "),
-    "Many sales between collectors, and at shows, are final.",
-  ],
+  [strong("Ask about returns before you pay. "), "Many sales between collectors, and at shows, are final."],
 ];
 
 /** The closing panel: the way back to selling, which is what PokeCap is mostly here for. */

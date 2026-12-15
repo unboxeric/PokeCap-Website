@@ -1,12 +1,5 @@
 import { Prose } from "@/components/content/prose";
-import {
-  GuidePage,
-  GuideSections,
-  GuideTable,
-  guideLinks,
-  guideMetadata,
-  tocOf,
-} from "@/components/guides/guide-page";
+import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata, tocOf } from "@/components/guides/guide-page";
 import { lede, optionsTable, sections, sell } from "@/content/guides/where-to-sell-pokemon-cards";
 
 const SLUG = "where-to-sell-pokemon-cards";

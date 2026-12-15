@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -7,9 +6,13 @@ import { cn } from "@/lib/utils";
  *   <GuideTable table={{ caption: "...", columns: ["Way to sell", "Time it takes"], rows: [["A card buyer", "Least"]] }} />
  *
  * The first cell of each row is that row's heading. Keep it to three or four
- * columns of short text. On a narrow phone the table scrolls sideways inside
- * its own frame (the page itself never does), and the frame can be focused so
- * a keyboard user can scroll it too.
+ * columns of short text.
+ *
+ * On a phone there is no room for columns, so each row is stacked instead:
+ * the row's heading, then one "Column: value" line per cell. It is still one
+ * real <table>. The roles written out below look redundant, but they are what
+ * keeps it announced as a table by screen readers once the phone layout has
+ * changed how the rows are displayed.
  */
 export interface GuideTableData {
   /** Says what the table compares. Shown above it and read out by screen readers. */
@@ -21,37 +24,48 @@ export interface GuideTableData {
 }
 
 export function GuideTable({ table, className }: { table: GuideTableData; className?: string }) {
-  const captionId = useId();
   return (
-    <div
-      role="region"
-      aria-labelledby={captionId}
-      tabIndex={0}
-      className={cn("sticker sticker-flat overflow-x-auto", className)}
-    >
-      <table className="w-full min-w-[28rem] border-collapse text-left text-[0.95rem]">
-        <caption id={captionId} className="px-4 pt-4 pb-2 text-left font-bold">
-          {table.caption}
-        </caption>
-        <thead>
-          <tr>
+    <div className={cn("sticker sticker-flat overflow-hidden", className)}>
+      <table role="table" className="block w-full border-collapse text-left sm:table sm:text-[0.95rem]">
+        <caption className="block px-4 pt-4 pb-2 text-left font-bold sm:table-caption">{table.caption}</caption>
+        {/* On a phone the column headings are repeated inside each row, so this row is kept for screen readers only. */}
+        <thead role="rowgroup" className="max-sm:sr-only">
+          <tr role="row">
             {table.columns.map((column) => (
-              <th key={column} scope="col" className="border-b-2 border-pine/25 bg-foam px-4 py-2.5 align-bottom">
+              <th
+                key={column}
+                role="columnheader"
+                scope="col"
+                className="border-b-2 border-pine/25 bg-foam px-4 py-2.5 align-bottom"
+              >
                 {column}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup" className="block sm:table-row-group">
           {table.rows.map((row) => (
-            <tr key={row[0]} className="border-b border-pine/15 last:border-b-0">
+            <tr key={row[0]} role="row" className="block border-t border-pine/15 px-4 py-3 sm:table-row sm:p-0">
               {row.map((cell, index) =>
                 index === 0 ? (
-                  <th key={index} scope="row" className="px-4 py-2.5 align-top font-bold">
+                  <th
+                    key={index}
+                    role="rowheader"
+                    scope="row"
+                    className="block pb-1 font-display text-[1.05rem] font-semibold sm:table-cell sm:px-4 sm:py-2.5 sm:align-top sm:font-sans sm:text-[length:inherit] sm:font-bold"
+                  >
                     {cell}
                   </th>
                 ) : (
-                  <td key={index} className="px-4 py-2.5 align-top text-ink-soft">
+                  <td
+                    key={index}
+                    role="cell"
+                    className="block py-0.5 text-ink-soft sm:table-cell sm:px-4 sm:py-2.5 sm:align-top"
+                  >
+                    {/* Shown on a phone only. Screen readers get the column heading from the table itself. */}
+                    <span aria-hidden="true" className="font-bold text-ink sm:hidden">
+                      {table.columns[index]}:{" "}
+                    </span>
                     {cell}
                   </td>
                 ),

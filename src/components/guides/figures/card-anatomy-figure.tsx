@@ -29,10 +29,10 @@ const MARKERS: Record<AnatomyLayout, readonly MarkerSpot[]> = {
   ],
   newer: [
     { number: 1, left: "-3%", top: "10.5%" },
-    { number: 2, left: "23%", top: "79.5%" },
-    { number: 3, left: "45%", top: "79.5%" },
-    { number: 4, left: "77%", top: "89.5%" },
-    { number: 5, left: "-3%", top: "97%" },
+    { number: 2, left: "23%", top: "76.5%" },
+    { number: 3, left: "45%", top: "76.5%" },
+    { number: 4, left: "77%", top: "86.5%" },
+    { number: 5, left: "-3%", top: "93.5%" },
   ],
 };
 
@@ -113,26 +113,26 @@ export function CardAnatomyFigure({ layout, className }: { layout: AnatomyLayout
             </>
           ) : (
             <>
-              <TextBars top={51} />
+              <TextBars top={48} />
               {/* One row in the bottom left corner: a letter in a box, the set code, the number, the rarity mark. */}
-              <rect x="6.5" y="77.1" width="3.3" height="3.5" rx="0.6" className="fill-paper stroke-ink" strokeWidth="0.4" />
-              <text x="8.15" y="79.9" fontSize="2.6" fontWeight="700" textAnchor="middle" className="fill-ink">
+              <rect x="6.5" y="74.3" width="3.3" height="3.5" rx="0.6" className="fill-paper stroke-ink" strokeWidth="0.4" />
+              <text x="8.15" y="77.1" fontSize="2.6" fontWeight="700" textAnchor="middle" className="fill-ink">
                 A
               </text>
-              <rect x="10.8" y="77.1" width="8.2" height="3.5" rx="0.6" className="fill-ink" />
-              <text x="14.9" y="79.85" fontSize="2.5" fontWeight="700" textAnchor="middle" className="fill-paper">
+              <rect x="10.8" y="74.3" width="8.2" height="3.5" rx="0.6" className="fill-ink" />
+              <text x="14.9" y="77.05" fontSize="2.5" fontWeight="700" textAnchor="middle" className="fill-paper">
                 ABC
               </text>
-              <text x="20.6" y="80.1" fontSize="3.3" fontWeight="700" className="fill-ink">
+              <text x="20.6" y="77.3" fontSize="3.3" fontWeight="700" className="fill-ink">
                 012/100
               </text>
-              <Star cx={38.2} cy={78.9} className="fill-ink" />
-              <Star cx={41.6} cy={78.9} className="fill-ink" />
+              <Star cx={38.2} cy={76.1} className="fill-ink" />
+              <Star cx={41.6} cy={76.1} className="fill-ink" />
               {/* Copyright line at the very bottom. */}
-              <text x="6.5" y="86.6" fontSize="2.5" fontWeight="600" className="fill-ink">
+              <text x="6.5" y="83.1" fontSize="2.5" fontWeight="600" className="fill-ink">
                 © 2023
               </text>
-              <rect x="16.4" y="84.9" width="12" height="1.4" rx="0.7" className="fill-ink/15" />
+              <rect x="16.4" y="81.4" width="12" height="1.4" rx="0.7" className="fill-ink/15" />
             </>
           )}
 
@@ -148,10 +148,10 @@ export function CardAnatomyFigure({ layout, className }: { layout: AnatomyLayout
               </>
             ) : (
               <>
-                <rect x="10.1" y="76.2" width="9.6" height="5.2" rx="1.4" />
-                <rect x="20" y="76.2" width="15.6" height="5.2" rx="1.4" />
-                <rect x="36" y="76.2" width="7.9" height="5.2" rx="1.4" />
-                <rect x="5.2" y="83.6" width="24.4" height="4" rx="1.4" />
+                <rect x="10.1" y="73.4" width="9.6" height="5.2" rx="1.4" />
+                <rect x="20" y="73.4" width="15.6" height="5.2" rx="1.4" />
+                <rect x="36" y="73.4" width="7.9" height="5.2" rx="1.4" />
+                <rect x="5.2" y="80" width="24.4" height="4" rx="1.4" />
               </>
             )}
           </g>
