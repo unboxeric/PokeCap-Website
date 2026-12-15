@@ -109,6 +109,5 @@ export function ownerChecks(config: SiteConfig): OwnerCheck[] {
     { path: "legalName", label: "Registered business name", value: config.legalName },
     { path: "timeZone", label: "Time zone that decides what “today” is on the schedule", value: config.timeZone },
     { path: "contact.responseTime", label: "How quickly you usually reply", value: config.contact.responseTime },
-    { path: "serviceArea", label: "Where you deal with people", value: config.serviceArea },
   ];
 }

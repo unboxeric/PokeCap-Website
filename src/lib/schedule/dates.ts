@@ -27,15 +27,17 @@ export function dateOnly(value: string): Date {
   return new Date(`${value}T12:00:00Z`);
 }
 
-/** "Saturday, March 14, 2026", or "March 14 to 15, 2026" style ranges, in the given locale. */
+/**
+ * "Saturday, March 14, 2026" for one day, or
+ * "Saturday, March 14 to Sunday, March 15, 2026" for several, in the given locale.
+ */
 export function formatEventDates(event: { startsOn: string; endsOn: string | null }, locale: string): string {
-  const long = new Intl.DateTimeFormat(locale, {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-  if (!event.endsOn || event.endsOn === event.startsOn) return long.format(dateOnly(event.startsOn));
-  return long.formatRange(dateOnly(event.startsOn), dateOnly(event.endsOn));
+  const day = { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" } as const;
+  const withYear = new Intl.DateTimeFormat(locale, { ...day, year: "numeric" });
+  if (!event.endsOn || event.endsOn === event.startsOn) return withYear.format(dateOnly(event.startsOn));
+
+  // Name the year once when both days share it; "to" reads better aloud than a dash.
+  const sameYear = event.startsOn.slice(0, 4) === event.endsOn.slice(0, 4);
+  const start = sameYear ? new Intl.DateTimeFormat(locale, day) : withYear;
+  return `${start.format(dateOnly(event.startsOn))} to ${withYear.format(dateOnly(event.endsOn))}`;
 }

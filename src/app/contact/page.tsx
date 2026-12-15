@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-/** "within one business day" -> "Within one business day", for use on its own line. */
+/** "as soon as we can" -> "As soon as we can", for use on its own line. */
 function sentenceCase(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

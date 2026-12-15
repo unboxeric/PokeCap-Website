@@ -43,11 +43,16 @@ describe("formatEventDates", () => {
     );
   });
 
-  it("writes a range that names both days", () => {
-    const text = formatEventDates({ startsOn: "2026-03-14", endsOn: "2026-03-15" }, "en-CA");
-    expect(text).toContain("March 14");
-    expect(text).toContain("15");
-    expect(text).toContain("2026");
+  it("writes a range that names both days and the year once", () => {
+    expect(formatEventDates({ startsOn: "2026-03-14", endsOn: "2026-03-15" }, "en-CA")).toBe(
+      "Saturday, March 14 to Sunday, March 15, 2026",
+    );
+  });
+
+  it("names both years when a range crosses New Year", () => {
+    expect(formatEventDates({ startsOn: "2026-12-31", endsOn: "2027-01-01" }, "en-CA")).toBe(
+      "Thursday, December 31, 2026 to Friday, January 1, 2027",
+    );
   });
 
   it("does not slip a day in any time zone", () => {

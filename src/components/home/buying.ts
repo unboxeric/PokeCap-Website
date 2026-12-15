@@ -15,7 +15,7 @@ export const buying = [
   },
   {
     id: "graded",
-    title: "Graded slabs",
+    title: "Graded cards",
     body: "Cards already graded and sealed in a case by a grading company.",
   },
   {
