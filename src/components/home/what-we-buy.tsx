@@ -58,7 +58,11 @@ function SealedStack() {
   return (
     <div className="relative">
       <SealedProductArt kind="booster-box" palette="teal" />
-      <SealedProductArt kind="booster-pack" palette="berry" className="absolute right-[-10%] bottom-[-4%] w-[50%] rotate-6" />
+      <SealedProductArt
+        kind="booster-pack"
+        palette="berry"
+        className="absolute right-[-10%] bottom-[-4%] w-[50%] rotate-6"
+      />
     </div>
   );
 }
@@ -74,7 +78,12 @@ const drawings: Record<BuyingId, { art: ReactNode; width: string; rest: string }
   sealed: { art: <SealedStack />, width: "w-[84%]", rest: "-rotate-1" },
   graded: {
     art: firstGraded ? (
-      <GradedSlab card={cardById(firstGraded.cardId)} grade={firstGraded.grade} gradeLabel={firstGraded.gradeLabel} tint={slabTints[0]} />
+      <GradedSlab
+        card={cardById(firstGraded.cardId)}
+        grade={firstGraded.grade}
+        gradeLabel={firstGraded.gradeLabel}
+        tint={slabTints[0]}
+      />
     ) : (
       <CardArt product={showcase("graded", 0)} />
     ),
@@ -158,7 +167,11 @@ function ExampleShelf() {
         <p className="mt-1.5 max-w-[60ch]">
           Boxes, packs, tins and blisters that have never been opened. Older or newer, English or Japanese.
         </p>
-        <ul role="list" aria-labelledby="sealed-examples" className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-4">
+        <ul
+          role="list"
+          aria-labelledby="sealed-examples"
+          className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-4"
+        >
           {sealedExamples.map((item) => (
             <li key={item.id} className="group">
               <div className={cn("mx-auto w-[88%]", tilt)}>

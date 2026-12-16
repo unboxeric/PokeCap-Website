@@ -33,7 +33,9 @@ export function HeroDepth({ children, className }: { children: ReactNode; classN
   return (
     <motion.div
       className={cn("will-change-transform", className)}
-      style={{ y, rotateX, rotate, scale, transformPerspective: 1000, "--spread": progress } as unknown as CSSProperties}
+      style={
+        { y, rotateX, rotate, scale, transformPerspective: 1000, "--spread": progress } as unknown as CSSProperties
+      }
     >
       {children}
     </motion.div>

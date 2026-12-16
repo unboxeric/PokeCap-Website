@@ -49,7 +49,7 @@ export function HomeCardRiver({ cards, className }: { cards: readonly CardExampl
         className,
       )}
     >
-      <div className="-ml-[30%] flex w-[160%] flex-col gap-4 [transform:rotateX(20deg)_rotateZ(-7deg)] sm:gap-6">
+      <div className="-ml-[30%] flex w-[160%] [transform:rotateX(20deg)_rotateZ(-7deg)] flex-col gap-4 sm:gap-6">
         {rows.map((row, rowIndex) => (
           <motion.ul
             key={rowIndex}
@@ -62,7 +62,7 @@ export function HomeCardRiver({ cards, className }: { cards: readonly CardExampl
                 key={`${card.id}-${index}`}
                 className={cn(
                   "w-[clamp(6.5rem,12vw,10.5rem)] shrink-0",
-                  index % 2 === 0 ? "rotate-[-2deg]" : "rotate-[2.5deg] translate-y-[6%]",
+                  index % 2 === 0 ? "rotate-[-2deg]" : "translate-y-[6%] rotate-[2.5deg]",
                 )}
               >
                 <Image

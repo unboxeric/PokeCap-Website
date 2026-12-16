@@ -26,6 +26,7 @@ const dealt = [
   { y: 130, rotateX: 18, scale: -0.06 },
   { x: 60, y: 90, rotate: 10, rotateX: 14, scale: -0.06 },
 ] as const;
+
 export function BuyingAndGuides() {
   return (
     <>

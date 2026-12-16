@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 import { JsonLd } from "@/components/content/json-ld";
 import { BuyTape } from "@/components/home/buy-tape";
 import { BuyingAndGuides } from "@/components/home/buying-and-guides";
+import { Chapter } from "@/components/home/chapter";
 import { CardsWeLove } from "@/components/home/cards-we-love";
 import { ClosingBand } from "@/components/home/closing-band";
 import { CreamSheet } from "@/components/home/cream-sheet";
@@ -33,12 +34,17 @@ export const metadata: Metadata = pageMetadata({
  * The home page: what PokeCap does, and the two things a visitor can do next
  * (sell us your cards, or come and find us at a show).
  *
- * The order: the hero with the real card photos, how selling works (a pinned
- * scroll story on roomy screens), the cards we love to see, a full-width
- * video band about how we pay, where to find us next, what we buy and what
- * we look at (on a cream sheet), two layered nature photos about meeting in
- * person, buying from us in person and three guides, a few plain facts, and
- * the closing band.
+ * The order: the hero with the real card photos and the "we buy" tape, how
+ * selling works (a pinned scroll story on roomy screens), the cards we love
+ * to see, the "we pay by" band (glass over sliding card photos), where to
+ * find us next, what we buy and what we look at (on a cream sheet), meeting
+ * in person, buying from us in person and three guides, a few plain facts,
+ * and the closing band.
+ *
+ * Each Chapter has its own soft colour drifting behind it (only while it is on
+ * screen), and most pieces move with the scroll: transform only, worked out
+ * from where they sit on the screen, and still under reduced motion. The
+ * hero's cards dealing in stays the page's one orchestrated moment.
  *
  * The only data it reads is getSchedule(), which is cached and the same for
  * every visitor, so the page is built ahead of time. It refreshes about once
@@ -58,23 +64,40 @@ export default async function HomePage() {
       <JsonLd data={organizationJsonLd(publicEnv.siteUrl)} />
       <JsonLd data={websiteJsonLd(publicEnv.siteUrl)} />
 
-      <Hero cards={cardExamples} nextShow={nextShowBadge(events, today, siteConfig.formatLocale)} />
-      <BuyTape />
-      <HowItWorks />
-      <CardsWeLove />
-      <PayBand />
-      <NextShows events={events} today={today} />
+      <Chapter tone="dawn">
+        <Hero cards={cardExamples} nextShow={nextShowBadge(events, today, siteConfig.formatLocale)} />
+        <BuyTape />
+      </Chapter>
+      <Chapter tone="mint">
+        <HowItWorks />
+      </Chapter>
+      <Chapter tone="bluebell">
+        <CardsWeLove />
+      </Chapter>
+      {/* The cards sliding behind the glass already move, so this colour stays still. */}
+      <Chapter tone="lagoon" still className="mt-12 sm:mt-16">
+        <PayBand />
+      </Chapter>
+      <Chapter tone="butter" className="pb-4">
+        <NextShows events={events} today={today} />
+      </Chapter>
       {/* One cream chapter about your cards: what we buy, and what we look at. */}
       <CreamSheet>
         <WhatWeBuy />
         <WhatWeLookAt />
       </CreamSheet>
-      <NatureBand />
-      <BuyingAndGuides />
-      <GoodToKnow />
-      <ClosingBand />
-      {/* Renders nothing until a profile link is filled in under `social` in src/config/site.ts. */}
-      <SocialLinks className="shell pt-14" />
+      <Chapter tone="mint">
+        <NatureBand />
+      </Chapter>
+      <Chapter tone="bluebell">
+        <BuyingAndGuides />
+      </Chapter>
+      <Chapter tone="butter">
+        <GoodToKnow />
+        <ClosingBand />
+        {/* Renders nothing until a profile link is filled in under `social` in src/config/site.ts. */}
+        <SocialLinks className="shell pt-14" />
+      </Chapter>
     </>
   );
 }
