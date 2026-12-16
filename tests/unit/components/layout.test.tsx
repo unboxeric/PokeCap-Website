@@ -326,7 +326,8 @@ describe("SiteFooter", () => {
     render(await SiteFooter());
     for (const link of within(screen.getByRole("contentinfo")).getAllByRole("link")) {
       expect(link).toHaveAccessibleName();
-      expect(link.getAttribute("href")).toMatch(/^(\/|mailto:|https:\/\/)/);
+      // "#main" is the footer's "Back to top" jump; anything else must be a real address.
+      expect(link.getAttribute("href")).toMatch(/^(\/|mailto:|https:\/\/|#main$)/);
     }
   });
 });

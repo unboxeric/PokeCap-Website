@@ -77,7 +77,9 @@ test.describe("selling cards", () => {
   });
 
   test("says up front that the form is not connected, with the email address", async ({ page }) => {
-    const notice = formWith(page, "Send request").getByRole("note").filter({ hasText: "This form is not connected yet" });
+    const notice = formWith(page, "Send request")
+      .getByRole("note")
+      .filter({ hasText: "This form is not connected yet" });
     await expect(notice).toBeVisible();
     await expect(notice.getByRole("link")).toHaveAttribute("href", /^mailto:/);
   });
@@ -91,7 +93,11 @@ test.describe("selling cards", () => {
     const alert = mainAlert(page);
     await expect(alert.getByRole("heading")).toContainText("need another look");
     // Focus lands on the summary, so a keyboard or screen reader user hears it straight away.
-    await expect(formWith(page, "Send request").locator("div[tabindex='-1']").filter({ has: page.getByRole("alert") })).toBeFocused();
+    await expect(
+      formWith(page, "Send request")
+        .locator("div[tabindex='-1']")
+        .filter({ has: page.getByRole("alert") }),
+    ).toBeFocused();
 
     await expectFieldError(form.name, /Enter your name\./);
     await expectFieldError(form.email, /Enter your email address\./);

@@ -54,7 +54,7 @@ export const siteConfig = {
 
   social: {
     // TODO(owner): replace with the real profile links (leave "" to hide one)
-    instagram: "" as string,
+    instagram: "https://www.instagram.com/pokecapcollects/" as string,
     tiktok: "" as string,
     youtube: "" as string,
     whatnot: "" as string,
@@ -97,13 +97,16 @@ export const siteConfig = {
 
   /** Facts about selling cards TO PokeCap, shown on /sell and /faq. */
   selling: {
-    /** TODO(owner): how you pay people for their cards, for example ["e-Transfer", "PayPal", "Store credit"]. */
-    payoutMethods: null as string[] | null,
-    /** TODO(owner): how long it usually takes you to send an offer, for example "2 business days". */
+    /** How you pay people for their cards (owner confirmed). */
+    payoutMethods: ["Cash", "e-Transfer", "Trade"] as string[] | null,
+    /**
+     * How long an offer usually takes. The owner says it depends on the collection,
+     * so this stays null and the pages say "we will confirm this by email".
+     */
     offerTime: null as string | null,
-    /** TODO(owner): who pays postage when someone mails cards to you: "seller", "pokecap", or null if not decided. */
+    /** Who pays postage when cards are mailed: null means "agreed by email" (owner confirmed). */
     postagePaidBy: null as "seller" | "pokecap" | null,
-    /** TODO(owner): the smallest collection you will look at, for example "about 20 cards", or null for no minimum. */
+    /** The smallest collection you will look at: null means no minimum (owner confirmed). */
     minimumCollection: null as string | null,
     /** Where people can bring cards in person. Shown as a sentence on /sell, /faq and /schedule. */
     inPerson: "At our table at card shows, or at a meetup we arrange with you in the Ottawa area." as string | null,
@@ -164,16 +167,16 @@ export const siteConfig = {
     draft: true as boolean,
     /** Date the policies were last changed, as YYYY-MM-DD. Update it whenever you edit them. */
     lastUpdated: "2026-12-15",
-    /** TODO(owner): the postal address of the business, shown on the privacy and terms pages. */
+    /** The postal address of the business. The owner chose to leave it off the site. */
     businessAddress: null as string | null,
-    /** TODO(owner): the law that governs your dealings, for example "the Province of Ontario, Canada". */
-    governingLaw: null as string | null,
+    /** The law that governs your dealings. PokeCap is based in Ottawa. */
+    governingLaw: "the laws of the Province of Ontario and the federal laws of Canada that apply there" as string | null,
     /**
      * TODO(owner): how long you keep what people send through the forms before
      * deleting it, for example "12 months after our last email to you".
      * It is used in the sentence "We keep what you send us for ...".
      */
-    submissionRetention: null as string | null,
+    submissionRetention: "up to 2 years after our last contact with you, unless you ask us to delete it sooner" as string | null,
   },
 
   legalNotice:

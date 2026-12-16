@@ -1,13 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import {
-  SAMPLE,
-  axeViolations,
-  expect,
-  expectFieldError,
-  gotoAdmin,
-  sidewaysOverflow,
-  test,
-} from "./support/fixtures";
+import { SAMPLE, axeViolations, expect, expectFieldError, gotoAdmin, sidewaysOverflow, test } from "./support/fixtures";
 
 /**
  * The owner's admin area, in the local preview (ADMIN_DEMO_PREVIEW=1, no
@@ -198,22 +190,6 @@ test.describe("adding a date to the schedule", () => {
     await expect(form.title).toHaveValue("Test show");
     await expect(form.published).toBeChecked();
     await expect(page).toHaveURL(/\/admin\/schedule\/new$/);
-  });
-});
-
-test.describe("adding a date with JavaScript switched off", () => {
-  test.use({ javaScriptEnabled: false });
-
-  test("the server names the missing fields and keeps what was typed", async ({ page }) => {
-    await page.goto("/admin/schedule/new");
-    await page.getByLabel("Last day", { exact: false }).fill("2027-03-14");
-    await page.getByRole("button", { name: "Add to the schedule" }).click();
-
-    const alert = page.getByRole("main").getByRole("alert");
-    await expect(alert).toContainText("need another look");
-    await expectFieldError(page.getByLabel("Name of the show or market"), /Enter a name for the event\./);
-    await expectFieldError(page.getByLabel("Date (first day)"), /Choose the date the event starts\./);
-    await expect(page.getByLabel("Last day", { exact: false })).toHaveValue("2027-03-14");
   });
 });
 

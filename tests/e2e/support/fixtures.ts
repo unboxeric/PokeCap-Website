@@ -19,8 +19,9 @@ export function uniqueIp(): string {
 
 export const test = base.extend({
   // Applies to every request the page makes, including form posts and server actions.
-  extraHTTPHeaders: async ({}, use) => {
-    await use({ "x-real-ip": uniqueIp() });
+  // (Playwright calls the second argument `use`; it is named `provide` here so the React hooks lint rule leaves it be.)
+  extraHTTPHeaders: async ({}, provide) => {
+    await provide({ "x-real-ip": uniqueIp() });
   },
 });
 

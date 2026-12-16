@@ -51,7 +51,10 @@ test.describe("vending schedule", () => {
     const months = starts.map(monthLabel);
     const headings = await page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
     for (const month of new Set(months)) {
-      expect(headings.filter((heading) => heading.trim() === month), month).toHaveLength(1);
+      expect(
+        headings.filter((heading) => heading.trim() === month),
+        month,
+      ).toHaveLength(1);
     }
   });
 
