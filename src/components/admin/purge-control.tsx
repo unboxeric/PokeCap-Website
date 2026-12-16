@@ -41,8 +41,8 @@ export function PurgeControl({ action, periodLabel }: PurgeControlProps) {
         // The hold is the confirmation; sending the form is what actually deletes.
         onHoldComplete={() => form.current?.requestSubmit()}
       >
-        {/* Short, so it fits on one line on a phone; the section heading and the question name the period. */}
-        Hold to delete old submissions
+        {/* The label cannot wrap, so a phone shows the short form; screen readers always hear all of it. */}
+        Hold to delete<span className="max-sm:sr-only"> old submissions</span>
       </HoldButton>
       {/* Always in the page, so the answer is announced when it arrives. */}
       <p role="status" className={cn("max-w-[52ch] font-semibold text-leaf", !success && "visually-hidden")}>

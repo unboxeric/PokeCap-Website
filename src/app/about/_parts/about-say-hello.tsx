@@ -35,7 +35,13 @@ export function AboutSayHello() {
   return (
     // The wrapper carries the id, so links to /about#say-hello still land here.
     <div id="say-hello" className="scroll-mt-24">
-      <PhotoBand video={SAY_HELLO_CLIP} labelledBy="say-hello-heading" height="lg" credit panelClassName="max-w-lg">
+      <PhotoBand
+        video={SAY_HELLO_CLIP}
+        labelledBy="say-hello-heading"
+        height="lg"
+        credit
+        panelClassName="max-w-lg p-5 sm:p-8"
+      >
         <h2 id="say-hello-heading" className="display-md">
           Say hello
         </h2>
@@ -60,7 +66,7 @@ export function AboutSayHello() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-display text-lg leading-tight font-bold">{siteConfig.name} on Instagram</span>
-              {handle ? <span className="block break-words text-ink-soft">{handle}</span> : null}
+              {handle ? <span className="block text-[0.95rem] break-words text-ink-soft">{handle}</span> : null}
             </span>
             <ArrowSquareOutIcon
               aria-hidden="true"
