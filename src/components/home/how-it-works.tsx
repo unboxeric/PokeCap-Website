@@ -38,7 +38,9 @@ export function HowItWorks() {
               <span className="font-display text-[1.35rem] leading-none font-bold text-ink">{index + 1}</span>
             </BottleCap>
             <h3 className="display-sm mt-5">
-              <span className="visually-hidden">Step {index + 1} of {sellingSteps.length}: </span>
+              <span className="visually-hidden">
+                Step {index + 1} of {sellingSteps.length}:{" "}
+              </span>
               {step.title}
             </h3>
             <p className="mt-2 text-ink-soft">{step.body}</p>

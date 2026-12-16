@@ -23,10 +23,17 @@
  * - Canvas 2D only, no WebGL and no packages. Everything is drawn from a few
  *   small sprites made once, so a frame is a handful of image copies.
  * - Colours are read from the design tokens in globals.css, never typed here.
- * - Starts when the browser is idle after the first paint, runs at about 30
- *   frames a second, and stops while the tab is hidden.
- * - Reduced motion, data saver or a 2G connection: one still frame, no loop
- *   and no pointer or scroll listeners.
+ * - Starts when the browser is idle after the first paint, runs at about 24
+ *   frames a second at most, and stops while the tab is hidden.
+ * - Holds still while the page is scrolling, so every bit of the frame budget
+ *   goes to the scroll itself, then drifts gently back into step once the
+ *   page stops. The canvas is fixed and on its own compositor layer, so a
+ *   paused canvas costs the scroll nothing.
+ * - Reduced motion, data saver, a 2G connection, a touch screen or a
+ *   processor with four cores or fewer: one still frame, no loop and no
+ *   pointer or scroll listeners.
+ * - Nothing in the frame loop reads layout. The size is measured on load and
+ *   on resize; the scroll position is noted by the scroll listener.
  * - The drawing is deliberately faint. Body text sits straight on top of it,
  *   so nothing here may darken the page enough to hurt contrast.
  * - It is decoration: aria-hidden, and it never takes pointer events.
@@ -45,11 +52,29 @@ import {
   type Bubble,
   type Rgb,
 } from "./background-scene";
-import { isConstrainedConnection, readConnection, REDUCED_MOTION_QUERY } from "./environment";
+import {
+  COARSE_POINTER_QUERY,
+  isConstrainedConnection,
+  isLowPowerDevice,
+  readConnection,
+  REDUCED_MOTION_QUERY,
+} from "./environment";
 
 const TAU = Math.PI * 2;
-/** Draw at most this often: about 30 frames a second. */
-const FRAME_MS = 1000 / 30;
+/**
+ * Draw at most this often: about 24 frames a second. With the slack in
+ * `frame` that is every third refresh (20 fps) on a 60 Hz screen and 24 fps on
+ * a 120 Hz one. The scene drifts slowly, so more would only cost battery.
+ */
+const FRAME_MS = 1000 / 24;
+/** How long the page must have stopped scrolling before the scene moves again. */
+const SCROLL_REST_MS = 200;
+/** How quickly the scene catches up with the scroll position after a pause (a share per frame). */
+const SCROLL_FOLLOW = 0.12;
+/** The most the scene slides in one frame while catching up, in CSS pixels. */
+const SCROLL_STEP_MAX = 60;
+/** The most scrolling the scene will catch up on; anything beyond it is let go. */
+const SCROLL_OWED_MAX = 720;
 const TILE_SIZE = 192;
 const SPRITE_SIZE = 128;
 /** The moment in the animation that the still frame shows. */
@@ -77,6 +102,8 @@ interface Ripple {
 interface DebugStats {
   mode: "animated" | "still";
   frames: number;
+  /** How many times scrolling paused the loop. */
+  pauses: number;
   totalMs: number;
   maxMs: number;
   scale: number;
@@ -205,7 +232,7 @@ function startBackground(canvas: HTMLCanvasElement): () => void {
   const matrix = new DOMMatrix();
 
   const motionQuery = window.matchMedia(REDUCED_MOTION_QUERY);
-  const coarseQuery = window.matchMedia("(pointer: coarse)");
+  const coarseQuery = window.matchMedia(COARSE_POINTER_QUERY);
   const random = mulberry32(20240607);
 
   let width = 0;
@@ -214,11 +241,24 @@ function startBackground(canvas: HTMLCanvasElement): () => void {
   let bubbles: Bubble[] = [];
   let time = STILL_TIME;
   let lastFrame = 0;
-  let lastScroll = window.scrollY;
   let stir = 0;
+  /** The id of the queued animation frame, or 0 when none is queued. */
   let frameRequest = 0;
   let resizeTimer = 0;
+  /** The animated mode is on: listeners are attached and the loop may run. */
   let running = false;
+
+  // Scrolling. The listener only notes where the page is (`scrollTarget`).
+  // The frame loop slides the scene by what it still owes (`scrollOwed`) a
+  // little at a time; `scrollDrift` is how far the scene has slid in all.
+  // Nothing in the loop asks the browser where the page is.
+  let scrollTarget = window.scrollY;
+  let scrollSeen = scrollTarget;
+  let scrollOwed = 0;
+  let scrollDrift = scrollTarget;
+  let scrolling = false;
+  let lastScrollAt = 0;
+  let resumeTimer = 0;
 
   let pointer: { x: number; y: number } | null = null;
   let glowX = 0;
@@ -229,11 +269,11 @@ function startBackground(canvas: HTMLCanvasElement): () => void {
   const stats: DebugStats | null =
     process.env.NODE_ENV === "production"
       ? null
-      : { mode: "still", frames: 0, totalMs: 0, maxMs: 0, scale: 1, bubbles: 0 };
+      : { mode: "still", frames: 0, pauses: 0, totalMs: 0, maxMs: 0, scale: 1, bubbles: 0 };
   if (stats) (window as Window & { __pokecapBackground?: DebugStats }).__pokecapBackground = stats;
 
   function wantsStill(): boolean {
-    return motionQuery.matches || isConstrainedConnection(readConnection());
+    return motionQuery.matches || isConstrainedConnection(readConnection()) || isLowPowerDevice();
   }
 
   function measure() {
@@ -330,9 +370,15 @@ function startBackground(canvas: HTMLCanvasElement): () => void {
     lastFrame = now;
     time += seconds;
 
-    const scroll = window.scrollY;
-    const scrollDelta = scroll - lastScroll;
-    lastScroll = scroll;
+    // Catch up with the scroll gently. After a long jump (a link to the
+    // bottom of the page) forgive most of the distance: the scene only has to
+    // look stirred, not travel the whole way, and nothing ever jumps.
+    scrollOwed += scrollTarget - scrollSeen;
+    scrollSeen = scrollTarget;
+    scrollOwed = Math.max(-SCROLL_OWED_MAX, Math.min(SCROLL_OWED_MAX, scrollOwed));
+    const scrollDelta = Math.max(-SCROLL_STEP_MAX, Math.min(SCROLL_STEP_MAX, scrollOwed * SCROLL_FOLLOW));
+    scrollOwed -= scrollDelta;
+    scrollDrift += scrollDelta;
     stir += (Math.min(1, Math.abs(scrollDelta) / 45) - stir) * 0.14;
 
     stepBubbles(bubbles, seconds, { width, height, scrollDelta, pointer }, random);
@@ -346,7 +392,7 @@ function startBackground(canvas: HTMLCanvasElement): () => void {
     }
     while (ripples.length > 0 && time - (ripples[0]?.born ?? 0) > 1.5) ripples.shift();
 
-    draw(scroll);
+    draw(scrollDrift);
 
     if (stats) {
       const cost = performance.now() - started;
@@ -373,22 +419,66 @@ function startBackground(canvas: HTMLCanvasElement): () => void {
     pointer = null;
   }
 
+  /** Queues the next frame, unless the loop is off or the page is scrolling. */
+  function startLoop() {
+    if (frameRequest !== 0 || !running || scrolling) return;
+    lastFrame = performance.now();
+    frameRequest = requestAnimationFrame(frame);
+  }
+
+  function stopLoop() {
+    cancelAnimationFrame(frameRequest);
+    frameRequest = 0;
+  }
+
+  /** Waits until the page has been still for SCROLL_REST_MS, then lets the scene move again. */
+  function scheduleResume(delay: number) {
+    resumeTimer = window.setTimeout(() => {
+      resumeTimer = 0;
+      const quiet = performance.now() - lastScrollAt;
+      if (quiet < SCROLL_REST_MS) {
+        scheduleResume(SCROLL_REST_MS - quiet);
+        return;
+      }
+      scrolling = false;
+      startLoop();
+    }, delay);
+  }
+
+  // Runs for every scroll event, so it only takes notes: one number read, no
+  // drawing, and at most one timer for the whole scroll.
+  function onScroll() {
+    scrollTarget = window.scrollY;
+    lastScrollAt = performance.now();
+    if (scrolling) return;
+    scrolling = true;
+    stopLoop();
+    if (stats) stats.pauses += 1;
+    scheduleResume(SCROLL_REST_MS);
+  }
+
   function play() {
     if (running || document.hidden) return;
     running = true;
-    lastFrame = performance.now();
-    lastScroll = window.scrollY;
+    scrollTarget = window.scrollY;
+    scrollSeen = scrollTarget;
+    scrollOwed = 0;
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", onPointerGone);
     window.addEventListener("blur", onPointerGone);
-    frameRequest = requestAnimationFrame(frame);
+    startLoop();
   }
 
   function stop() {
     if (!running) return;
     running = false;
-    cancelAnimationFrame(frameRequest);
+    stopLoop();
+    window.clearTimeout(resumeTimer);
+    resumeTimer = 0;
+    scrolling = false;
+    window.removeEventListener("scroll", onScroll);
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerdown", onPointerDown);
     document.documentElement.removeEventListener("pointerleave", onPointerGone);
@@ -433,6 +523,7 @@ function startBackground(canvas: HTMLCanvasElement): () => void {
   const connection = readConnection();
   document.addEventListener("visibilitychange", apply);
   motionQuery.addEventListener("change", apply);
+  coarseQuery.addEventListener("change", apply);
   connection?.addEventListener?.("change", apply);
   window.addEventListener("resize", onResize, { passive: true });
 
@@ -441,6 +532,7 @@ function startBackground(canvas: HTMLCanvasElement): () => void {
     window.clearTimeout(resizeTimer);
     document.removeEventListener("visibilitychange", apply);
     motionQuery.removeEventListener("change", apply);
+    coarseQuery.removeEventListener("change", apply);
     connection?.removeEventListener?.("change", apply);
     window.removeEventListener("resize", onResize);
   };
@@ -483,8 +575,11 @@ export function InteractiveBackground({ className }: InteractiveBackgroundProps)
       aria-hidden="true"
       // h-lvh: as tall as the screen ever gets, so a phone showing or hiding
       // its address bar never leaves a gap or forces a redraw.
+      // will-change-transform and contain strict: its own compositor layer, so
+      // the page scrolls over it without ever repainting it, and drawing on
+      // it never makes the browser look at the rest of the page.
       className={cn(
-        "pointer-events-none fixed top-0 left-0 -z-10 h-lvh w-full opacity-0 transition-opacity duration-1000 ease-out",
+        "pointer-events-none fixed top-0 left-0 -z-10 h-lvh w-full opacity-0 transition-opacity duration-1000 ease-out will-change-transform [contain:strict]",
         className,
       )}
     />

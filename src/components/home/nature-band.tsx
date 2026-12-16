@@ -61,7 +61,8 @@ export function NatureBand() {
               </div>
             </Parallax>
           </div>
-          <figcaption className="mt-3 text-xs font-semibold text-ink-soft">
+          {/* Kept to the left so the small photo, which hangs lower as you scroll, never covers it. */}
+          <figcaption className="mt-3 max-w-[56%] text-xs font-semibold text-ink-soft">
             {creditLine(big.credit)}. {creditLine(small.credit)}.
           </figcaption>
         </figure>
@@ -74,9 +75,7 @@ export function NatureBand() {
             We meet people across {siteConfig.inPerson.meetupArea}, at card shows and at meetups we arrange.
           </p>
           {siteConfig.selling.inPerson ? (
-            <p className="mt-4 max-w-[48ch] text-ink-soft">
-              Bringing cards to sell? {siteConfig.selling.inPerson}
-            </p>
+            <p className="mt-4 max-w-[48ch] text-ink-soft">Bringing cards to sell? {siteConfig.selling.inPerson}</p>
           ) : null}
           <p className="mt-7">
             <ButtonLink href="/schedule" tone="lagoon">

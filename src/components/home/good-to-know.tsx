@@ -45,9 +45,14 @@ export function GoodToKnow() {
               // From tablet up: cap on top.
               <li
                 key={point.id}
-                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2.5 min-[30rem]:items-start min-[30rem]:gap-y-1 md:block"
+                className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2.5 min-[30rem]:items-start min-[30rem]:gap-y-1 md:block"
               >
-                <BottleCap tone={tone} cocoa={tone === "caramel"} className="w-16 min-[30rem]:row-span-2 md:w-[4.5rem]">
+                {/* The cap gives a little twist when the pointer is over its point, or its link has focus. */}
+                <BottleCap
+                  tone={tone}
+                  cocoa={tone === "caramel"}
+                  className="w-16 transition-[rotate] duration-500 ease-[var(--ease-pop)] motion-safe:group-focus-within:rotate-[24deg] motion-safe:group-hover:rotate-[24deg] min-[30rem]:row-span-2 md:w-[4.5rem]"
+                >
                   <Icon weight="duotone" className="size-7 text-ink md:size-8" />
                 </BottleCap>
                 <h3 className="display-sm min-[30rem]:mt-1 md:mt-4">{point.title}</h3>

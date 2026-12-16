@@ -44,6 +44,24 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
 
+/** A finger rather than a mouse: phones and most tablets. */
+export const COARSE_POINTER_QUERY = "(pointer: coarse)";
+
+/**
+ * True on devices where a looping full-screen effect costs more smoothness than
+ * it gives back: a touch screen (usually a phone, where scrolling is the main
+ * thing people do) or a processor with four cores or fewer. Such devices get
+ * the calm, still version of decorative effects. Reading navigator is cheap,
+ * but this is still meant to be called once, not every frame.
+ */
+export function isLowPowerDevice(): boolean {
+  if (typeof window === "undefined") return false;
+  if (window.matchMedia(COARSE_POINTER_QUERY).matches) return true;
+  const cores = navigator.hardwareConcurrency;
+  // Some privacy-minded browsers hide the core count; unknown is not "low".
+  return typeof cores === "number" && cores > 0 && cores <= 4;
+}
+
 // One subscribe function per query, so React does not re-subscribe on every render.
 const mediaSubscribers = new Map<string, (onChange: () => void) => () => void>();
 

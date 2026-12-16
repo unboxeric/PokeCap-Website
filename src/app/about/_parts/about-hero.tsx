@@ -20,6 +20,13 @@ import type { CardArtData } from "@/lib/cards/types";
 /** Which photo from src/data/media.ts the hero uses. Any id from that list works. */
 export const ABOUT_HERO_PHOTO = "fern-stream";
 
+/**
+ * How wide the photo is drawn. On a phone the hero is taller than it is wide,
+ * so the landscape photo is cropped from a box about twice the screen's width;
+ * asking for "100vw" there would fetch a file half the size needed and look soft.
+ */
+const HERO_SIZES = "(max-width: 1023px) 200vw, 100vw";
+
 /** Drawn for decoration only: the kinds of thing people bring us. Nothing here is for sale. */
 const fanCards = {
   left: { name: "Sealed box", category: "sealed", element: "water" },
@@ -55,14 +62,17 @@ export function AboutHero({ title, lede, breadcrumbs }: AboutHeroProps) {
     <header className="relative isolate overflow-clip border-b-[length:var(--outline-width)] border-pine">
       <div className="absolute inset-0 -z-10">
         <Parallax cover shift={40}>
-          <MediaImage photo={ABOUT_HERO_PHOTO} fill sizes="100vw" decorative priority position="50% 35%" />
+          <MediaImage photo={ABOUT_HERO_PHOTO} fill sizes={HERO_SIZES} decorative priority position="50% 35%" />
         </Parallax>
         {/* A light wash along the bottom so the sticker's edge reads cleanly on busy leaves. */}
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-ink/35 to-transparent" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-ink/35 to-transparent"
+        />
       </div>
 
       <div className="shell grid min-h-[clamp(34rem,82svh,50rem)] grid-cols-1 content-end items-end gap-y-6 pt-10 pb-10 sm:pb-14 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-12">
-        <div className="sticker page-title relative min-w-0 max-w-2xl p-6 sm:p-8 lg:order-1">
+        <div className="sticker page-title relative max-w-2xl min-w-0 p-6 sm:p-8 lg:order-1">
           {breadcrumbs}
           <PuffText as="h1" text={title} animate className="display-lg mt-1" />
           <SquiggleRule className="mt-4" />

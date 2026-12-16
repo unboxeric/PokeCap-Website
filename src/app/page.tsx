@@ -5,12 +5,14 @@ import { BuyTape } from "@/components/home/buy-tape";
 import { BuyingAndGuides } from "@/components/home/buying-and-guides";
 import { CardsWeLove } from "@/components/home/cards-we-love";
 import { ClosingBand } from "@/components/home/closing-band";
+import { CreamSheet } from "@/components/home/cream-sheet";
 import { GoodToKnow } from "@/components/home/good-to-know";
 import { Hero } from "@/components/home/hero";
 import { nextShowBadge } from "@/components/home/next-show-badge";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { NatureBand } from "@/components/home/nature-band";
 import { NextShows } from "@/components/home/next-shows";
+import { PayBand } from "@/components/home/pay-band";
 import { SocialLinks } from "@/components/home/social-links";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 import { WhatWeBuy } from "@/components/home/what-we-buy";
@@ -32,10 +34,11 @@ export const metadata: Metadata = pageMetadata({
  * (sell us your cards, or come and find us at a show).
  *
  * The order: the hero with the real card photos, how selling works (a pinned
- * scroll story on roomy screens), the cards we love to see, where to find us
- * next, what we buy and what we look at, an optional nature band (only once
- * src/data/media.ts has scenery), buying from us in person and three guides,
- * a few plain facts, and the closing band.
+ * scroll story on roomy screens), the cards we love to see, a full-width
+ * video band about how we pay, where to find us next, what we buy and what
+ * we look at (on a cream sheet), two layered nature photos about meeting in
+ * person, buying from us in person and three guides, a few plain facts, and
+ * the closing band.
  *
  * The only data it reads is getSchedule(), which is cached and the same for
  * every visitor, so the page is built ahead of time. It refreshes about once
@@ -59,9 +62,13 @@ export default async function HomePage() {
       <BuyTape />
       <HowItWorks />
       <CardsWeLove />
+      <PayBand />
       <NextShows events={events} today={today} />
-      <WhatWeBuy />
-      <WhatWeLookAt />
+      {/* One cream chapter about your cards: what we buy, and what we look at. */}
+      <CreamSheet>
+        <WhatWeBuy />
+        <WhatWeLookAt />
+      </CreamSheet>
       <NatureBand />
       <BuyingAndGuides />
       <GoodToKnow />

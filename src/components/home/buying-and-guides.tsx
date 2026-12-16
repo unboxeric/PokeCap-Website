@@ -43,14 +43,22 @@ export function BuyingAndGuides() {
             <InView as="li" key={entry.slug} preset="press" delay={index * 0.07}>
               <Link
                 href={guidePath(entry.slug)}
-                className="sticker group flex h-full min-h-11 flex-col p-5 transition-[translate] duration-200 hover:-translate-y-1 sm:p-6 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                // Hover and keyboard focus get the same lift, so nobody misses the cue.
+                className="sticker group flex h-full min-h-11 flex-col p-5 transition-[translate] duration-200 ease-out hover:-translate-y-1.5 focus-visible:-translate-y-1.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 sm:p-6"
               >
-                <BookOpenTextIcon aria-hidden="true" weight="duotone" className="size-8 text-teal-deep" />
+                <BookOpenTextIcon
+                  aria-hidden="true"
+                  weight="duotone"
+                  className="size-8 origin-bottom-left text-teal-deep transition-[rotate,scale] duration-300 ease-out group-hover:scale-110 group-hover:-rotate-8 group-focus-visible:scale-110 group-focus-visible:-rotate-8 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0 motion-reduce:group-focus-visible:scale-100 motion-reduce:group-focus-visible:rotate-0"
+                />
                 <span className="mt-3 font-display text-[1.2rem] leading-snug font-bold text-ink">{entry.title}</span>
                 <span className="mt-2 flex-1 text-ink-soft">{entry.summary}</span>
                 <span aria-hidden="true" className="mt-4 inline-flex items-center gap-1.5 font-bold text-teal-deep">
                   Read the guide
-                  <ArrowRightIcon weight="bold" className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+                  <ArrowRightIcon
+                    weight="bold"
+                    className="size-4 transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none"
+                  />
                 </span>
               </Link>
             </InView>

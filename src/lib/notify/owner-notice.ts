@@ -50,7 +50,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * several lines of the email or hide what it says. (The zero-width joiner
  * that holds some emoji together is left alone.)
  */
-const UNSAFE_CHARACTERS = /[\p{Cc}​‌‎‏ -‮⁦-⁩﻿]/gu;
+const UNSAFE_CHARACTERS = /[\p{Cc}\u200b\u200c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/gu;
 
 /** One tidy line of at most `max` characters, or "(not given)". */
 export function oneLine(value: string | null | undefined, max: number): string {

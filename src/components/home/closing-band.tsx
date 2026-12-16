@@ -2,11 +2,18 @@ import Link from "next/link";
 import { CardArt } from "@/components/cards/card-art";
 import { ButtonLink } from "@/components/ui/button";
 import { showcaseCards } from "@/data/showcase-cards";
+import { cn } from "@/lib/utils";
 import styles from "./closing-band.module.css";
 
 /** Three drawn cards peeking out of the pack. Decoration only. */
 const peeking = showcaseCards.filter((card) => card.category === "singles").slice(1, 4);
 const tilts = ["-rotate-[14deg] translate-y-[10%]", "-rotate-3", "rotate-[10deg] translate-y-[8%]"];
+/** On hover, or while a link in the pack has keyboard focus, the cards fan out a little further. */
+const fanned = [
+  "motion-safe:group-hover:-rotate-[22deg] motion-safe:group-hover:-translate-x-[14%] motion-safe:group-focus-within:-rotate-[22deg] motion-safe:group-focus-within:-translate-x-[14%]",
+  "motion-safe:group-hover:-translate-y-[12%] motion-safe:group-focus-within:-translate-y-[12%]",
+  "motion-safe:group-hover:rotate-[18deg] motion-safe:group-hover:translate-x-[14%] motion-safe:group-focus-within:rotate-[18deg] motion-safe:group-focus-within:translate-x-[14%]",
+];
 
 /**
  * The last thing on the home page: the main action once more, shaped like a
@@ -15,7 +22,7 @@ const tilts = ["-rotate-[14deg] translate-y-[10%]", "-rotate-3", "rotate-[10deg]
  */
 export function ClosingBand() {
   return (
-    <section aria-labelledby="closing-heading" className="shell pt-20 sm:pt-28">
+    <section aria-labelledby="closing-heading" className="group shell pt-20 sm:pt-28">
       <div className={styles.pack}>
         <div className={styles.wrapper}>
           <div aria-hidden="true" className={styles.seal} />
@@ -43,7 +50,14 @@ export function ClosingBand() {
 
             <div aria-hidden="true" className="hidden justify-center lg:flex">
               {peeking.map((card, index) => (
-                <div key={card.name} className={`-mx-3 w-28 xl:w-32 ${tilts[index]}`}>
+                <div
+                  key={card.name}
+                  className={cn(
+                    "-mx-3 w-28 transition-[rotate,translate] duration-500 ease-[var(--ease-pop)] xl:w-32",
+                    tilts[index],
+                    fanned[index],
+                  )}
+                >
                   <CardArt
                     product={card}
                     className="shadow-[0_0_0_2px_var(--color-cocoa),3px_4px_0_2px_rgb(122_79_61/0.45)]"

@@ -78,7 +78,9 @@ export async function sendOwnerNotice(settings: NoticeSettings, submission: Save
       console.error("[notify] owner email not sent", { form: submission.form, status: response.status });
     }
   } catch (error) {
-    const reason = error instanceof Error && error.name === "TimeoutError" ? "timeout" : "network";
+    // By name, not instanceof: a DOMException is not an Error in every runtime.
+    const name = typeof error === "object" && error !== null ? (error as { name?: unknown }).name : undefined;
+    const reason = name === "TimeoutError" || name === "AbortError" ? "timeout" : "network";
     console.error("[notify] owner email not sent", { form: submission.form, reason });
   }
 }

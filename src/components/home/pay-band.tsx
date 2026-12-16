@@ -32,7 +32,7 @@ import { payLines } from "./pay-lines";
 const clip = video("waves-drift");
 
 /** How far (in % of the window width) the big lines start and finish from their resting place. */
-const DRIFT = 6;
+const DRIFT = 5;
 
 const lines = payLines(siteConfig.selling.payoutMethods);
 const lead = lines ? "We pay by" : "Tell us about";
@@ -72,45 +72,51 @@ export function PayBand() {
     <section
       ref={ref}
       aria-labelledby="pay-heading"
-      // overflow-clip (not hidden) keeps position: sticky working elsewhere on the page.
       // crimp-top cuts the top edge like the torn end of a booster pack.
-      className="crimp-top relative isolate mt-20 flex min-h-[clamp(36rem,94svh,60rem)] w-full items-end overflow-clip sm:mt-28"
+      className="crimp-top mt-20 sm:mt-28"
     >
-      <BackgroundVideo clip={clip} fill parallax={56} controlPosition="bottom-right" sizes="100vw" />
-
       {/*
-        The scrim: 88% ink behind all the words (the bottom half of the band
-        on a phone, a little less on wider screens), fading out towards the
-        top so the water shows. Paper text on it stays above 7:1 even over
-        the brightest frame.
+        The words go in as the video's children, so they sit above the footage
+        but below its pause button. ratio="auto" lets the box be as tall as
+        the min-height or the words, whichever is more.
       */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-linear-to-t from-ink/88 from-58% via-ink/50 via-80% to-ink/10 sm:from-50% sm:via-75%"
-      />
+      <BackgroundVideo
+        clip={clip}
+        ratio="auto"
+        parallax={56}
+        controlPosition="bottom-right"
+        sizes="100vw"
+        className="min-h-[clamp(36rem,94svh,60rem)]"
+        contentClassName="flex flex-col justify-end"
+      >
+        {/*
+          The scrim travels with the words: solid 88% ink behind all of them
+          (paper text on it stays above 7:1 over even the brightest frame),
+          with a soft fade above so the water shows through at the top.
+        */}
+        <div aria-hidden="true" className="h-28 bg-linear-to-t from-ink/88 to-transparent sm:h-44" />
+        <div className="bg-ink/88">
+          <div className="shell pb-20 sm:pb-14">
+            <h2 id="pay-heading" className="text-paper">
+              <span className="block font-display text-[clamp(1.35rem,1.4vw+1rem,2.1rem)] leading-tight font-semibold">
+                {lead}
+              </span>{" "}
+              {big.map((line, index) => (
+                <DriftLine key={line} x={index % 2 === 0 ? toRight : toLeft} text={line} />
+              ))}
+            </h2>
 
-      {/* Empty space lets clicks through to the pause button underneath; the words take clicks as normal. */}
-      <div className="shell pointer-events-none relative w-full pt-28 pb-20 sm:pb-14">
-        <div className="pointer-events-auto">
-          <h2 id="pay-heading" className="text-paper">
-            <span className="block font-display text-[clamp(1.35rem,1.4vw+1rem,2.1rem)] leading-tight font-semibold">
-              {lead}
-            </span>{" "}
-            {big.map((line, index) => (
-              <DriftLine key={line} x={index % 2 === 0 ? toRight : toLeft} text={line} />
-            ))}
-          </h2>
+            <div className="mt-7 flex flex-col items-start gap-x-10 gap-y-6 md:flex-row md:items-end md:justify-between">
+              <p className="max-w-[46ch] text-[clamp(1.05rem,0.4vw+1rem,1.25rem)] leading-relaxed text-paper">{body}</p>
+              <ButtonLink href="/sell" tone="caramel" size="lg" className="shrink-0">
+                Sell us your cards
+              </ButtonLink>
+            </div>
 
-          <div className="mt-7 flex flex-col items-start gap-x-10 gap-y-6 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-[46ch] text-[clamp(1.05rem,0.4vw+1rem,1.25rem)] leading-relaxed text-paper">{body}</p>
-            <ButtonLink href="/sell" tone="caramel" size="lg" className="shrink-0">
-              Sell us your cards
-            </ButtonLink>
+            <p className="mt-8 text-xs font-semibold text-paper/85">{creditLine(clip.credit, "Video")}</p>
           </div>
-
-          <p className="mt-8 text-xs font-semibold text-paper/85">{creditLine(clip.credit, "Video")}</p>
         </div>
-      </div>
+      </BackgroundVideo>
     </section>
   );
 }
@@ -119,10 +125,7 @@ function DriftLine({ x, text }: { x: MotionValue<string>; text: string }) {
   return (
     <>
       <motion.span style={{ x }} className="block will-change-transform">
-        <PuffText
-          text={text}
-          className="text-[clamp(2.7rem,9.4vw,8.75rem)] leading-[1.02]"
-        />
+        <PuffText text={text} className="text-[clamp(2.7rem,8.8vw,8.25rem)] leading-[1.02]" />
       </motion.span>{" "}
     </>
   );

@@ -102,3 +102,9 @@ export function isPastRetention(row: { createdAt: string; updatedAt?: string | n
   const last = lastContactOf(row).getTime();
   return !Number.isNaN(last) && last < cutoff.getTime();
 }
+
+/**
+ * Sent in a hidden field by the "delete old submissions" control once the
+ * hold is complete. A plain POST without it deletes nothing.
+ */
+export const PURGE_CONFIRMATION = "delete-past-retention";

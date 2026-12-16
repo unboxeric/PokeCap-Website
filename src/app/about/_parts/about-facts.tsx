@@ -55,12 +55,13 @@ export function AboutFacts() {
   return (
     <dl className="sticker sticker-flat grid grid-cols-1 gap-x-8 gap-y-6 bg-butter p-5 sm:grid-cols-2 sm:p-7 xl:grid-cols-4">
       {aboutFacts().map(({ id, Icon: FactIcon, term, detail }) => (
-        <div key={id} className="flex gap-3">
-          <FactIcon aria-hidden="true" weight="duotone" className="mt-0.5 size-8 shrink-0 text-teal-deep" />
-          <div className="min-w-0">
-            <dt className="font-display text-lg font-bold">{term}</dt>
-            <dd className="mt-1 text-ink-soft">{detail}</dd>
-          </div>
+        // A <div> may only hold the <dt> and <dd> inside a <dl>, so the icon sits inside the <dt>.
+        <div key={id} className="min-w-0">
+          <dt className="flex items-center gap-3 font-display text-lg font-bold">
+            <FactIcon aria-hidden="true" weight="duotone" className="size-8 shrink-0 text-teal-deep" />
+            {term}
+          </dt>
+          <dd className="mt-1 pl-11 text-ink-soft">{detail}</dd>
         </div>
       ))}
     </dl>

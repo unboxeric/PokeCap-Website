@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDotsIcon,
+  DatabaseIcon,
   EnvelopeSimpleIcon,
   HandCoinsIcon,
   HouseIcon,
@@ -17,6 +18,7 @@ const ITEMS: readonly { href: string; label: string; icon: Icon }[] = [
   { href: "/admin/schedule", label: "Vending schedule", icon: CalendarDotsIcon },
   { href: "/admin/sell-requests", label: "Sell requests", icon: HandCoinsIcon },
   { href: "/admin/messages", label: "Messages", icon: EnvelopeSimpleIcon },
+  { href: "/admin/data", label: "Stored data", icon: DatabaseIcon },
   { href: "/admin/setup", label: "Setup", icon: ListChecksIcon },
 ];
 

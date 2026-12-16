@@ -1,5 +1,6 @@
 import "server-only";
 import { serverEnv, serverFeatures } from "@/lib/env.server";
+import { ownerNoticesEnabled } from "@/lib/notify/send";
 
 /**
  * Which services this deployment has the keys for, for the Setup page.
@@ -22,6 +23,7 @@ export interface SetupItem {
 export function setupItems(): SetupItem[] {
   // Only whether anything is listed: the addresses and ids themselves never leave this file.
   const hasAdminList = serverEnv.adminEmails.length > 0 || serverEnv.adminUserIds.length > 0;
+  const notices = ownerNoticesEnabled();
 
   return [
     {
@@ -65,6 +67,16 @@ export function setupItems(): SetupItem[] {
         ? "Connected. Limits are shared across the whole site."
         : "Not connected. The forms are still limited, but each server keeps its own count, so the limit is looser than it should be on a busy day.",
       settings: ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"],
+    },
+    {
+      key: "email-notices",
+      name: "Email notices (Resend)",
+      purpose: "Sends you a short email when someone sends a sell request or a message, with a link to it here.",
+      ready: notices,
+      status: notices
+        ? "Configured. Each email says who sent which form; read and reply here. If one does not arrive, the submission is still saved."
+        : "Not configured. Nothing is emailed: check the Overview, Sell requests and Messages pages for new submissions. Add a Resend API key and the address to send the notices to. Until pokecap.ca is verified in Resend, the notices can only go to the address the Resend account was opened with.",
+      settings: ["RESEND_API_KEY", "NOTIFY_EMAIL", "NOTIFY_FROM_EMAIL"],
     },
     {
       key: "analytics",

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * photo is downloaded once, not once per place. 15rem on desktop is 480
  * pixels on a 2x screen, which is why 480 is in next.config.ts.
  */
-export const CARD_IMAGE_SIZES = "(min-width: 1024px) 15rem, 36vw";
+export const CARD_IMAGE_SIZES = "(min-width: 1024px) 15rem, 33vw";
 
 /**
  * Generated decorative card artwork.

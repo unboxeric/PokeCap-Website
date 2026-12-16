@@ -27,7 +27,7 @@ export interface CardExample {
   /** One or two words for what kind of card it is, shown as a small label. */
   kind: string;
   /** The card's print language. Leave it out for English. */
-  language?: "English" | "Japanese" | "Chinese";
+  language?: "English" | "Japanese" | "Chinese" | "Indonesian";
   /**
    * A short tag for the row of cards, such as "Promo" or "Mid-era". Leave it
    * out to use the language (for a non-English card) or `kind`.
@@ -150,6 +150,69 @@ export const moreCardExamples: readonly CardExample[] = [
     height: 1024,
     kind: "Full art",
     badge: "Mid-era",
+  },
+  {
+    id: "milotic-ex-indonesian-surging-sparks",
+    name: "Milotic ex",
+    setName: "Surging Sparks",
+    number: "229/182",
+    year: 2024,
+    src: "/cards/milotic-ex-indonesian-surging-sparks.webp",
+    width: 600,
+    height: 825,
+    kind: "Special art rare",
+    // Printed in Indonesian: the attack text and the set code say so.
+    language: "Indonesian",
+  },
+  {
+    id: "cufant-shrouded-fable",
+    name: "Cufant",
+    setName: "Shrouded Fable",
+    number: "076/064",
+    year: 2024,
+    src: "/cards/cufant-shrouded-fable.webp",
+    width: 600,
+    height: 825,
+    kind: "Illustration rare",
+    badge: "Niche favourite",
+  },
+  {
+    id: "chansey-base-set-1st-edition",
+    name: "Chansey",
+    setName: "Base Set",
+    number: "3/102",
+    year: 1999,
+    src: "/cards/chansey-base-set.webp",
+    width: 600,
+    height: 825,
+    // The scan shows the 1st Edition stamp and (c)1999 Wizards of the Coast.
+    kind: "1st Edition holo",
+    badge: "Base Set",
+  },
+  {
+    id: "erikas-invitation-151",
+    name: "Erika's Invitation",
+    setName: "Scarlet & Violet 151",
+    number: "203/165",
+    year: 2023,
+    src: "/cards/erikas-invitation-151.webp",
+    width: 600,
+    height: 825,
+    kind: "Full art trainer",
+    badge: "Trainer",
+  },
+  {
+    id: "lugia-aquapolis",
+    name: "Lugia",
+    setName: "Aquapolis",
+    number: "149/147",
+    // Aquapolis came out in January 2003; the card is marked (c)2002.
+    year: 2003,
+    src: "/cards/lugia-aquapolis.webp",
+    width: 600,
+    height: 825,
+    kind: "e-Card secret rare",
+    badge: "e-Card era",
   },
 ] as const;
 
