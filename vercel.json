@@ -4,5 +4,10 @@
   "regions": [
     "yul1"
   ],
-  "ignoreCommand": "echo \"$VERCEL_GIT_COMMIT_MESSAGE\" | grep -q '\\[wip\\]'"
+  "ignoreCommand": "echo \"$VERCEL_GIT_COMMIT_MESSAGE\" | grep -q '\\[wip\\]'",
+  "git": {
+    "deploymentEnabled": {
+      "claude/elegant-sagan-1cn4i5": false
+    }
+  }
 }
