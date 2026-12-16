@@ -12,6 +12,12 @@ interface FieldShellProps {
   className?: string;
 }
 
+/**
+ * Every control gets the ink focus ring. The lagoon ring from `.input:focus-visible`
+ * in globals.css is too pale on paper and glass (about 2.4:1); a focus ring needs 3:1.
+ */
+const controlClass = "input focus-visible:outline-ink";
+
 function useFieldIds(explicitId?: string) {
   const generated = useId();
   const id = explicitId ?? generated;
@@ -61,7 +67,7 @@ export function InputField({ label, hint, error, optional, className, inputClass
     <FieldShell {...ids} label={label} hint={hint} error={error} optional={optional} className={className}>
       <input
         id={ids.id}
-        className={cn("input", inputClassName)}
+        className={cn(controlClass, inputClassName)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(hint, error, ids.hintId, ids.errorId)}
         required={!optional}
@@ -88,7 +94,7 @@ export function TextareaField({
     <FieldShell {...ids} label={label} hint={hint} error={error} optional={optional} className={className}>
       <textarea
         id={ids.id}
-        className={cn("input", inputClassName)}
+        className={cn(controlClass, inputClassName)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(hint, error, ids.hintId, ids.errorId)}
         required={!optional}
@@ -117,7 +123,7 @@ export function SelectField({
     <FieldShell {...ids} label={label} hint={hint} error={error} optional={optional} className={className}>
       <select
         id={ids.id}
-        className={cn("input", inputClassName)}
+        className={cn(controlClass, inputClassName)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(hint, error, ids.hintId, ids.errorId)}
         required={!optional}

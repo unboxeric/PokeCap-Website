@@ -148,6 +148,20 @@ describe("MobileNav", () => {
     expect(within(dialog).getByRole("button", { name: "Close menu" })).toBeInTheDocument();
   });
 
+  it("gives every menu link a 44px tall target", async () => {
+    const user = userEvent.setup();
+    render(<MobileNav />);
+
+    await user.click(openMenu());
+
+    const dialog = screen.getByRole("dialog", { name: "Menu" });
+    for (const name of ["Main", "More"]) {
+      for (const link of within(within(dialog).getByRole("navigation", { name })).getAllByRole("link")) {
+        expect(link).toHaveClass("min-h-11");
+      }
+    }
+  });
+
   it("takes the keyboard into the menu and keeps it there", async () => {
     const user = userEvent.setup();
     render(<MobileNav />);
@@ -248,6 +262,12 @@ describe("SiteHeader", () => {
     expect(within(nav).getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "page");
   });
 
+  it("gives every main navigation link a 44px tall target", () => {
+    render(<SiteHeader />);
+    const nav = within(screen.getByRole("banner")).getByRole("navigation", { name: "Main" });
+    for (const link of within(nav).getAllByRole("link")) expect(link).toHaveClass("min-h-11");
+  });
+
   it("offers the shortcut to the sell form and the menu button", () => {
     render(<SiteHeader />);
 
@@ -283,6 +303,19 @@ describe("SiteFooter", () => {
       expect(within(nav).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")])).toEqual(
         group.links.map((link) => [link.label, link.href]),
       );
+    }
+  });
+
+  it("keeps every footer link at least 44px tall at every screen width", async () => {
+    render(await SiteFooter());
+    const footer = screen.getByRole("contentinfo");
+
+    // jsdom cannot measure, so this checks the classes: min-h-11 (44px), never undone by a breakpoint.
+    for (const group of siteConfig.nav.footer) {
+      for (const link of within(within(footer).getByRole("navigation", { name: group.heading })).getAllByRole("link")) {
+        expect(link).toHaveClass("min-h-11");
+        expect(link.className).not.toMatch(/\b\w+:min-h-0\b/);
+      }
     }
   });
 

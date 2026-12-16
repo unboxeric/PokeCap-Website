@@ -1,3 +1,4 @@
+import { ProductPhoto } from "@/components/cards/product-photo";
 import { ContentSection } from "@/components/content/content-page";
 import { Prose } from "@/components/content/prose";
 import { FigurePoints } from "@/components/guides/figures/figure-marker";
@@ -21,6 +22,7 @@ import {
   shouldYouGrade,
   whatGradingIs,
 } from "@/content/guides/graded-pokemon-cards";
+import { gradedPhotos } from "@/data/product-examples";
 
 const SLUG = "graded-pokemon-cards";
 
@@ -59,7 +61,10 @@ export default function GradedPokemonCardsGuide() {
         />
       }
     >
-      <GuideSections sections={[whatGradingIs]} />
+      <GuideSections
+        sections={[whatGradingIs]}
+        after={gradedPhotos.length > 0 ? { [whatGradingIs.id]: <GradedPhotos /> } : undefined}
+      />
 
       <ContentSection id={readingTheLabel.id} title={readingTheLabel.title} measure={false} className="max-w-3xl">
         <Prose blocks={readingTheLabel.intro} className="prose-measure" />
@@ -98,5 +103,22 @@ export default function GradedPokemonCardsGuide() {
         }}
       />
     </GuidePage>
+  );
+}
+
+/** Real photos of graded cards in their cases, each with its photographer's credit. */
+function GradedPhotos() {
+  return (
+    <ul role="list" aria-label="Photos of graded cards" className="flex flex-wrap gap-x-8 gap-y-6">
+      {gradedPhotos.map((example) => (
+        <li key={example.id} className="max-w-[34rem]">
+          <ProductPhoto
+            example={example}
+            sizes="(min-width: 640px) 13rem, 45vw"
+            className="grid grid-cols-1 items-start gap-y-3 min-[30rem]:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] min-[30rem]:gap-x-5 sm:grid-cols-[13rem_minmax(0,1fr)] [&>div]:max-w-[13rem] min-[30rem]:[&>figcaption]:mt-0"
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

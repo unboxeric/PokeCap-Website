@@ -10,8 +10,10 @@ import { serverEnv, serverFeatures } from "@/lib/env.server";
  * instance. Without it, a small in-memory limiter still slows down abuse on
  * each instance, so forms are never left completely open.
  *
- * Limits fail OPEN: if Redis is unreachable, the request goes through. A
- * rate-limiter outage should not take the site down with it.
+ * If Redis fails or answers too slowly, the in-memory limiter takes over
+ * for that request. A rate-limiter outage must not take the site down with
+ * it, but it must not lift every limit either: otherwise flooding Redis until
+ * the Upstash plan runs out of requests would leave the forms wide open.
  */
 
 type Window = `${number} ${"s" | "m" | "h"}`;
@@ -104,10 +106,12 @@ export async function rateLimit(bucket: RateLimitBucket, identifier: string): Pr
 
   try {
     const result = await limiter.limit(identifier);
+    // On a timeout Upstash answers "allowed" without having counted anything.
+    if (result.reason === "timeout") return memoryLimit(bucket, identifier, Date.now());
     if (result.success) return ALLOWED;
     return { success: false, retryAfter: Math.max(1, Math.ceil((result.reset - Date.now()) / 1000)) };
   } catch {
-    return ALLOWED;
+    return memoryLimit(bucket, identifier, Date.now());
   }
 }
 

@@ -5,13 +5,15 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@/config/site";
 import { allCardExamples, cardAlt } from "@/data/card-examples";
 import { photos, videos, type MediaCredit } from "@/data/media";
+import { productExamples, type ProductExample } from "@/data/product-examples";
 import { showcaseCards } from "@/data/showcase-cards";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
 /**
  * /credits: who made the photos, clips and fonts on this site, and the note
  * about the card photos. Every list is built from the data files
- * (src/data/media.ts, src/data/card-examples.ts, src/data/showcase-cards.ts),
+ * (src/data/media.ts, src/data/product-examples.ts, src/data/card-examples.ts,
+ * src/data/showcase-cards.ts),
  * so it stays right when a photo is added or removed there. The fonts are
  * listed by hand from src/lib/seo/fonts/README.md.
  */
@@ -19,12 +21,13 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 export const metadata: Metadata = pageMetadata({
   title: "Photo credits",
   description:
-    "Who took the nature photos and clips on the PokeCap website, the licences that let us use them, and a note on the card photos and fonts.",
+    "Who took the nature and product photos and clips on the PokeCap website, the licences that let us use them, and a note on the card photos and fonts.",
   path: "/credits",
 });
 
 const toc: readonly TocEntry[] = [
   { id: "scenery", title: "Nature photos and clips" },
+  { id: "products", title: "Sealed product and graded cards" },
   { id: "cards", title: "Card photos" },
   { id: "fonts", title: "Fonts and icons" },
 ];
@@ -40,6 +43,14 @@ const mediaCredits: readonly { id: string; kind: "Photo" | "Video"; credit: Medi
   ...photos.map((item) => ({ id: item.id, kind: "Photo" as const, credit: item.credit })),
   ...videos.map((item) => ({ id: item.id, kind: "Video" as const, credit: item.credit })),
 ];
+
+/**
+ * The product photos grouped by the Commons file they come from, because
+ * several examples can be cropped from one photo.
+ */
+const productSources: readonly { credit: ProductExample["credit"]; examples: readonly ProductExample[] }[] = [
+  ...Map.groupBy(productExamples, (example) => example.credit.sourceUrl).values(),
+].map((examples) => ({ credit: examples[0]!.credit, examples }));
 
 /** The single cards drawn on the site that use a real card photo. */
 const showcaseCardPhotos = showcaseCards.filter((card) => card.category === "singles" && card.photo);
@@ -82,6 +93,50 @@ export default function CreditsPage() {
                 ) : (
                   text
                 )}
+              </li>
+            );
+          })}
+        </ul>
+      </ContentSection>
+
+      <ContentSection id="products" title="Sealed product and graded cards">
+        <p>
+          The photos of sealed boxes, packs and graded cards come from Wikimedia Commons, shared under the licences
+          below. They are examples of the kinds of thing we buy, not our stock: nothing in them is for sale here.
+        </p>
+        <ul className="flex flex-col gap-3">
+          {productSources.map(({ credit, examples }) => {
+            const href = safeSourceUrl(credit.sourceUrl);
+            const licenceHref = credit.licenceUrl ? safeSourceUrl(credit.licenceUrl) : null;
+            const cropped = examples.some((example) => example.credit.cropped);
+            return (
+              <li key={credit.sourceUrl}>
+                {href ? (
+                  <a
+                    className="link inline-flex min-h-11 items-center [overflow-wrap:anywhere]"
+                    href={href}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {credit.fileTitle}, by {credit.author}
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                ) : (
+                  `${credit.fileTitle}, by ${credit.author}`
+                )}
+                <span className="block text-ink-soft">
+                  Licence:{" "}
+                  {licenceHref ? (
+                    <a className="link" href={licenceHref} rel="noopener noreferrer" target="_blank">
+                      {credit.licence}
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    credit.licence
+                  )}
+                  . Shown as: {examples.map((example) => example.title.toLowerCase()).join(", ")}
+                  {cropped ? ", each cropped from the photo" : ""}.
+                </span>
               </li>
             );
           })}

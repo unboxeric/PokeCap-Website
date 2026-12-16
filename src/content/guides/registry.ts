@@ -101,6 +101,39 @@ export const guides: readonly GuideEntry[] = [
     updated: "2026-12-15",
   },
   {
+    slug: "spot-a-fake-pokemon-card",
+    title: "How to spot a fake Pokémon card",
+    heading: "How to spot a fake Pokémon card",
+    description:
+      "Simple checks for a fake Pokémon card: print and lettering, the back, card stock, holo foil and energy symbols, all without harming the card.",
+    summary: "What to compare against a real card, and the tests not to try.",
+    group: "know-your-cards",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+  },
+  {
+    slug: "japanese-pokemon-cards",
+    title: "Japanese Pokémon cards explained",
+    heading: "Japanese Pokémon cards explained",
+    description:
+      "How to recognise a Japanese Pokémon card, read its set code, number and rarity letters, and describe it, plus why collectors like them.",
+    summary: "Recognising Japanese cards and reading their set codes and rarity letters.",
+    group: "know-your-cards",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+  },
+  {
+    slug: "sealed-pokemon-product",
+    title: "Sealed Pokémon product: what counts as sealed",
+    heading: "Sealed Pokémon product: what counts as sealed",
+    description:
+      "Booster packs, booster boxes, Elite Trainer Boxes and tins: what counts as sealed, signs of resealing, and how to photograph sealed product to sell.",
+    summary: "Packs, boxes and tins: what sealed means, resealing, and taking good photos.",
+    group: "know-your-cards",
+    published: "2026-12-16",
+    updated: "2026-12-16",
+  },
+  {
     slug: "store-and-ship-pokemon-cards",
     title: "How to store, pack and ship Pokémon cards",
     heading: "How to store, pack and ship Pokémon cards",

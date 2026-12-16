@@ -88,7 +88,7 @@ export function ErrorSummary({
                 {problems.map((field) => (
                   <li key={field.name}>
                     <a
-                      className="link inline-block py-1 decoration-berry"
+                      className="link inline-flex min-h-11 items-center decoration-berry"
                       href={`#${field.id}`}
                       onClick={(event) => goToField(event, field.id)}
                     >

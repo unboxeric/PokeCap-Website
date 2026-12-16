@@ -1,123 +1,150 @@
 /**
- * Examples of sealed product and graded cards, for the "What we buy" section
- * on the home page and the graded cards guide.
+ * Real photos of sealed product and graded cards, shown on the home page
+ * ("What we buy"), on the graded cards guide, and credited on /credits.
  *
  * Nothing here is stock. These are examples of the kinds of thing PokeCap
  * buys, never items for sale, and none of them carries a price.
  *
- * Sealed product is DRAWN (src/components/cards/sealed-product-art.tsx): no
- * official box art, set logos or product photos. The names below are our own
- * plain descriptions, not the names of real sets or products.
+ * Every photo comes from Wikimedia Commons under a free licence (public
+ * domain, CC0, CC BY or CC BY-SA). The credit must stay with the photo:
+ * the photographer, the licence, and a link to the file's page. To add one,
+ * put a WebP (at most 1280 pixels wide) in public/products/ and add an entry
+ * below with its credit.
  *
- * Graded cards are a DRAWN case (src/components/cards/graded-slab.tsx) holding
- * a real card photo from src/data/card-examples.ts. The grade on each label is
- * an example we chose to show what a label looks like; it is not a real grade
- * given to that card by anyone.
+ * Several sealed examples are cropped from the same photo of a shelf of
+ * boxes and packs; `cropped: true` marks them, because a CC BY-SA licence
+ * asks us to say when a photo was changed.
  */
 
-/** The shape of drawing to use for a sealed item. */
+export interface ProductCredit {
+  /** The photographer, as named on the file's page. */
+  author: string;
+  /** The licence's short name, for example "CC BY-SA 4.0" or "Public domain". */
+  licence: string;
+  /** The licence's own page, where there is one. */
+  licenceUrl?: string;
+  /** The file's page on Wikimedia Commons. Always https. */
+  sourceUrl: string;
+  /** The file's title on Commons. */
+  fileTitle: string;
+  /** True when we cut this example out of a larger photo. */
+  cropped?: boolean;
+}
+
+export interface ProductExample {
+  /** A short id, also used as the React key and the file name. */
+  id: string;
+  kind: "sealed" | "graded";
+  /** What it is, in plain words. Shown under the photo. */
+  title: string;
+  /** Path under public/. */
+  src: string;
+  width: number;
+  height: number;
+  /** One plain sentence saying what is in the photo. */
+  alt: string;
+  /** A short extra line shown with the photo where there is room. */
+  note?: string;
+  credit: ProductCredit;
+}
+
+/** "Pokemon cards and sets.jpg" by Fernando Martello: a shop shelf of sealed boxes and packs. */
+const shelfCredit = {
+  author: "Fernando Martello",
+  licence: "CC BY-SA 4.0",
+  licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+  sourceUrl: "https://commons.wikimedia.org/wiki/File:Pokemon_cards_and_sets.jpg",
+  fileTitle: "Pokemon cards and sets.jpg",
+} as const satisfies ProductCredit;
+
+export const productExamples: readonly ProductExample[] = [
+  {
+    id: "booster-packs",
+    kind: "sealed",
+    title: "Booster packs",
+    src: "/products/booster-packs.webp",
+    width: 440,
+    height: 270,
+    alt: "Three sealed Pokémon booster packs standing side by side, printed in Spanish.",
+    note: "Single packs, English or another language, never opened.",
+    credit: { ...shelfCredit, cropped: true },
+  },
+  {
+    id: "booster-bundles",
+    kind: "sealed",
+    title: "Booster bundles",
+    src: "/products/booster-bundles.webp",
+    width: 380,
+    height: 390,
+    alt: "Two sealed Pokémon booster bundle boxes, one in English and one in Spanish, each holding six packs.",
+    note: "Boxes of packs, still in their factory wrap.",
+    credit: { ...shelfCredit, cropped: true },
+  },
+  {
+    id: "build-and-battle-boxes",
+    kind: "sealed",
+    title: "Build and battle boxes",
+    src: "/products/build-and-battle-boxes.webp",
+    width: 406,
+    height: 305,
+    alt: "Two sealed Pokémon Build & Battle boxes side by side.",
+    note: "Boxed sets with packs inside, unopened.",
+    credit: { ...shelfCredit, cropped: true },
+  },
+  {
+    id: "booster-display-box",
+    kind: "sealed",
+    title: "Display box of packs",
+    src: "/products/booster-display-box.webp",
+    width: 380,
+    height: 445,
+    alt: "An open shop display box full of sealed Pokémon booster packs.",
+    note: "Full boxes of packs, as they come from the maker.",
+    credit: { ...shelfCredit, cropped: true },
+  },
+  {
+    id: "graded-psa-baseball-card",
+    kind: "graded",
+    title: "A graded card in its case",
+    src: "/products/graded-psa-baseball-card.webp",
+    width: 448,
+    height: 744,
+    alt: "An old baseball card sealed in a clear plastic grading case, with the grading company's label across the top.",
+    note: "This one is a 1909 baseball card. Graded Pokémon cards come back in the same kind of clear, sealed case.",
+    credit: {
+      // As named on the file's page. The card is from 1909, and Commons lists the file as public domain.
+      author: "Uncredited baseball card artist",
+      licence: "Public domain",
+      sourceUrl:
+        "https://commons.wikimedia.org/wiki/File:1909_T206_Honus_Wagner_Baseball_Card_with_PSA_grade_EX_5-MC.jpg",
+      fileTitle: "1909 T206 Honus Wagner Baseball Card with PSA grade EX 5-MC.jpg",
+    },
+  },
+] as const;
+
+export const sealedPhotos = productExamples.filter((example) => example.kind === "sealed");
+export const gradedPhotos = productExamples.filter((example) => example.kind === "graded");
+
+/* ------------------------------------------------------------------------- */
+/* Drawn fallbacks, used only where a kind has no photo above.                */
+/* ------------------------------------------------------------------------- */
+
+/** The shape of a drawn sealed item (src/components/cards/sealed-product-art.tsx). */
 export type SealedKind = "booster-box" | "japanese-box" | "booster-pack" | "elite-trainer-box" | "tin" | "blister";
 
 /** The colour family of a drawing. Each one maps to the site's colour tokens. */
 export type ProductPalette = "teal" | "berry" | "caramel" | "lagoon" | "pine" | "cocoa" | "leaf" | "bluebell";
 
-export interface SealedExample {
-  /** A short id, also used as the React key. */
-  id: string;
-  kind: SealedKind;
-  /** What it is, in our own words. Shown under the drawing. */
-  title: string;
-  /** Roughly when this kind of item comes from. */
-  era: "Vintage" | "Mid-era" | "Modern";
-  language: "English" | "Japanese";
-  /** One short line about it. */
-  note: string;
-  palette: ProductPalette;
-}
-
-export const sealedExamples: readonly SealedExample[] = [
-  {
-    id: "vintage-booster-box",
-    kind: "booster-box",
-    title: "Vintage booster box",
-    era: "Vintage",
-    language: "English",
-    note: "An older English box, still in its factory wrap.",
-    palette: "cocoa",
-  },
-  {
-    id: "english-booster-box",
-    kind: "booster-box",
-    title: "English booster box",
-    era: "Modern",
-    language: "English",
-    note: "A newer box of packs, unopened and wrapped.",
-    palette: "teal",
-  },
-  {
-    id: "japanese-booster-box",
-    kind: "japanese-box",
-    title: "Japanese booster box",
-    era: "Modern",
-    language: "Japanese",
-    note: "Smaller boxes with fewer cards per pack.",
-    palette: "berry",
-  },
-  {
-    id: "elite-trainer-box",
-    kind: "elite-trainer-box",
-    title: "Elite trainer box",
-    era: "Modern",
-    language: "English",
-    note: "A lidded box of packs and extras, still sealed.",
-    palette: "leaf",
-  },
-  {
-    id: "booster-pack",
-    kind: "booster-pack",
-    title: "Booster pack",
-    era: "Modern",
-    language: "English",
-    note: "Single packs, with both crimped ends intact.",
-    palette: "lagoon",
-  },
-  {
-    id: "vintage-booster-pack",
-    kind: "booster-pack",
-    title: "Vintage booster pack",
-    era: "Vintage",
-    language: "English",
-    note: "Older loose packs that have never been opened.",
-    palette: "caramel",
-  },
-  {
-    id: "collector-tin",
-    kind: "tin",
-    title: "Collector tin",
-    era: "Mid-era",
-    language: "English",
-    note: "Tins with their packs still inside and sealed.",
-    palette: "pine",
-  },
-  {
-    id: "blister-pack",
-    kind: "blister",
-    title: "Blister pack",
-    era: "Modern",
-    language: "English",
-    note: "Packs in their clear plastic shell on the card.",
-    palette: "bluebell",
-  },
-] as const;
-
+/**
+ * A drawn graded case (src/components/cards/graded-slab.tsx) holding a real
+ * card photo from src/data/card-examples.ts. The grade on its label is an
+ * example we chose, not a real grade given to that card.
+ */
 export interface GradedExample {
-  /** A short id, also used as the React key. */
   id: string;
   /** The id of a real card photo in src/data/card-examples.ts. */
   cardId: string;
-  /** The example grade shown on the label. */
   grade: number;
-  /** The word that goes with that grade on a label. */
   gradeLabel: "GEM MINT" | "MINT" | "NM-MT";
 }
 

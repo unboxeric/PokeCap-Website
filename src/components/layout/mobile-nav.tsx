@@ -73,7 +73,7 @@ export function MobileNav() {
                     <Link
                       href={item.href}
                       onClick={close}
-                      className="block rounded-full px-3 py-2 font-semibold hover:bg-white/70"
+                      className="flex min-h-11 items-center rounded-full px-3 py-2 font-semibold hover:bg-white/70"
                     >
                       {item.label}
                     </Link>

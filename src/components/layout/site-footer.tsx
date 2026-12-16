@@ -89,12 +89,13 @@ export async function SiteFooter() {
               {siteConfig.nav.footer.map((group) => (
                 <nav key={group.heading} aria-label={group.heading}>
                   <h2 className="font-display text-lg font-semibold">{group.heading}</h2>
-                  <ul className="mt-3 flex flex-col gap-0 sm:gap-2">
+                  {/* Every link keeps a 44px tall target at every width, so the list needs no extra gap. */}
+                  <ul className="mt-3 flex flex-col">
                     {group.links.map((link) => (
                       <li key={link.href}>
                         <Link
                           href={link.href}
-                          className="footer-link inline-flex min-h-11 items-center decoration-lagoon decoration-2 underline-offset-4 hover:underline sm:min-h-0 sm:py-0.5"
+                          className="footer-link inline-flex min-h-11 items-center decoration-lagoon decoration-2 underline-offset-4 hover:underline"
                         >
                           {link.label}
                         </Link>

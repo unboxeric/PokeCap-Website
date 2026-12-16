@@ -16,6 +16,8 @@ const ADMIN_PAGES = [
   `/admin/sell-requests/${SAMPLE.sellRequestHttps}`,
   "/admin/messages",
   `/admin/messages/${SAMPLE.message}`,
+  "/admin/data",
+  "/admin/media",
   "/admin/setup",
 ] as const;
 
@@ -25,6 +27,8 @@ const SECTIONS = [
   { name: "Vending schedule", path: "/admin/schedule" },
   { name: "Sell requests", path: "/admin/sell-requests" },
   { name: "Messages", path: "/admin/messages" },
+  { name: "Stored data", path: "/admin/data" },
+  { name: "Media", path: "/admin/media" },
   { name: "Setup", path: "/admin/setup" },
 ] as const;
 

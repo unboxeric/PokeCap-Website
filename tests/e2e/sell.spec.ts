@@ -1,7 +1,10 @@
 import type { Page } from "@playwright/test";
+import { siteConfig } from "../../src/config/site";
+import { PAYOUT_OPTIONS } from "../../src/lib/forms/options";
 import {
   expect,
   expectFieldError,
+  expectHoneypotHidden,
   fillPastMaxLength,
   formWith,
   honeypot,
@@ -20,7 +23,8 @@ const VALID = {
   count: "250",
   description: "A binder of holos from 2016 to 2019, mostly near mint.",
   photos: "https://photos.example.com/my-album",
-  payout: "In person, at a show",
+  // The ways to be paid come from src/config/site.ts; pick one that is not the default, to prove the choice is kept.
+  payout: PAYOUT_OPTIONS[PAYOUT_OPTIONS.length - 1].label,
 };
 
 function fields(page: Page) {
@@ -67,6 +71,9 @@ async function expectNotConnected(page: Page) {
   // The same address as the notice above the form, as a real email link.
   const address = await formWith(page, "Send request").getByRole("note").getByRole("link").getAttribute("href");
   expect(address).toMatch(/^mailto:.+@.+/);
+  // The business's own address from src/config/site.ts, readable as text too.
+  expect(address).toContain(siteConfig.contact.email);
+  await expect(alert).toContainText(siteConfig.contact.email);
   await expect(alert.getByRole("link")).toHaveAttribute("href", address!);
   await expect(page.getByRole("main").getByRole("status").filter({ hasText: "Request sent" })).toHaveCount(0);
 }
@@ -82,6 +89,7 @@ test.describe("selling cards", () => {
       .filter({ hasText: "This form is not connected yet" });
     await expect(notice).toBeVisible();
     await expect(notice.getByRole("link")).toHaveAttribute("href", /^mailto:/);
+    await expect(notice).toContainText(siteConfig.contact.email);
   });
 
   test("an empty submit lists each problem, moves focus to the list and ties each message to its field", async ({
@@ -147,9 +155,8 @@ test.describe("selling cards", () => {
   test("the spam trap is out of the way of people, and a script that fills it gets the usual thank-you", async ({
     page,
   }) => {
+    await expectHoneypotHidden(page);
     const trap = honeypot(page);
-    await expect(trap).toHaveAttribute("tabindex", "-1");
-    await expect(page.getByRole("textbox", { name: "Leave this field empty" })).toHaveCount(0);
 
     const form = await fillValid(page);
     await trap.fill("https://spam.example.com", { force: true });

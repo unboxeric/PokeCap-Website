@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * Rate limiting (src/lib/security/rate-limit.ts). Without Upstash the limiter
- * counts in memory; with Upstash it asks Redis, and lets requests through if
- * Redis cannot be reached.
+ * counts in memory; with Upstash it asks Redis, and falls back to counting in
+ * memory if Redis cannot be reached.
  */
 
 const upstash = vi.hoisted(() => ({
@@ -232,5 +232,32 @@ describe("with Upstash Redis configured", () => {
     const { rateLimit } = await loadLimiter(ENV);
     expect(await rateLimit("form", "a")).toEqual({ success: true, retryAfter: 0 });
     expect(await rateLimit("admin", "user_1")).toEqual({ success: true, retryAfter: 0 });
+  });
+
+  // Attack: make Redis fail (flood it until the Upstash plan's request quota runs out, or it is simply down)
+  // and every limit is gone, so one address can send the forms without end. While Redis is unusable the
+  // in-memory limiter must take over, so the forms stay up AND limited.
+  it("falls back to the in-memory limit while Redis is failing, instead of lifting every limit", async () => {
+    upstash.limit.mockRejectedValue(new Error("ERR max requests limit exceeded"));
+    const { rateLimit } = await loadLimiter(ENV);
+    for (let attempt = 1; attempt <= 5; attempt += 1) {
+      expect((await rateLimit("form", "203.0.113.7")).success, `try ${attempt}`).toBe(true);
+    }
+    expect(await rateLimit("form", "203.0.113.7")).toEqual({ success: false, retryAfter: 600 });
+  });
+
+  it("falls back to the in-memory limit when Redis answers too slowly (Upstash then allows by default)", async () => {
+    upstash.limit.mockResolvedValue({ success: true, reset: 0, reason: "timeout" });
+    const { rateLimit } = await loadLimiter(ENV);
+    for (let attempt = 1; attempt <= 5; attempt += 1) await rateLimit("form", "203.0.113.7");
+    expect((await rateLimit("form", "203.0.113.7")).success).toBe(false);
+  });
+
+  it("does not count Redis-approved requests in memory, so the shared limit stays the only one when Redis is fine", async () => {
+    upstash.limit.mockResolvedValue({ success: true, reset: 0 });
+    const { rateLimit } = await loadLimiter(ENV);
+    for (let attempt = 1; attempt <= 5; attempt += 1) await rateLimit("form", "203.0.113.7");
+    upstash.limit.mockRejectedValue(new Error("ECONNREFUSED"));
+    expect((await rateLimit("form", "203.0.113.7")).success).toBe(true);
   });
 });

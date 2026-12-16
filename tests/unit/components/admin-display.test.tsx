@@ -339,6 +339,7 @@ describe("AdminShell", () => {
       "/admin/sell-requests",
       "/admin/messages",
       "/admin/data",
+      "/admin/media",
       "/admin/setup",
     ]);
     expect(screen.getByRole("link", { name: "Back to the site" })).toHaveAttribute("href", "/");
@@ -383,7 +384,7 @@ describe("AdminNav", () => {
   it("before the address is known shows the same links with none marked", () => {
     render(<AdminNavStatic />);
     const links = screen.getAllByRole("link");
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(7);
     for (const link of links) expect(link).not.toHaveAttribute("aria-current");
   });
 });

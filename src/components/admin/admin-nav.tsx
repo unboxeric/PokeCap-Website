@@ -8,6 +8,7 @@ import {
   EnvelopeSimpleIcon,
   HandCoinsIcon,
   HouseIcon,
+  ImagesIcon,
   ListChecksIcon,
   type Icon,
 } from "@phosphor-icons/react";
@@ -19,6 +20,7 @@ const ITEMS: readonly { href: string; label: string; icon: Icon }[] = [
   { href: "/admin/sell-requests", label: "Sell requests", icon: HandCoinsIcon },
   { href: "/admin/messages", label: "Messages", icon: EnvelopeSimpleIcon },
   { href: "/admin/data", label: "Stored data", icon: DatabaseIcon },
+  { href: "/admin/media", label: "Media", icon: ImagesIcon },
   { href: "/admin/setup", label: "Setup", icon: ListChecksIcon },
 ];
 

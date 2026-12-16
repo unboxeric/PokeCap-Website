@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { CardArt } from "@/components/cards/card-art";
 import { GradedSlab } from "@/components/cards/graded-slab";
-import { SealedProductArt } from "@/components/cards/sealed-product-art";
+import { ProductCredits, ProductFan, ProductPhoto } from "@/components/cards/product-photo";
 import { Glass } from "@/components/ui/glass";
 import { allCardExamples, type CardExample } from "@/data/card-examples";
-import { gradedExamples, sealedExamples } from "@/data/product-examples";
+import { gradedExamples, gradedPhotos, sealedPhotos, type ProductExample } from "@/data/product-examples";
 import { showcaseCards } from "@/data/showcase-cards";
 import type { CardArtData, CardKind } from "@/lib/cards/types";
 import { cn } from "@/lib/utils";
@@ -53,53 +53,57 @@ function Pile() {
   );
 }
 
-/** A sealed booster box with a loose sealed pack leaning on it. */
-function SealedStack() {
-  return (
-    <div className="relative">
-      <SealedProductArt kind="booster-box" palette="teal" />
-      <SealedProductArt
-        kind="booster-pack"
-        palette="berry"
-        className="absolute right-[-10%] bottom-[-4%] w-[50%] rotate-6"
-      />
-    </div>
-  );
-}
-
 /** A thin outline, so a pale card still has an edge inside its pale pocket. */
 const edge = "shadow-[0_0_0_1.5px_var(--color-pine)]";
 
+/** The sealed photos for the small pocket: boxes either side of a display box. */
+const sealedFan = ["booster-display-box", "booster-bundles", "build-and-battle-boxes"]
+  .map((id) => sealedPhotos.find((example) => example.id === id))
+  .filter((example): example is ProductExample => Boolean(example));
+
 const firstGraded = gradedExamples[0];
 
-/** Each pocket's drawing, how wide it sits in the pocket, and its resting tilt. */
-const drawings: Record<BuyingId, { art: ReactNode; width: string; rest: string }> = {
+/** The drawn case, used only while there is no real photo of a graded card. */
+const gradedFallback = firstGraded ? (
+  <GradedSlab
+    card={cardById(firstGraded.cardId)}
+    grade={firstGraded.grade}
+    gradeLabel={firstGraded.gradeLabel}
+    tint={slabTints[0]}
+  />
+) : (
+  <CardArt product={showcase("graded", 0)} />
+);
+
+/**
+ * Each pocket's picture, how wide it sits in the pocket, its resting tilt,
+ * and (for real photos) whose photos they are, so the credit can be shown.
+ */
+const pockets: Record<BuyingId, { art: ReactNode; width: string; rest: string; photos?: readonly ProductExample[] }> = {
   singles: { art: <CardArt product={showcase("singles", 1)} className={edge} />, width: "w-[56%]", rest: "-rotate-3" },
-  sealed: { art: <SealedStack />, width: "w-[84%]", rest: "-rotate-1" },
-  graded: {
-    art: firstGraded ? (
-      <GradedSlab
-        card={cardById(firstGraded.cardId)}
-        grade={firstGraded.grade}
-        gradeLabel={firstGraded.gradeLabel}
-        tint={slabTints[0]}
-      />
-    ) : (
-      <CardArt product={showcase("graded", 0)} />
-    ),
-    width: "w-[50%]",
-    rest: "rotate-2",
-  },
+  sealed:
+    sealedFan.length > 0
+      ? { art: <ProductFan examples={sealedFan} />, width: "w-[86%]", rest: "", photos: sealedFan }
+      : { art: <CardArt product={showcase("sealed", 0)} />, width: "w-[56%]", rest: "-rotate-1" },
+  graded:
+    gradedPhotos.length > 0
+      ? {
+          art: <ProductFan examples={gradedPhotos} aspect="aspect-[3/5]" />,
+          width: "w-[62%]",
+          rest: "rotate-2",
+          photos: gradedPhotos,
+        }
+      : { art: gradedFallback, width: "w-[50%]", rest: "rotate-2" },
   collections: { art: <Pile />, width: "w-[52%]", rest: "rotate-1" },
 };
 
 /**
  * What PokeCap buys, laid out like a page from a card binder: four pockets,
- * one kind of thing in each. Below it, a shelf of examples: drawn sealed
- * product, and real cards in drawn graded cases.
+ * one kind of thing in each. Below it, a shelf of examples: real photos of
+ * sealed product and graded cards, each with its photographer's credit.
  *
- * The drawings are decoration (not stock, not links, never priced); the
- * words carry the meaning.
+ * The pictures are examples (not stock, not links, never priced); the words
+ * carry the meaning.
  */
 export function WhatWeBuy() {
   return (
@@ -124,27 +128,36 @@ export function WhatWeBuy() {
         </div>
 
         <ul role="list" className="grid grid-cols-1 gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
-          {buying.map(({ id, title, body }) => (
-            // Phone: pocket beside the title, words underneath. Wider: pocket beside both. From tablet up: pocket on top.
-            <li
-              key={id}
-              className="group grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 min-[26rem]:grid-cols-[8rem_minmax(0,1fr)] min-[26rem]:gap-y-1.5 sm:block"
-            >
-              {/* The pocket: a clear sleeve with the drawing tucked in. */}
-              <div
-                aria-hidden="true"
-                className="sleeve grid aspect-[5/6] place-items-center overflow-hidden rounded-2xl border-2 border-pine/40 bg-white/60 min-[26rem]:row-span-2"
+          {buying.map(({ id, title, body }) => {
+            const pocket = pockets[id];
+            return (
+              // Phone: pocket beside the title, words underneath. Wider: pocket beside both. From tablet up: pocket on top.
+              <li
+                key={id}
+                className="group grid grid-cols-[4.75rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 min-[26rem]:grid-cols-[8rem_minmax(0,1fr)] min-[26rem]:gap-y-1.5 sm:block"
               >
-                <div className={cn(drawings[id].width, tilt)}>
-                  <div className={drawings[id].rest}>{drawings[id].art}</div>
+                {/* The pocket: a clear sleeve with the picture tucked in. */}
+                <div
+                  aria-hidden="true"
+                  className="sleeve grid aspect-[5/6] place-items-center overflow-hidden rounded-2xl border-2 border-pine/40 bg-white/60 min-[26rem]:row-span-3"
+                >
+                  <div className={cn(pocket.width, pocket.photos ? null : tilt)}>
+                    <div className={pocket.rest}>{pocket.art}</div>
+                  </div>
                 </div>
-              </div>
-              <h3 className="display-sm min-[26rem]:self-end sm:mt-4">{title}</h3>
-              <p className="col-span-2 text-ink-soft min-[26rem]:col-span-1 min-[26rem]:col-start-2 min-[26rem]:self-start sm:mt-1.5">
-                {body}
-              </p>
-            </li>
-          ))}
+                <h3 className="display-sm min-[26rem]:self-end sm:mt-4">{title}</h3>
+                <p className="col-span-2 text-ink-soft min-[26rem]:col-span-1 min-[26rem]:col-start-2 min-[26rem]:self-start sm:mt-1.5">
+                  {body}
+                </p>
+                {pocket.photos ? (
+                  <ProductCredits
+                    examples={pocket.photos}
+                    className="col-span-2 -mt-2 min-[26rem]:col-span-1 min-[26rem]:col-start-2 min-[26rem]:self-start sm:mt-0"
+                  />
+                ) : null}
+              </li>
+            );
+          })}
         </ul>
       </div>
 
@@ -154,36 +167,33 @@ export function WhatWeBuy() {
 }
 
 /**
- * Examples of sealed product and graded cards, side by side on wide screens.
- * One glass panel for the whole shelf (CLAUDE.md: one glass layer per section).
+ * Real photos of sealed product and graded cards, side by side on wide
+ * screens. One glass panel for the whole shelf (CLAUDE.md: one glass layer
+ * per section).
  */
 function ExampleShelf() {
   return (
-    <Glass className="mt-8 grid grid-cols-1 gap-x-8 gap-y-10 p-5 sm:p-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <Glass className="mt-8 grid grid-cols-1 gap-x-8 gap-y-10 p-5 sm:p-8 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
       <div>
         <h3 id="sealed-examples" className="display-sm">
           Sealed product, for example
         </h3>
         <p className="mt-1.5 max-w-[60ch]">
-          Boxes, packs, tins and blisters that have never been opened. Older or newer, English or Japanese.
+          Boxes, packs, tins and blisters that have never been opened. Older or newer, English, Japanese or another
+          language.
         </p>
         <ul
           role="list"
           aria-labelledby="sealed-examples"
           className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-4"
         >
-          {sealedExamples.map((item) => (
-            <li key={item.id} className="group">
-              <div className={cn("mx-auto w-[88%]", tilt)}>
-                <SealedProductArt kind={item.kind} palette={item.palette} />
-              </div>
-              <p className="mt-2 font-display text-[1.02rem] leading-tight">{item.title}</p>
-              <p className="mt-0.5 text-[0.95rem]">
-                {item.era}, {item.language}
-              </p>
+          {sealedPhotos.map((example) => (
+            <li key={example.id}>
+              <ProductPhoto example={example} aspect="aspect-[5/4]" showCredit={false} />
             </li>
           ))}
         </ul>
+        <ProductCredits examples={sealedPhotos} className="mt-3" />
       </div>
 
       <div className="lg:border-l-2 lg:border-dashed lg:border-pine/30 lg:pl-8">
@@ -191,34 +201,58 @@ function ExampleShelf() {
           Graded cards, for example
         </h3>
         <p className="mt-1.5 max-w-[60ch]">
-          Cards already graded and sealed in a case. These are real cards in drawn cases, and the grades are examples.
+          Cards a grading company has already checked, graded and sealed in a clear case with a label.
         </p>
-        <ul role="list" aria-labelledby="graded-examples" className="mt-6 grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-5">
-          {gradedExamples.map((example, index) => {
-            const card = cardById(example.cardId);
-            return (
-              <li key={example.id} className="group">
-                <div className={tilt}>
-                  <GradedSlab
-                    card={card}
-                    grade={example.grade}
-                    gradeLabel={example.gradeLabel}
-                    tint={slabTints[index % slabTints.length]}
-                  />
-                </div>
-                <p className="mt-3 font-display text-[1.02rem] leading-tight">{card.name}</p>
-                <p className="mt-0.5 text-[0.95rem]">
-                  {card.setName}, example grade {example.grade}
-                </p>
+        {gradedPhotos.length > 0 ? (
+          <ul role="list" aria-labelledby="graded-examples" className="mt-6 grid grid-cols-1 gap-6">
+            {gradedPhotos.map((example) => (
+              <li key={example.id}>
+                <ProductPhoto
+                  example={example}
+                  sizes="(min-width: 1024px) 12rem, 50vw"
+                  className="grid grid-cols-1 items-start gap-y-3 min-[30rem]:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] min-[30rem]:gap-x-5 [&>div]:max-w-[12rem] min-[30rem]:[&>figcaption]:mt-0"
+                />
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+        ) : (
+          <GradedFallbackList />
+        )}
       </div>
 
       <p className="text-[0.95rem] lg:col-span-2">
         Examples of what we buy. Nothing here is for sale, and none of it has a price.
       </p>
     </Glass>
+  );
+}
+
+/** Real card photos in drawn cases, shown only if the list of graded photos is ever empty. */
+function GradedFallbackList() {
+  return (
+    <>
+      <p className="mt-1.5 max-w-[60ch]">These are real cards in drawn cases, and the grades are examples.</p>
+      <ul role="list" aria-labelledby="graded-examples" className="mt-6 grid grid-cols-3 gap-x-3 gap-y-6 sm:gap-x-5">
+        {gradedExamples.map((example, index) => {
+          const card = cardById(example.cardId);
+          return (
+            <li key={example.id} className="group">
+              <div className={tilt}>
+                <GradedSlab
+                  card={card}
+                  grade={example.grade}
+                  gradeLabel={example.gradeLabel}
+                  tint={slabTints[index % slabTints.length]}
+                />
+              </div>
+              <p className="mt-3 font-display text-[1.02rem] leading-tight">{card.name}</p>
+              <p className="mt-0.5 text-[0.95rem]">
+                {card.setName}, example grade {example.grade}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

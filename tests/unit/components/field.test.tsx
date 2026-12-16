@@ -37,6 +37,11 @@ describe.each(kinds)("$kind", ({ role, field }) => {
     expect(control).toHaveFocus();
   });
 
+  it("uses the ink focus ring, which keeps 3:1 contrast on paper and glass", () => {
+    render(field({ label: "Your name" }));
+    expect(screen.getByRole(role, { name: "Your name" })).toHaveClass("input", "focus-visible:outline-ink");
+  });
+
   it("keeps the label tied when the page gives the control its own id", () => {
     render(field({ label: "Your name", id: "my-field" }));
 

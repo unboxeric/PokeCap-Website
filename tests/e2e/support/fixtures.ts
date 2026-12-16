@@ -106,3 +106,106 @@ export async function gotoAdmin(page: Page, path: string): Promise<void> {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Admin" })).toBeVisible();
 }
+
+/**
+ * Console errors that only `next dev` produces and a production build never
+ * does. Keep this list short and specific: anything else is a real failure.
+ *
+ * - Vercel Web Analytics loads its debug script from va.vercel-scripts.com
+ *   under `next dev`, which the site's own Content-Security-Policy blocks. In
+ *   production it loads /_vercel/insights/script.js from the site itself.
+ */
+const DEV_ONLY_NOISE: readonly RegExp[] = [/va\.vercel-scripts\.com\/v1\/script\.debug\.js/];
+
+/**
+ * Collects console errors and uncaught exceptions from the moment it is
+ * called. A broken script, a hydration mismatch or an image that failed to
+ * load all show up here. Call it before page.goto().
+ */
+export function watchPageErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() !== "error") return;
+    const text = message.text();
+    if (DEV_ONLY_NOISE.some((pattern) => pattern.test(text))) return;
+    errors.push(`console: ${text}`);
+  });
+  page.on("pageerror", (error) => errors.push(`uncaught: ${error.message}`));
+  return errors;
+}
+
+/**
+ * Waits until what is in the window has finished arriving: web fonts, the
+ * images inside the window (lazy ones further down are left alone) and every
+ * CSS or Web Animations animation that has an end. Endless ones (a looping
+ * shimmer) are left running; `runningAnimations` reports those.
+ */
+export async function waitForSettledView(page: Page): Promise<void> {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const inView = (element: Element) => {
+            const box = element.getBoundingClientRect();
+            return box.bottom > 0 && box.top < window.innerHeight && box.width > 0 && box.height > 0;
+          };
+          const loadingImages = [...document.images].filter((image) => inView(image) && !image.complete).length;
+          const finiteAnimations = document
+            .getAnimations()
+            .filter(
+              (animation) =>
+                animation.playState === "running" &&
+                Number.isFinite(animation.effect?.getComputedTiming().endTime ?? Infinity),
+            ).length;
+          return loadingImages + finiteAnimations;
+        }),
+      { message: "images still loading or animations still running", timeout: 15_000 },
+    )
+    .toBe(0);
+}
+
+/** A short description of each CSS or Web Animations animation still running, for a readable failure. */
+export function runningAnimations(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((animation) => animation.playState === "running")
+      .map((animation) => {
+        const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+        const where = target ? `${target.tagName.toLowerCase()}.${[...target.classList].join(".")}` : "?";
+        const name = animation instanceof CSSAnimation ? animation.animationName : animation.id || "animation";
+        return `${name} on ${where}`;
+      }),
+  );
+}
+
+/** Videos that are playing right now. */
+export function playingVideos(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("video")]
+      .filter((video) => !video.paused && !video.ended)
+      .map((video) => video.currentSrc || video.getAttribute("aria-label") || "video"),
+  );
+}
+
+/**
+ * Checks the spam trap is out of a person's way: no bigger than a pixel (or
+ * off screen), skipped by the Tab key and hidden from screen readers. It is
+ * deliberately not display:none, because many bots skip those.
+ */
+export async function expectHoneypotHidden(page: Page): Promise<void> {
+  const trap = honeypot(page);
+  await expect(trap).toHaveCount(1);
+  await expect(trap).toHaveAttribute("tabindex", "-1");
+  await expect(page.getByRole("textbox", { name: "Leave this field empty" })).toHaveCount(0);
+  const sight = await trap.evaluate((input) => {
+    // The trap sits inside a wrapper that is hidden from screen readers and clipped to a single pixel.
+    const wrapper = input.closest('[aria-hidden="true"]');
+    const box = (wrapper ?? input).getBoundingClientRect();
+    const offScreen = box.right <= 0 || box.bottom <= 0 || box.left >= innerWidth;
+    return { tiny: box.width <= 1 && box.height <= 1, offScreen, ariaHidden: Boolean(wrapper) };
+  });
+  expect(sight.tiny || sight.offScreen, "the spam trap can be seen").toBe(true);
+  expect(sight.ariaHidden, "the spam trap is not hidden from screen readers").toBe(true);
+}

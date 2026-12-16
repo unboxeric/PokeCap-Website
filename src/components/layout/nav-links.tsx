@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { cn } from "@/lib/utils";
 
 export interface NavItem {
   href: string;
@@ -18,8 +17,9 @@ function isCurrent(item: NavItem, pathname: string, search: URLSearchParams) {
   return [...wanted.entries()].every(([key, value]) => search.get(key) === value);
 }
 
+// min-h-11: every link is at least 44px tall, in the header bar and in the phone menu alike.
 const linkClass =
-  "nav-link font-display rounded-full px-3 py-2 text-[1.02rem] font-semibold hover:bg-white/70 aria-[current=page]:bg-aqua aria-[current=page]:shadow-[inset_0_0_0_2px_var(--color-pine)]";
+  "nav-link font-display flex min-h-11 items-center rounded-full px-3 py-2 text-[1.02rem] font-semibold hover:bg-white/70 aria-[current=page]:bg-aqua aria-[current=page]:shadow-[inset_0_0_0_2px_var(--color-pine)]";
 
 /** Primary navigation with the current page marked. Reads the URL, so render it inside <Suspense>. */
 export function NavLinks({ items, className, onNavigate }: { items: readonly NavItem[]; className?: string; onNavigate?: () => void }) {
@@ -32,7 +32,7 @@ export function NavLinks({ items, className, onNavigate }: { items: readonly Nav
           <Link
             href={item.href}
             aria-current={isCurrent(item, pathname, search) ? "page" : undefined}
-            className={cn(linkClass, "block")}
+            className={linkClass}
             onClick={onNavigate}
           >
             {item.label}
@@ -49,7 +49,7 @@ export function NavLinksStatic({ items, className }: { items: readonly NavItem[]
     <ul className={className}>
       {items.map((item) => (
         <li key={item.href}>
-          <Link href={item.href} className={cn(linkClass, "block")}>
+          <Link href={item.href} className={linkClass}>
             {item.label}
           </Link>
         </li>

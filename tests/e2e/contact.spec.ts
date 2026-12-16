@@ -1,7 +1,9 @@
 import type { Page } from "@playwright/test";
+import { siteConfig } from "../../src/config/site";
 import {
   expect,
   expectFieldError,
+  expectHoneypotHidden,
   fillPastMaxLength,
   formWith,
   honeypot,
@@ -58,6 +60,9 @@ async function expectNotConnected(page: Page) {
     .getByRole("link")
     .getAttribute("href");
   expect(address).toMatch(/^mailto:.+@.+/);
+  // The business's own address from src/config/site.ts, readable as text too.
+  expect(address).toContain(siteConfig.contact.email);
+  await expect(alert).toContainText(siteConfig.contact.email);
   await expect(alert.getByRole("link")).toHaveAttribute("href", address!);
   await expect(page.getByRole("main").getByRole("status").filter({ hasText: "Message sent" })).toHaveCount(0);
 }
@@ -65,6 +70,26 @@ async function expectNotConnected(page: Page) {
 test.describe("contact form", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/contact");
+  });
+
+  test("says up front that the form is not connected, with the email address", async ({ page }) => {
+    const notice = formWith(page, "Send message")
+      .getByRole("note")
+      .filter({ hasText: "This form is not connected yet" });
+    await expect(notice).toBeVisible();
+    await expect(notice.getByRole("link")).toHaveAttribute("href", /^mailto:/);
+    await expect(notice).toContainText(siteConfig.contact.email);
+  });
+
+  test("the spam trap is hidden from people, the keyboard and screen readers", async ({ page }) => {
+    await expectHoneypotHidden(page);
+    const trap = honeypot(page);
+    // Tabbing through the whole form never lands on it.
+    await fields(page).name.focus();
+    for (let step = 0; step < 8; step += 1) {
+      await page.keyboard.press("Tab");
+      expect(await trap.evaluate((input) => input === document.activeElement)).toBe(false);
+    }
   });
 
   test("offers the four topics, starting on a general question", async ({ page }) => {

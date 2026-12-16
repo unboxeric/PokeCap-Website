@@ -164,6 +164,18 @@ describe("slips the contact form catches in the browser", () => {
     expect(submitContact).not.toHaveBeenCalled();
   });
 
+  it("gives every link in the summary a 44px tall target", async () => {
+    const user = userEvent.setup();
+    render(<ContactForm connected />);
+
+    await send(user);
+
+    // jsdom cannot measure, so this checks the class that sets the height (min-h-11 is 2.75rem, 44px).
+    for (const link of within(screen.getByRole("alert")).getAllByRole("link")) {
+      expect(link).toHaveClass("min-h-11");
+    }
+  });
+
   it("moves keyboard focus to the summary so the problem is where the visitor is", async () => {
     const user = userEvent.setup();
     render(<ContactForm connected />);

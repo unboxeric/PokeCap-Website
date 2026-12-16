@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteConfig } from "@/config/site";
+import { safeHttpsHref } from "@/lib/admin/links";
 import { isDevPreview } from "@/lib/env.server";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { isUpcoming, todayIn } from "./dates";
@@ -35,8 +36,9 @@ export function toVendingEvent(row: PublicEventRow): VendingEvent {
     endsOn: row.ends_on,
     hours: row.hours,
     details: row.details,
-    // The database only accepts https links; check again before a visitor can click one.
-    link: row.link?.startsWith("https://") ? row.link : null,
+    // The database only accepts https links; check again, as strictly as the admin area does
+    // (no sign-in details, a real website), before a visitor can click one.
+    link: row.link?.startsWith("https://") ? safeHttpsHref(row.link) : null,
   };
 }
 
