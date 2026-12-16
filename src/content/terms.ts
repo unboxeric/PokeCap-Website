@@ -48,7 +48,7 @@ export const termsSections: readonly ContentSection[] = [
       ),
       list(
         ["Nothing is listed for sale here, and nothing can be bought or paid for through the site."],
-        ["The cards, sealed products and graded slabs drawn on the pages are illustrations. They are not real items and they are not stock."],
+        ["The cards, sealed products and graded slabs shown on the pages are examples. They are drawings or photographs of other people's items, not our stock, and they carry no price."],
         ["Visitors do not have accounts. The sign-in page is only for the people who run the site."],
       ),
     ],
@@ -197,6 +197,11 @@ export const termsSections: readonly ContentSection[] = [
       ),
       p(
         "The photographs of real cards on the site are examples of the kinds of cards we like to buy. They are not for sale, and the cards in them are the property of their owners and of the companies named above.",
+      ),
+      p(
+        "Photographs of sealed products and graded cards come from people who share them under a free licence. Each one is credited, with its licence, on the ",
+        link("about page", "/about"),
+        ". They show the kind of item we mean, not an item we have for sale.",
       ),
     ],
   },

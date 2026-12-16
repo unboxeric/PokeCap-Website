@@ -4,6 +4,7 @@ import { CardAnatomyFigure } from "@/components/guides/figures/card-anatomy-figu
 import { CardExamplePhoto } from "@/components/guides/figures/card-example-photo";
 import { FigurePoints } from "@/components/guides/figures/figure-marker";
 import { GuideArt } from "@/components/guides/guide-art";
+import { glassClass } from "@/components/ui/glass";
 import { GuidePage, GuideSections, guideLinks, guideMetadata } from "@/components/guides/guide-page";
 import {
   anatomyPoints,
@@ -89,10 +90,10 @@ export default function IdentifyAPokemonCardGuide() {
           points={anatomyPoints.map((point) => ({ label: point.label, detail: point.where }))}
         />
         <div className="glass-stage glass-stage-cool prose-measure mt-2">
-        <div className={`p-5 ${glassClass("panel")}`}>
-          <h3 className="display-sm">{whereToLook.oddNumbers.title}</h3>
-          <Prose blocks={whereToLook.oddNumbers.blocks} className="mt-3" />
-        </div>
+          <div className={`p-5 ${glassClass("panel")}`}>
+            <h3 className="display-sm">{whereToLook.oddNumbers.title}</h3>
+            <Prose blocks={whereToLook.oddNumbers.blocks} className="mt-3" />
+          </div>
         </div>
       </ContentSection>
 
@@ -102,7 +103,7 @@ export default function IdentifyAPokemonCardGuide() {
       <GuideSections sections={[versions, languages]} />
 
       <ContentSection id={writeItDown.id} title={writeItDown.title} blocks={writeItDown.intro}>
-        <ul className={`glass-stage-warm flex flex-col gap-2 p-5 sticker-cocoa ${glassClass("panel")}`}>
+        <ul className={`flex flex-col gap-2 p-5 ${glassClass("panel")} sticker-cocoa`}>
           {writeItDown.examples.map((example) => (
             <li key={example} className="font-semibold">
               {example}

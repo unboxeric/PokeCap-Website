@@ -3,8 +3,9 @@ import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { ContentPage, ContentSection, type RelatedLink } from "@/components/content/content-page";
 import { JsonLd } from "@/components/content/json-ld";
 import { GUIDES_CRUMB, SellPanel } from "@/components/guides/guide-page";
-import { ActionDivider, ShelfArt, foilClass, tileClass } from "@/components/motion/action-sticker-art";
+import { ActionDivider, ShelfArt } from "@/components/motion/action-sticker-art";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { glassClass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { guideGroups, guidePath, guidesIn, type GuideGroup } from "@/content/guides/registry";
 import { publicEnv } from "@/lib/env";
@@ -77,6 +78,9 @@ const related: readonly RelatedLink[] = [
  * /guides: the list of guides, in the three groups of the registry
  * (src/content/guides/registry.ts). Add a guide there and it appears here.
  */
+/** A different wash of colour behind each group of glass tiles. */
+const GROUP_STAGES = ["glass-stage", "glass-stage glass-stage-cool", "glass-stage glass-stage-warm"] as const;
+
 export default function GuidesPage() {
   const groups = Object.keys(guideGroups) as GuideGroup[];
   // The same guides, in the same order, as structured data for search engines.
@@ -95,10 +99,7 @@ export default function GuidesPage() {
           <p className="prose-measure text-ink-soft">{groupIntro[group]}</p>
           <ul className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${GROUP_STAGES[groupIndex % GROUP_STAGES.length]}`}>
             {itemsIn(group).map((item) => (
-              <li
-                key={item.href}
-                className={`flex flex-col gap-1.5 overflow-hidden p-5 pt-7 ${glassClass("tile")}`}
-              >
+              <li key={item.href} className={`flex flex-col gap-1.5 overflow-hidden p-5 pt-7 ${glassClass("tile")}`}>
                 <span
                   aria-hidden="true"
                   className={`absolute inset-x-0 top-0 h-2.5 border-b-2 border-pine ${groupTab[group]}`}

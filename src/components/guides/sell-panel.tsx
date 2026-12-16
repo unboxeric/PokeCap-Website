@@ -28,26 +28,26 @@ export function SellPanel({ heading = "Thinking of selling?", body, id = "sell-p
   return (
     // A warm Liquid Glass panel over a wash of butter and caramel (the stage is the wrapper).
     <div className={cn("glass-stage glass-stage-warm prose-measure", className)}>
-    <section
-      id={id}
-      aria-labelledby={headingId}
-      className={cn("sticker-cocoa scroll-mt-28 p-6 sm:p-7", glassClass("panel"))}
-    >
-      <h2 id={headingId} className="display-md">
-        {heading}
-      </h2>
-      <div className="mt-3 flex flex-col gap-3">
-        {body === undefined ? <p>{DEFAULT_BODY}</p> : typeof body === "string" ? <p>{body}</p> : body}
-      </div>
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <ButtonLink href="/sell" tone="caramel">
-          Sell us your cards
-        </ButtonLink>
-        <ButtonLink href="/schedule" tone="paper">
-          Find us at a show
-        </ButtonLink>
-      </div>
-    </section>
+      <section
+        id={id}
+        aria-labelledby={headingId}
+        className={cn("sticker-cocoa scroll-mt-28 p-6 sm:p-7", glassClass("panel"))}
+      >
+        <h2 id={headingId} className="display-md">
+          {heading}
+        </h2>
+        <div className="mt-3 flex flex-col gap-3">
+          {body === undefined ? <p>{DEFAULT_BODY}</p> : typeof body === "string" ? <p>{body}</p> : body}
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <ButtonLink href="/sell" tone="caramel">
+            Sell us your cards
+          </ButtonLink>
+          <ButtonLink href="/schedule" tone="paper">
+            Find us at a show
+          </ButtonLink>
+        </div>
+      </section>
     </div>
   );
 }
