@@ -18,11 +18,13 @@ interface ChapterProps {
  *
  * `isolate` keeps the colour behind this chapter's content but in front of
  * the page's own backdrop. It does not stop Liquid Glass inside from seeing
- * the colour.
+ * the colour. `overflow-x-clip` stops pieces that slide in from the side
+ * from widening the page on a phone; unlike `overflow: hidden` it leaves
+ * sticky positioning (the pinned scroll story) working.
  */
 export function Chapter({ tone, still, className, children }: ChapterProps) {
   return (
-    <div className={cn("relative isolate", className)}>
+    <div className={cn("relative isolate overflow-x-clip", className)}>
       <HomeAura tone={tone} still={still} />
       {children}
     </div>

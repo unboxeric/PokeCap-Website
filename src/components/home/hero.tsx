@@ -74,7 +74,21 @@ export function Hero({ cards, nextShow }: HeroProps) {
               fine
               className="absolute top-1/2 left-1/2 w-[76%] -translate-x-1/2 -translate-y-1/2 [rotate:calc(var(--spread,0)*75deg)]"
             />
+            {/* Two small caps behind the hand and one in front, each drifting up at its own speed. */}
+            <BottleCap
+              tone="aqua"
+              className="absolute top-[0%] left-[3%] w-12 [translate:0_calc(var(--spread,0)*-170px)] [rotate:calc(-14deg_+_var(--spread,0)*-120deg)] sm:w-14"
+            />
+            <BottleCap
+              tone="bluebell"
+              className="absolute top-[6%] right-[2%] w-9 [translate:0_calc(var(--spread,0)*-110px)] [rotate:calc(18deg_+_var(--spread,0)*140deg)] sm:w-11"
+            />
             <CardFan cards={cards} className="relative" />
+            <BottleCap
+              tone="caramel"
+              cocoa
+              className="absolute right-[6%] bottom-[2%] z-10 w-10 [translate:0_calc(var(--spread,0)*-240px)] [rotate:calc(8deg_+_var(--spread,0)*200deg)] sm:w-12"
+            />
           </HeroDepth>
           {/* The badge is placed by this wrapper, so its own transform is free for the pop-in. */}
           <div className="absolute inset-x-0 bottom-[9%] z-10 flex justify-center px-2">

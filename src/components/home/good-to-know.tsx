@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChatCircleDotsIcon, HandshakeIcon, MapTrifoldIcon } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentType } from "react";
 import { ScrollSpin, ScrollTilt } from "@/components/motion/home-scroll";
+import { Glass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { BottleCap, type CapTone } from "./bottle-cap";
 import { buildGoodToKnow, type GoodToKnowId } from "./good-to-know-points";
@@ -18,7 +19,8 @@ const marks: Record<GoodToKnowId, { Icon: ComponentType<{ className?: string; we
  * from buildGoodToKnow() in good-to-know-points.ts, which only says what
  * src/config/site.ts backs up.
  *
- * The panel rises and levels out as it scrolls up, and each bottle cap gives
+ * The panel is Liquid Glass over the colour drifting behind this chapter. It
+ * rises and levels out as it scrolls up, and each bottle cap gives
  * a slow twist as it crosses the screen, a different amount each (transform
  * only; still under reduced motion).
  */
@@ -31,12 +33,12 @@ export function GoodToKnow() {
   return (
     <section aria-labelledby="know-heading" className="shell pt-20 sm:pt-28">
       <ScrollTilt from={{ y: 70, rotateX: 12 }}>
-        <div className="sticker grid gap-x-12 gap-y-9 p-6 sm:p-9 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] lg:p-12">
+        <Glass className="grid gap-x-12 gap-y-9 p-6 sm:p-9 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] lg:p-12">
           <div>
             <h2 id="know-heading" className="display-lg">
               Good to know
             </h2>
-            <p className="mt-4 max-w-[44ch] text-ink-soft">
+            <p className="mt-4 max-w-[44ch] text-ink">
               {siteConfig.name} buys Pokémon cards and collections, and sets up a table at card shows and markets.
             </p>
             <p className="mt-2">
@@ -68,7 +70,7 @@ export function GoodToKnow() {
                   </ScrollSpin>
                   <h3 className="display-sm min-[30rem]:mt-1 md:mt-4">{point.title}</h3>
                   <div className="col-span-2 min-w-0 min-[30rem]:col-span-1 min-[30rem]:col-start-2 md:mt-1.5">
-                    <p className="text-[1rem] leading-relaxed text-ink-soft">{point.body}</p>
+                    <p className="text-[1rem] leading-relaxed text-ink">{point.body}</p>
                     <p className="mt-1">
                       <Link href={point.link.href} className="link inline-flex min-h-11 items-center">
                         {point.link.label}
@@ -79,7 +81,7 @@ export function GoodToKnow() {
               );
             })}
           </ul>
-        </div>
+        </Glass>
       </ScrollTilt>
     </section>
   );

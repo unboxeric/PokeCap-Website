@@ -35,8 +35,8 @@ import { allCardExamples } from "@/data/card-examples";
 import { payLines } from "./pay-lines";
 import styles from "./pay-band.module.css";
 
-/** How far (in pixels) the big lines start and finish from their resting place. */
-const DRIFT = 28;
+/** How far (in % of the window width) the big lines start and finish from their resting place. */
+const DRIFT = 2;
 
 const lines = payLines(siteConfig.selling.payoutMethods);
 const lead = lines ? "We pay by" : "Tell us about";
@@ -60,8 +60,8 @@ export function PayBand() {
   const strength = useScrollStrength();
 
   // The first line slides right as you scroll down, the second slides left.
-  const toRight = useTransform(() => (scrollYProgress.get() - 0.5) * 2 * DRIFT * strength.get());
-  const toLeft = useTransform(() => (scrollYProgress.get() - 0.5) * -2 * DRIFT * strength.get());
+  const toRight = useTransform(() => `${(scrollYProgress.get() - 0.5) * 2 * DRIFT * strength.get()}vw`);
+  const toLeft = useTransform(() => `${(scrollYProgress.get() - 0.5) * -2 * DRIFT * strength.get()}vw`);
 
   return (
     <section ref={ref} aria-labelledby="pay-heading" className="relative overflow-x-clip py-24 sm:py-32">
@@ -94,7 +94,7 @@ export function PayBand() {
   );
 }
 
-function DriftLine({ x, text }: { x: MotionValue<number>; text: string }) {
+function DriftLine({ x, text }: { x: MotionValue<string>; text: string }) {
   return (
     <>
       <motion.span style={{ x }} className="block will-change-transform">
