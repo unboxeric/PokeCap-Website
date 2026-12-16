@@ -6,9 +6,10 @@ import { PuffText } from "@/components/brand/puff-text";
 import { ScheduleEmpty } from "@/components/schedule/schedule-empty";
 import { ScheduleList } from "@/components/schedule/schedule-list";
 import { NextShowCountdown } from "@/components/schedule/next-show-countdown";
-import { ActionDivider, CalendarStripArt, tileClass, wiggleClass } from "@/components/motion/action-sticker-art";
+import { ActionDivider, CalendarStripArt } from "@/components/motion/action-sticker-art";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
+import { glassClass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { getSchedule } from "@/lib/schedule/queries";
 
@@ -67,8 +68,8 @@ export default async function SchedulePage() {
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       <Breadcrumbs trail={[{ label: "Show schedule", path: "/schedule" }]} className="mb-4 sm:mb-6" />
-      <header className="grid grid-cols-1 items-center gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="min-w-0">
+      <header className="glass-stage grid grid-cols-1 items-center gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className={`min-w-0 p-5 sm:p-8 ${glassClass("panel")}`}>
           <PuffText as="h1" text="Card show schedule" animate className="display-lg" />
           <p className="lede mt-5">
             The shows and markets around {city} where we have a table next. Come and say hello, buy in person, and bring
@@ -91,12 +92,12 @@ export default async function SchedulePage() {
               <h2 id="between-shows-heading" className="display-md">
                 Between shows
               </h2>
-              <ul className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+              <ul className="glass-stage glass-stage-cool mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
                 {betweenShows.map(({ Icon, title, body, href, label }) => (
-                  <li key={title} className={`sticker sticker-flat flex flex-col items-start p-5 ${tileClass}`}>
+                  <li key={title} className={`flex flex-col items-start p-5 ${glassClass("tile")}`}>
                     <span
                       aria-hidden="true"
-                      className={`grid size-14 place-items-center rounded-full border-[length:var(--outline-width)] border-pine bg-aqua ${wiggleClass}`}
+                      className={`glass-tile-badge grid size-14 place-items-center rounded-full border-[length:var(--outline-width)] border-pine bg-aqua`}
                     >
                       <Icon weight="duotone" className="size-8 text-ink" />
                     </span>
@@ -114,7 +115,7 @@ export default async function SchedulePage() {
 
         <aside
           aria-labelledby="schedule-selling-heading"
-          className="sticker sticker-cocoa bg-cream p-6 lg:sticky lg:top-28"
+          className={`p-6 lg:sticky lg:top-28 ${glassClass("panel")} sticker-cocoa`}
         >
           <h2 id="schedule-selling-heading" className="display-sm">
             Meeting us in person

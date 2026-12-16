@@ -1010,6 +1010,18 @@
       0 0,
       0 0;
   }
+  /* A badge or icon inside a glass tile gives a springy twist as the tile lifts. */
+  .glass-tile-badge {
+    transition: transform 0.3s var(--ease-pop);
+  }
+  @media (hover: hover) {
+    .glass-tile:hover .glass-tile-badge {
+      transform: rotate(-10deg) scale(1.08);
+    }
+  }
+  .glass-tile:focus-within .glass-tile-badge {
+    transform: rotate(-10deg) scale(1.08);
+  }
   /* Flat tiles (with .sticker-flat) keep no shadow at rest but still lift. */
   .glass-tile.sticker-cocoa:hover,
   .glass-tile.sticker-cocoa:focus-within {
@@ -1166,7 +1178,9 @@
   /* Under reduced motion the panes stay put; the glow still marks keyboard focus. */
   @media (prefers-reduced-motion: reduce) {
     .glass-tile:hover,
-    .glass-tile:focus-within {
+    .glass-tile:focus-within,
+    .glass-tile:hover .glass-tile-badge,
+    .glass-tile:focus-within .glass-tile-badge {
       transform: none;
     }
   }

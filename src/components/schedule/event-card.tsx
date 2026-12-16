@@ -65,6 +65,7 @@ export function EventCard({ event, today, compact = false, backdrop, headingLeve
   const card = (
     <Glass
       as="article"
+      variant="panel"
       aria-labelledby={titleId}
       // "@container" lets the layout inside follow the card's own width (the @md: classes below).
       className={cn("@container", compact ? "p-4" : "p-4 sm:p-6", !hasBackdrop && className)}
