@@ -8,8 +8,8 @@ import { siteConfig } from "@/config/site";
  * "Come and say hi": a band of nature footage with a paper sticker on it,
  * inviting people to our table at a show or to send us a form.
  *
- * The clip is scenery, not our table or an event. Its credit shows on the
- * band and again on /credits.
+ * The clip is scenery, not our table or an event. Its credit is on
+ * /credits.
  */
 
 /** Which clip from src/data/media.ts plays behind the panel. The home page uses the other one. */
@@ -23,7 +23,6 @@ export function AboutSayHello() {
         video={SAY_HELLO_CLIP}
         labelledBy="say-hello-heading"
         height="lg"
-        credit
         panelClassName="max-w-lg p-5 sm:p-8"
       >
         <h2 id="say-hello-heading" className="display-md">

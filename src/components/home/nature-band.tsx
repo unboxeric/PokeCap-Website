@@ -1,7 +1,6 @@
 import { MapPinIcon } from "@phosphor-icons/react/dist/ssr";
 import { ScrollTilt } from "@/components/motion/home-scroll";
 import { MediaImage } from "@/components/motion/media-image";
-import { creditLine } from "@/components/motion/media-source";
 import { Parallax } from "@/components/motion/parallax";
 import { ButtonLink } from "@/components/ui/button";
 import { Glass } from "@/components/ui/glass";
@@ -28,7 +27,7 @@ function pickPhotos(): [Photo, Photo] | null {
  * photo swings in from a slight 3D angle as it comes up the screen, and a
  * small Liquid Glass tag sits on its corner.
  *
- * The photos are scenery from src/data/media.ts, credited underneath. The
+ * The photos are scenery from src/data/media.ts, credited on /credits. The
  * words never say they show PokeCap, its table or its events. Under reduced
  * motion the photos simply sit still. Renders nothing if the media list has
  * no suitable photos.
@@ -77,10 +76,6 @@ export function NatureBand() {
               </div>
             </Parallax>
           </div>
-          {/* Kept to the left so the small photo, which hangs lower as you scroll, never covers it. */}
-          <figcaption className="mt-3 max-w-[56%] text-xs font-semibold text-ink-soft">
-            {creditLine(big.credit)}. {creditLine(small.credit)}.
-          </figcaption>
         </figure>
 
         <div>
