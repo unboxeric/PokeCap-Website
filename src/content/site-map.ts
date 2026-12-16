@@ -51,8 +51,9 @@ export const STATIC_PAGES: readonly StaticPage[] = [
   ),
   { path: "/condition-guide", changeFrequency: "monthly", priority: 0.6, lastModified: LAUNCHED },
   { path: "/faq", changeFrequency: "monthly", priority: 0.6, lastModified: LAUNCHED },
-  { path: "/about", changeFrequency: "monthly", priority: 0.5, lastModified: LAUNCHED },
+  { path: "/about", changeFrequency: "monthly", priority: 0.5, lastModified: "2026-12-16" },
   { path: "/contact", changeFrequency: "yearly", priority: 0.5, lastModified: LAUNCHED },
+  { path: "/credits", changeFrequency: "yearly", priority: 0.2, lastModified: "2026-12-16" },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2, lastModified: policyDate },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2, lastModified: policyDate },
 ];

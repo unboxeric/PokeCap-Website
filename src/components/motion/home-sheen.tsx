@@ -34,7 +34,7 @@ export function HomeSheen({ className }: { className?: string }) {
       aria-hidden="true"
       style={{ x }}
       className={cn(
-        "pointer-events-none absolute inset-y-0 left-0 -z-10 w-[55%] will-change-transform",
+        "pointer-events-none absolute inset-y-0 left-0 -z-10 w-[38%] will-change-transform",
         "bg-[linear-gradient(105deg,transparent_20%,rgb(255_255_255/0.55)_45%,rgb(255_255_255/0.15)_55%,transparent_75%)]",
         className,
       )}

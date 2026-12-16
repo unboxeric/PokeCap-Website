@@ -116,8 +116,13 @@ export async function SiteFooter() {
                 </Link>
                 .
               </p>
-              <p>
-                © {year} {siteConfig.legalName}
+              <p className="flex flex-wrap items-center gap-x-4">
+                <span>
+                  © {year} {siteConfig.legalName}
+                </span>
+                <Link href="/credits" className="link inline-flex min-h-11 items-center decoration-aqua hover:decoration-white">
+                  Photo credits
+                </Link>
               </p>
             </div>
             {/* Back to the skip-link target at the top of the page: a plain jump, no script. */}

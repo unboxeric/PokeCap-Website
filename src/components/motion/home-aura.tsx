@@ -51,7 +51,6 @@ export function HomeAura({ tone = "dawn", still = false, className }: HomeAuraPr
       className={cn(styles.aura, styles[tone], still && styles.still, className)}
     >
       <div className={styles.blob} />
-      <div className={styles.grain} />
     </div>
   );
 }
