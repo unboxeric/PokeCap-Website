@@ -14,12 +14,14 @@
  *    backdrop, body::before, under the lagoon canvas.)
  *
  * 2. The heading shine. Display headings and puffy titles have a glass gloss
- *    in CSS; this watches them with one IntersectionObserver and marks each
- *    with data-gloss="in" the first time it is properly in view, which plays
- *    a single light sweep across it. Each heading is unobserved once it has
- *    shone, so it happens once per heading per page. Nothing is marked under
- *    reduced motion, and without JavaScript the headings simply keep their
- *    still gloss.
+ *    in CSS; this watches them with one IntersectionObserver and, the first
+ *    time each is properly in view, plays a single light sweep across it
+ *    with the Web Animations API (the band's background-position, from off
+ *    the left edge to its resting place off the right). It never writes to
+ *    the DOM: a heading further down may not have hydrated yet, and an added
+ *    attribute would make React report a mismatch. Each heading shines once
+ *    per page; nothing plays under reduced motion, and without JavaScript the
+ *    headings simply keep their still gloss.
  */
 import { Suspense, useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -40,19 +42,39 @@ export function AmbientLight() {
   );
 }
 
+/** Both gloss layers listed, so the still gloss layer (the second) never moves. */
+const SWEEP: Keyframe[] = [{ backgroundPosition: "100% 0, 0 0" }, { backgroundPosition: "0% 0, 0 0" }];
+const EASE_SETTLE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+function shine(heading: Element) {
+  if (heading.classList.contains("puff")) {
+    // Puffy titles: each letter's glass copy (::after) shines in turn, left to right.
+    heading.querySelectorAll(".puff-letter[data-letter]").forEach((letter, index) => {
+      letter.animate(SWEEP, {
+        duration: 900,
+        delay: 150 + index * 40,
+        easing: EASE_SETTLE,
+        pseudoElement: "::after",
+      });
+    });
+  } else {
+    heading.animate(SWEEP, { duration: 1100, delay: 100, easing: EASE_SETTLE });
+  }
+}
+
 function HeadingShine() {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
+    if (typeof IntersectionObserver === "undefined" || typeof Element.prototype.animate !== "function") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          entry.target.setAttribute("data-gloss", "in");
           observer.unobserve(entry.target);
+          shine(entry.target);
         }
       },
       // Wait until the heading is well inside the window, not just touching the bottom edge.
@@ -60,9 +82,7 @@ function HeadingShine() {
     );
 
     // The new page has rendered by the time this effect runs after a navigation.
-    for (const heading of document.querySelectorAll(GLOSSY_HEADINGS)) {
-      if (!heading.hasAttribute("data-gloss")) observer.observe(heading);
-    }
+    document.querySelectorAll(GLOSSY_HEADINGS).forEach((heading) => observer.observe(heading));
     return () => observer.disconnect();
   }, [pathname]);
 

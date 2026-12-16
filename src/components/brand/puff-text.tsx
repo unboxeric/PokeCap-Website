@@ -62,11 +62,10 @@ export function PuffText({ text, as: Tag = "span", animate = false, className }:
                   "--puff-fill": colours.fill,
                   "--puff-stroke": colours.stroke,
                   "--letter-tilt": `${TILTS[index % TILTS.length]}deg`,
-                  // Staggers the glass sweep across the letters (see .puff-letter::after).
-                  "--k": index,
                   ...(animate ? { "--i": index } : {}),
                 } as CSSProperties;
                 return (
+                  // data-letter feeds the glass gloss copy of the letter (.puff-letter::after).
                   <span key={letterIndex} className="puff-letter" style={style} data-letter={letter}>
                     {letter}
                   </span>

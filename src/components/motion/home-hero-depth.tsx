@@ -27,18 +27,19 @@ export function HeroDepth({ children, className }: { children: ReactNode; classN
   const strength = useScrollStrength();
   const progress = useTransform(() => scrollYProgress.get() * strength.get());
 
-  const y = useTransform(() => progress.get() * 110);
-  const rotateX = useTransform(() => progress.get() * 22);
-  const rotate = useTransform(() => progress.get() * -4);
-  const scale = useTransform(() => 1 - progress.get() * 0.07);
+  // "none" at rest, so the artwork keeps no 3D layer of its own until it starts to move.
+  const transform = useTransform(() => {
+    const amount = progress.get();
+    if (amount < 0.002) return "none";
+    return `perspective(1000px) translate3d(0, ${amount * 110}px, 0) rotateX(${amount * 22}deg) rotate(${amount * -4}deg) scale(${1 - amount * 0.07})`;
+  });
+  const willChange = useTransform(() => (progress.get() < 0.002 ? "auto" : "transform"));
 
   return (
     <div ref={ref} className={className}>
       <motion.div
-        className="relative will-change-transform"
-        style={
-          { y, rotateX, rotate, scale, transformPerspective: 1000, "--spread": progress } as unknown as CSSProperties
-        }
+        className="relative"
+        style={{ transform, willChange, "--spread": progress } as unknown as CSSProperties}
       >
         {children}
       </motion.div>

@@ -21,7 +21,6 @@
  */
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
-import { cn } from "@/lib/utils";
 import { REDUCED_MOTION_QUERY } from "./environment";
 
 /** 0 = still (server, reduced motion), 1 = moving. A motion value, so switching it never re-renders. */
@@ -77,22 +76,30 @@ export function ScrollTilt({ children, from, settle = 0.62, className, as = "div
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", `start ${settle}`] });
   const strength = useScrollStrength();
   // How far from settled: 1 at the start, 0 once in place (and always 0 when still).
-  const away = useTransform(() => (1 - easeOut(scrollYProgress.get())) * strength.get());
+  const away = useTransform(() => {
+    const value = (1 - easeOut(scrollYProgress.get())) * strength.get();
+    // Snap the last sliver to exactly 0, so a settled element has no transform at all.
+    return value < 0.002 ? 0 : value;
+  });
 
-  const x = useTransform(() => (from.x ?? 0) * away.get());
-  const y = useTransform(() => (from.y ?? 0) * away.get());
-  const rotate = useTransform(() => (from.rotate ?? 0) * away.get());
-  const rotateX = useTransform(() => (from.rotateX ?? 0) * away.get());
-  const rotateY = useTransform(() => (from.rotateY ?? 0) * away.get());
-  const scale = useTransform(() => 1 + (from.scale ?? 0) * away.get());
+  // One transform string rather than separate x / y / rotate values: once settled it is "none",
+  // so the browser can drop the element's own layer instead of keeping an empty 3D one for good.
+  const transform = useTransform(() => {
+    const amount = away.get();
+    if (amount === 0) return "none";
+    const part = (value: number | undefined) => (value ?? 0) * amount;
+    return (
+      `perspective(1100px) translate3d(${part(from.x)}px, ${part(from.y)}px, 0) ` +
+      `rotateX(${part(from.rotateX)}deg) rotateY(${part(from.rotateY)}deg) rotate(${part(from.rotate)}deg) ` +
+      `scale(${1 + part(from.scale)})`
+    );
+  });
+  // A layer of its own only while it is moving.
+  const willChange = useTransform(() => (away.get() === 0 ? "auto" : "transform"));
 
   const Tag = tags[as];
   return (
-    <Tag
-      ref={ref as never}
-      className={cn("will-change-transform", className)}
-      style={{ x, y, rotate, rotateX, rotateY, scale, transformPerspective: 1100 }}
-    >
+    <Tag ref={ref as never} className={className} style={{ transform, willChange }}>
       {children}
     </Tag>
   );
