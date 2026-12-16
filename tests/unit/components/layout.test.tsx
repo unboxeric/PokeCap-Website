@@ -143,7 +143,9 @@ describe("MobileNav", () => {
       "/faq",
       "/privacy",
       "/terms",
+      "https://www.instagram.com/pokecapcollects/",
     ]);
+    expect(within(more).getByRole("link", { name: /Instagram/ })).toHaveAttribute("rel", "noopener noreferrer");
     expect(within(dialog).getByRole("link", { name: "PokeCap home" })).toHaveAttribute("href", "/");
     expect(within(dialog).getByRole("button", { name: "Close menu" })).toBeInTheDocument();
   });

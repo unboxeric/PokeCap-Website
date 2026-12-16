@@ -119,7 +119,8 @@ function serialise(directives: Directives): string {
 function publicDirectives({ isDev, upgradeInsecureRequests }: SecurityHeaderOptions): Directives {
   const directives: Directives = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : [])],
+    // In dev, Vercel Analytics loads its debug script from its own host; in production it is served from /_vercel on our origin.
+    "script-src": ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'", "https://va.vercel-scripts.com"] : [])],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:"],
     "font-src": ["'self'"],

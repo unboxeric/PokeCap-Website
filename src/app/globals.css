@@ -677,7 +677,8 @@
     border-color: var(--color-ink);
   }
   .input:focus-visible {
-    outline: 3px solid var(--color-lagoon);
+    /* Ink, not lagoon: lagoon is only about 2.4:1 on paper. */
+    outline: 3px solid var(--color-ink);
     outline-offset: 2px;
     border-radius: 0.95rem;
   }
@@ -878,7 +879,7 @@
       box-shadow 0.45s var(--ease-settle);
   }
   .site-header[data-scrolled="true"] .site-header-bar {
-    transform: translateY(-4px) scale(0.985);
+    transform: translateY(-4px) scale(0.99);
     box-shadow: var(--shadow-sticker), var(--shadow-float);
   }
   .site-header-logo {

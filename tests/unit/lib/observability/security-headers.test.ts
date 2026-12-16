@@ -77,9 +77,10 @@ describe("the policy for public pages", () => {
     expect(publicContentSecurityPolicy({ isDev: false, upgradeInsecureRequests: true })).not.toContain("unsafe-eval");
   });
 
-  it("allows eval() under `next dev` only, and only for scripts", () => {
+  it("allows eval() and the analytics debug script under `next dev` only, and only for scripts", () => {
     const dev = parse(publicContentSecurityPolicy(development));
-    expect(dev["script-src"]).toEqual(["'self'", "'unsafe-inline'", "'unsafe-eval'"]);
+    expect(dev["script-src"]).toEqual(["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://va.vercel-scripts.com"]);
+    expect(policy["script-src"]).not.toContain("https://va.vercel-scripts.com");
     expect({ ...dev, "script-src": policy["script-src"] }).toEqual(policy);
   });
 

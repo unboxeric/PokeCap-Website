@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { Dialog } from "radix-ui";
-import { ListIcon, XIcon } from "@phosphor-icons/react";
+import { InstagramLogoIcon, ListIcon, XIcon } from "@phosphor-icons/react";
 import { siteConfig } from "@/config/site";
 import { Logo } from "@/components/brand/logo";
 import { useScrollLock } from "@/components/providers/smooth-scroll";
@@ -79,6 +79,20 @@ export function MobileNav() {
                     </Link>
                   </li>
                 ))}
+                {siteConfig.social.instagram ? (
+                  <li>
+                    <a
+                      href={siteConfig.social.instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex min-h-11 items-center gap-2 rounded-full px-3 py-2 font-semibold hover:bg-white/70"
+                    >
+                      <InstagramLogoIcon size={20} weight="bold" aria-hidden="true" />
+                      Instagram
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ) : null}
               </ul>
             </nav>
           </div>
