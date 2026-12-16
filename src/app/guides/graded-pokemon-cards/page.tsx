@@ -2,6 +2,7 @@ import { ContentSection } from "@/components/content/content-page";
 import { Prose } from "@/components/content/prose";
 import { FigurePoints } from "@/components/guides/figures/figure-marker";
 import { SlabLabelFigure } from "@/components/guides/figures/slab-label-figure";
+import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuideArt } from "@/components/guides/guide-art";
 import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata } from "@/components/guides/guide-page";
 import {
@@ -75,6 +76,13 @@ export default function GradedPokemonCardsGuide() {
       <GuideSections
         sections={[scale, companies, shouldYouGrade, rawAgainstGrade]}
         after={{
+          [shouldYouGrade.id]: (
+            <GuideCardRow
+              ids={["charizard-ex-151", "umbreon-vmax-evolving-skies", "gengar-ex-firered-leafgreen"]}
+              label="Examples of loose cards"
+              caption="Real loose cards, shown as examples of cards people wonder about grading. These photos are not graded cards, and none is for sale here."
+            />
+          ),
           [scale.id]: (
             <>
               <GuideTable table={scaleTable} />

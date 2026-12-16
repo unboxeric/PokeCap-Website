@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { CARD_IMAGE_SIZES } from "@/components/cards/card-art";
 import { HoloCard } from "@/components/cards/holo-card";
 import type { CardExample } from "@/data/card-examples";
 import { cn } from "@/lib/utils";
@@ -15,12 +16,6 @@ function slotStyle(slot: FanSlot): CSSProperties {
     zIndex: slot.layer,
   } as CSSProperties;
 }
-
-/**
- * Each card is 30% of the fan's width (card-fan.module.css). The fan is at
- * most about 34rem wide on phones and tablets and about 40rem on desktop.
- */
-const SIZES = "(min-width: 1024px) 13rem, 30vw";
 
 /**
  * A fanned hand of real card photos (src/data/card-examples.ts) with
@@ -53,7 +48,7 @@ export function CardFan({ cards, className }: { cards: readonly CardExample[]; c
                   alt=""
                   width={card.width}
                   height={card.height}
-                  sizes={SIZES}
+                  sizes={CARD_IMAGE_SIZES}
                   loading={isFront ? "eager" : "lazy"}
                   fetchPriority={isFront ? "high" : "auto"}
                   className={cn("aspect-[63/88] h-auto w-full object-cover", styles.face)}

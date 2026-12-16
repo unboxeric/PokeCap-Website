@@ -1,5 +1,5 @@
-import { emailLink, facts } from "./facts";
-import { link, list, p, pending, strong, type Block, type ContentSection } from "./rich-text";
+import { emailLink, facts, socialProfiles } from "./facts";
+import { link, list, p, pending, strong, type Block, type ContentSection, type Line } from "./rich-text";
 
 /**
  * The words on /privacy.
@@ -9,10 +9,14 @@ import { link, list, p, pending, strong, type Block, type ContentSection } from 
  * If you add, remove or reconfigure a service, or change what a form asks
  * for, update this file to match.
  *
+ * Checked against the code on 2026-12-16: src/lib/forms (what is stored),
+ * src/lib/security/rate-limit.ts (5 forms per 10 minutes per address),
+ * src/lib/analytics (PostHog uses localStorage, no cookies, only after consent)
+ * and src/lib/observability (Sentry reports are scrubbed).
+ *
  * TODO(owner): have this checked against the privacy law that applies to you,
- * then in src/config/site.ts fill in `legal.businessAddress` and
- * `legal.submissionRetention` (how long form submissions are kept) and set
- * `legal.draft` to false.
+ * then set `legal.draft` in src/config/site.ts to false. (The business address
+ * is deliberately left off the site, and the retention period is set.)
  */
 
 export interface DataProcessor {
@@ -34,29 +38,36 @@ export const dataProcessors: readonly DataProcessor[] = [
     name: "Supabase",
     role: "Hosts our database.",
     receives:
-      "What you send through the contact form and the sell form: your name, your email address and what you wrote. It also holds the vending schedule, which has no personal information in it.",
+      "What you send through the contact form and the sell form: your name, your email address and what you wrote, plus any notes we add, such as an offer we made you. It also holds the vending schedule, which has no personal information in it.",
     policyUrl: "https://supabase.com/privacy",
   },
   {
     name: "Vercel",
     role: "Hosts the website.",
     receives:
-      "The requests your browser makes to the site, including your IP address and browser type, as any web host does.",
+      "The requests your browser makes to the site, including your IP address and browser type, as any web host does. It keeps its own short-lived server logs of those requests.",
     policyUrl: "https://vercel.com/legal/privacy-policy",
   },
   {
     name: "Upstash",
     role: "Rate limiting: it counts how often a form is sent, so nobody can flood us with them.",
     receives:
-      "A short-lived key made from your IP address, with a count of recent requests. Each count expires by itself, usually within half an hour. It never receives what you typed.",
+      "A short-lived key made from your IP address, with a count of recent requests. Each count expires by itself, within about ten minutes. It never receives what you typed. If Upstash is not switched on, the same counting happens in the website's own memory and nothing is sent to Upstash.",
     policyUrl: "https://upstash.com/trust/privacy.pdf",
   },
   {
     name: "PostHog",
     role: "Analytics: it shows us which pages people use. It is only switched on if you agree.",
     receives:
-      "If you allow analytics: the pages you view, the fact that a form was sent (never what you typed into it), and general details about your browser and device. Nothing if you do not.",
+      "If you allow analytics: the pages you view, the links and buttons you click, the fact that a form was sent (never what you typed into it), a random ID that is not linked to your name, and general details about your browser and device. Nothing if you do not. We do not record your screen.",
     policyUrl: "https://posthog.com/privacy",
+  },
+  {
+    name: "Resend",
+    role: `Sends us an email to say a form has arrived. This is only switched on if ${facts.name} turns it on; until then nothing is sent to Resend.`,
+    receives:
+      "When it is on, it handles the notice email that goes to the owner's own inbox. That email contains what was sent through the form: your name, your email address and your message or request. Resend only delivers it; it is not used for anything else, and it never emails visitors.",
+    policyUrl: "https://resend.com/legal/privacy-policy",
   },
   {
     name: "Sentry",
@@ -79,11 +90,30 @@ const addressBlock: Block = facts.businessAddress
   : pending("the postal address of the business.");
 
 const retentionBlocks: Block[] = facts.submissionRetention
-  ? [p(`We keep what you send through the forms for ${facts.submissionRetention}, and then delete it.`)]
+  ? [
+      p(`We keep what you send us for ${facts.submissionRetention}.`),
+      p(
+        "That covers what you send through the forms, the notes we add to it, and our email with you. When the time is up, we delete it from our database. The owner has a tool for clearing out anything older than this.",
+      ),
+    ]
   : [
       p("We keep what you send through the forms for as long as we need it to deal with your request."),
       pending("exactly how long a form submission is kept before it is deleted."),
     ];
+
+const instagram = socialProfiles().find((profile) => profile.key === "instagram");
+
+/** Only shown while the owner has an Instagram profile link in the config. */
+const instagramItems: Line[] = instagram
+  ? [
+      [
+        strong("Our Instagram profile. "),
+        "If you follow or message us on ",
+        link("Instagram", instagram.href),
+        ", Instagram's own rules apply to that, not this page. We only use what you send us there to reply to you.",
+      ],
+    ]
+  : [];
 
 /** Shown before the list of companies. */
 export const privacyIntroSections: readonly ContentSection[] = [
@@ -101,7 +131,7 @@ export const privacyIntroSections: readonly ContentSection[] = [
         [`Visitors do not have accounts. Only the people who run ${facts.name} sign in.`],
         ["Analytics stays off unless you say yes."],
         ["We do not sell your information or share it for anyone else's marketing."],
-        ["You can ask us to delete your details at any time, by email."],
+        ["We keep what you send us for up to two years after we last hear from you, unless you ask us to delete it sooner. You can ask at any time, by email."],
       ),
     ],
   },
@@ -142,8 +172,9 @@ export const privacyIntroSections: readonly ContentSection[] = [
         ],
         [
           strong("Emailing us. "),
-          "If you email us, or we reply to a form by email, those messages sit in our mailbox like any other email.",
+          "If you email us, or we reply to a form by email, those messages sit in our mailbox like any other email. If email notices are switched on, a copy of each form you send is also emailed to our owner's inbox, through Resend (see below).",
         ],
+        ...instagramItems,
       ),
       p(
         "Please do not put anything sensitive in a form, such as passwords, card numbers or bank details. We never need them here.",
@@ -174,10 +205,10 @@ export const privacyDetailSections: readonly ContentSection[] = [
     blocks: [
       p("Reading the site and sending a form need nothing stored in your browser. The site only keeps:"),
       list(
-        [strong("Your analytics choice, "), "so we do not ask you again on every visit."],
+        [strong("Your analytics choice, "), "saved in your browser's local storage so we do not ask you again on every visit."],
         [
-          strong("PostHog's analytics cookies, "),
-          "only after you agree to analytics. If you say no, or never answer, they are not set.",
+          strong("PostHog's random visitor ID, "),
+          "kept in local storage (not in a cookie), only after you agree to analytics. If you say no, or never answer, nothing is stored. If you say no later, it is deleted.",
         ],
         [strong("Sign-in cookies from Clerk, "), `only for the people who run ${facts.name}, when they sign in.`],
       ),
@@ -197,10 +228,10 @@ export const privacyDetailSections: readonly ContentSection[] = [
           "Form submissions go into a database that only the website's own server can reach. Your browser never talks to the database directly, and only signed-in staff can read what is in it.",
         ],
         [
-          "To stop abuse, we count how many forms arrive from each IP address over a few minutes and briefly block any address that sends far too many. Each form also has a hidden field that catches automated spam.",
+          "To stop abuse, we allow each IP address 5 forms in any 10 minutes, and ask anyone who goes over to wait. Each form also has a hidden field that catches automated spam.",
         ],
         [
-          "When something breaks, an error report helps us find and fix it. Those reports are for fixing faults and nothing else, and they leave your personal details out.",
+          "When something breaks, an error report helps us find and fix it. Those reports are for fixing faults and nothing else, and they are set up to leave your personal details out.",
         ],
       ),
       p(
@@ -209,14 +240,18 @@ export const privacyDetailSections: readonly ContentSection[] = [
     ],
   },
   {
-    id: "how-long",
+    id: "retention",
     title: "How long we keep it",
     blocks: [
       ...retentionBlocks,
       p(
-        "You can ask us to delete your details sooner, and we will, unless the law requires us to keep a record (for example of a purchase we made from you).",
+        "You can ask us to delete your details sooner, and we will, unless the law requires us to keep a record (for example of a purchase we made from you). Email ",
+        emailLink(),
+        " from the address you used.",
       ),
-      p("The rate-limiting counts described above expire by themselves, usually within half an hour."),
+      p(
+        "The rate-limiting counts described above expire by themselves, within about ten minutes. Our web host and error-reporting service keep their own short-lived technical logs, under their own policies.",
+      ),
     ],
   },
   {

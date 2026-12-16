@@ -4,6 +4,16 @@ import type { CardArtData, CardElement } from "@/lib/cards/types";
 import { cn } from "@/lib/utils";
 
 /**
+ * One `sizes` value for every place a card photo is drawn (hero fan, selling
+ * stage, showcase, card art). Cards are drawn between about 13 and 17rem wide
+ * on desktop and about a third of the screen on a phone. Giving them all the
+ * same value makes the browser ask for the same file each time, so each card
+ * photo is downloaded once, not once per place. 15rem on desktop is 480
+ * pixels on a 2x screen, which is why 480 is in next.config.ts.
+ */
+export const CARD_IMAGE_SIZES = "(min-width: 1024px) 15rem, 36vw";
+
+/**
  * Generated decorative card artwork.
  * It is original, abstract art (a colour field and a nature glyph per
  * element); it deliberately does not imitate any real card design.
@@ -170,7 +180,7 @@ export function CardArt({ product, className }: CardArtProps) {
         aria-hidden="true"
         data-category="singles"
       >
-        <Image src={product.photo} alt="" fill sizes="(min-width: 1024px) 16rem, 45vw" className="object-cover" />
+        <Image src={product.photo} alt="" fill sizes={CARD_IMAGE_SIZES} className="object-cover" />
       </div>
     );
   }

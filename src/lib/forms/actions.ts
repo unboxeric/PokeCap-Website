@@ -3,6 +3,7 @@
 import { siteConfig } from "@/config/site";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { getClientIp } from "@/lib/security/request";
+import { notifyOwner } from "@/lib/notify/send";
 import { getAdminSupabase } from "@/lib/supabase/admin";
 import { formValues, isHoneypotFilled } from "./form-data";
 import { formError, formInvalid, formSuccess, tooManyRequestsMessage, type FormState } from "./form-state";
@@ -18,7 +19,10 @@ import { CONTACT_FIELDS, SELL_FIELDS, contactSchema, sellSchema, validateForm } 
  *   2. checks the honeypot, and quietly drops what bots send;
  *   3. validates and cleans every field with zod (./schemas.ts);
  *   4. only then writes, with the privileged database client, naming each
- *      column and never sending database errors back to the visitor.
+ *      column and never sending database errors back to the visitor;
+ *   5. once saved, asks for a short email to the owner (src/lib/notify),
+ *      which goes out after the visitor has their answer and can never
+ *      turn a saved submission into an error.
  *
  * A failed submit returns the values that were sent, so the form is not wiped.
  */
@@ -68,6 +72,13 @@ function logWriteFailure(form: string, error: { code?: string; message?: string 
   console.error(`[forms] ${form}: could not save`, { code: error.code, message: error.message });
 }
 
+/** The id of the row just saved, if the database sent one back. */
+function savedId(data: unknown): string | null {
+  const row = Array.isArray(data) ? data[0] : data;
+  const id = row && typeof row === "object" ? (row as { id?: unknown }).id : null;
+  return typeof id === "string" ? id : null;
+}
+
 /** The same, for the rare case where the database could not be reached at all. */
 function logUnreachable(form: string, error: unknown) {
   console.error(`[forms] ${form}: could not reach the database`, {
@@ -88,16 +99,21 @@ export async function submitContact(_previous: FormState, formData: FormData): P
   if (!supabase) return notConnected("your message was not sent", values);
 
   try {
-    const { error } = await supabase.from("contact_messages").insert({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      topic: parsed.data.topic,
-      message: parsed.data.message,
-    });
+    const { data, error } = await supabase
+      .from("contact_messages")
+      .insert({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        topic: parsed.data.topic,
+        message: parsed.data.message,
+      })
+      // Only the new id, for the link in the owner's email.
+      .select("id");
     if (error) {
       logWriteFailure("contact", error);
       return failed("your message was not sent", values);
     }
+    notifyOwner({ form: "contact", id: savedId(data), name: parsed.data.name, email: parsed.data.email });
   } catch (error) {
     logUnreachable("contact", error);
     return failed("your message was not sent", values);
@@ -119,20 +135,25 @@ export async function submitSellRequest(_previous: FormState, formData: FormData
   if (!supabase) return notConnected("your request was not sent", values);
 
   try {
-    const { error } = await supabase.from("sell_submissions").insert({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      collection_type: parsed.data.collection_type,
-      estimated_count: parsed.data.estimated_count,
-      description: parsed.data.description,
-      // One https link or null. The column is called photo_links.
-      photo_links: parsed.data.photo_link,
-      preferred_payout: parsed.data.preferred_payout,
-    });
+    const { data, error } = await supabase
+      .from("sell_submissions")
+      .insert({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        collection_type: parsed.data.collection_type,
+        estimated_count: parsed.data.estimated_count,
+        description: parsed.data.description,
+        // One https link or null. The column is called photo_links.
+        photo_links: parsed.data.photo_link,
+        preferred_payout: parsed.data.preferred_payout,
+      })
+      // Only the new id, for the link in the owner's email.
+      .select("id");
     if (error) {
       logWriteFailure("sell", error);
       return failed("your request was not sent", values);
     }
+    notifyOwner({ form: "sell", id: savedId(data), name: parsed.data.name, email: parsed.data.email });
   } catch (error) {
     logUnreachable("sell", error);
     return failed("your request was not sent", values);

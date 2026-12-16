@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import type { CSSProperties } from "react";
+import { CARD_IMAGE_SIZES } from "@/components/cards/card-art";
 import { HoloCard } from "@/components/cards/holo-card";
 import { useScenes } from "@/components/motion/sticky-scenes";
 import type { CardExample } from "@/data/card-examples";
@@ -47,7 +48,8 @@ export function SellingStage({ cards }: { cards: readonly CardExample[] }) {
                   alt=""
                   width={card.width}
                   height={card.height}
-                  sizes="17rem"
+                  sizes={CARD_IMAGE_SIZES}
+                  loading="lazy"
                   className="aspect-[63/88] h-auto w-full rounded-[var(--radius-card)] object-cover shadow-[0_0_0_2px_var(--color-pine)]"
                 />
               </HoloCard>

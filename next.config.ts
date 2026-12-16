@@ -25,7 +25,13 @@ function createConfig(phase: string): NextConfig {
       // Modern formats first: AVIF is smallest, WebP is the fallback; browsers that take neither get the original.
       formats: ["image/avif", "image/webp"],
       // Screen widths to make copies at, up to 4K (3840), so the large photos stay sharp on big screens.
-      deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560, 3840],
+      // 480 is the width card photos are fetched at (see CARD_IMAGE_SIZES in card-art.tsx). Phones are never sent 3840:
+      // MediaImage needs a `sizes` value, and a phone's 100vw is under 1200 pixels even on a 3x screen.
+      deviceSizes: [480, 640, 750, 828, 1080, 1200, 1920, 2048, 2560, 3840],
+      // Small images (icons, logos, card photos) are made at these widths.
+      imageSizes: [32, 48, 64, 96, 128, 256, 384, 480],
+      // Optimised copies are kept for 30 days (the default is 4 hours); the files never change under the same name.
+      minimumCacheTTL: 60 * 60 * 24 * 30,
     },
     // PostHog's addresses end in a slash (/ingest/e/). Without this, Next.js would redirect them and lose the data.
     skipTrailingSlashRedirect: true,

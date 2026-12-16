@@ -43,6 +43,7 @@
 import Image from "next/image";
 import { MagnifyingGlassPlusIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { CARD_IMAGE_SIZES } from "@/components/cards/card-art";
 import { HoloCard } from "@/components/cards/holo-card";
 import { Chip } from "@/components/ui/chip";
 import { cardAlt, cardBadge, cardExamples, type CardExample } from "@/data/card-examples";
@@ -93,12 +94,6 @@ const liftClass: Record<CardShowcaseLayout, string> = {
   fan: "hover:-translate-y-[8%] has-focus-visible:-translate-y-[8%] group-data-[lifted=true]:-translate-y-[14%] group-data-[lifted=true]:scale-150 sm:group-data-[lifted=true]:scale-125",
   row: "hover:-translate-y-2 has-focus-visible:-translate-y-2 group-data-[lifted=true]:-translate-y-3 group-data-[lifted=true]:scale-105",
   grid: "hover:-translate-y-2 has-focus-visible:-translate-y-2 group-data-[lifted=true]:-translate-y-3 group-data-[lifted=true]:scale-105",
-};
-
-const imageSizes: Record<CardShowcaseLayout, string> = {
-  fan: "(min-width: 56rem) 13.5rem, 27vw",
-  row: "(min-width: 36rem) 15rem, 42vw",
-  grid: "(min-width: 64rem) 18vw, (min-width: 40rem) 30vw, 45vw",
 };
 
 /** Where card `index` of `count` sits in the fan: turned and dropped more the further it is from the middle. */
@@ -236,7 +231,7 @@ export function CardShowcase({
                     alt=""
                     width={card.width}
                     height={card.height}
-                    sizes={imageSizes[layout]}
+                    sizes={CARD_IMAGE_SIZES}
                     loading={priority ? "eager" : "lazy"}
                     className="h-auto w-full rounded-[var(--radius-card)]"
                   />

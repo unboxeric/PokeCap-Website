@@ -1,4 +1,5 @@
 import { Prose } from "@/components/content/prose";
+import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata, tocOf } from "@/components/guides/guide-page";
 import { lede, optionsTable, sections, sell } from "@/content/guides/where-to-sell-pokemon-cards";
 
@@ -17,7 +18,16 @@ export default function WhereToSellGuide() {
       related={guideLinks("old-pokemon-cards", "card-show-tips", "valuable-pokemon-cards")}
       sell={{ id: sell.id, heading: sell.heading, body: <Prose blocks={sell.blocks} /> }}
     >
-      <GuideSections sections={sections} after={{ "short-answer": <GuideTable table={optionsTable} /> }} />
+      <GuideSections sections={sections} after={{
+          "short-answer": <GuideTable table={optionsTable} />,
+          "card-buyer": (
+            <GuideCardRow
+              ids={["charizard-ex-151", "latias-ex-chinese-paradise-dragona", "dragonite-promo-wizards", "radiant-alakazam-japanese"]}
+              label="Examples of cards we like to buy"
+              caption="Real cards, shown as examples of what we like to be offered, from new sets to old promos and Japanese and Chinese prints. None is for sale here."
+            />
+          ),
+        }} />
     </GuidePage>
   );
 }

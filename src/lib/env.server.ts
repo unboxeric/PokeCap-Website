@@ -29,6 +29,15 @@ export const serverEnv = {
     .split(",")
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean),
+  /**
+   * Email notices to the owner when a form is sent (src/lib/notify). Both
+   * RESEND_API_KEY and NOTIFY_EMAIL must be set, or no email is sent.
+   */
+  resendApiKey: clean(process.env.RESEND_API_KEY),
+  /** The one address that receives the notices. */
+  notifyEmail: clean(process.env.NOTIFY_EMAIL),
+  /** Optional sender, for example "PokeCap <notices@pokecap.ca>" once the domain is verified in Resend. */
+  notifyFrom: clean(process.env.NOTIFY_FROM_EMAIL),
 } as const;
 
 export const serverFeatures = {

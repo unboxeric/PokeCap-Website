@@ -1,4 +1,5 @@
 import { Prose } from "@/components/content/prose";
+import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuideArt } from "@/components/guides/guide-art";
 import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata, tocOf } from "@/components/guides/guide-page";
 import { choicesTable, lede, sections, sell } from "@/content/guides/old-pokemon-cards";
@@ -33,7 +34,16 @@ export default function OldPokemonCardsGuide() {
         />
       }
     >
-      <GuideSections sections={sections} after={{ decide: <GuideTable table={choicesTable} /> }} />
+      <GuideSections sections={sections} after={{
+          first: (
+            <GuideCardRow
+              ids={["dragonite-promo-wizards", "gengar-ex-firered-leafgreen", "rayquaza-gold-star", "regice-gold-star"]}
+              label="Examples of older cards"
+              caption="Real older cards, shown as examples of what turns up in old binders. They are not for sale here."
+            />
+          ),
+          decide: <GuideTable table={choicesTable} />,
+        }} />
     </GuidePage>
   );
 }

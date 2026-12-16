@@ -1,4 +1,4 @@
-import { emailLink, facts } from "./facts";
+import { emailLink, facts, joinWithOr, socialProfiles } from "./facts";
 import { link, list, p, pending, type Block, type ContentSection } from "./rich-text";
 
 /**
@@ -9,9 +9,9 @@ import { link, list, p, pending, type Block, type ContentSection } from "./rich-
  * vending schedule. Nothing is sold or paid for on it. They are a starting
  * point, not legal advice.
  *
- * TODO(owner): have these checked by someone qualified where you trade, fill
- * in `legal.governingLaw` and `legal.businessAddress` in src/config/site.ts,
- * then set `legal.draft` to false.
+ * TODO(owner): have these checked by someone qualified where you trade, then
+ * set `legal.draft` in src/config/site.ts to false. (Governing law is set; the
+ * business address is deliberately left off the site.)
  */
 
 const addressBlock: Block[] = facts.businessAddress
@@ -86,7 +86,19 @@ export const termsSections: readonly ContentSection[] = [
         [
           "A sale is agreed only when you have accepted our offer, by email or in person. Until then, either of us can walk away.",
         ],
-        ["How the cards get to us and how you are paid are agreed with you at the same time as the offer."],
+        [
+          facts.payoutMethods
+            ? `We pay by ${joinWithOr(facts.payoutMethods.map((method) => method.toLowerCase()))}, whichever you and we agree on.`
+            : "How you are paid is agreed with you at the same time as the offer.",
+        ],
+        [
+          "If your cards are coming by post, who pays the postage is agreed with you by email before anything is sent. How long an offer takes depends on the collection, and we will tell you by email.",
+        ],
+        [
+          facts.minimumCollection
+            ? `The smallest collection we will look at is ${facts.minimumCollection}.`
+            : "There is no minimum: we are happy to look at a small collection too.",
+        ],
         [
           "An offer is based on your description and photos. If the cards turn out to be different, for example in a worse condition, we may change the offer or withdraw it, and you are free to say no to a changed offer.",
         ],
@@ -149,7 +161,7 @@ export const termsSections: readonly ContentSection[] = [
     title: "Links to other websites",
     blocks: [
       p(
-        "The site links to other websites, such as a show's own page or our social media profiles. We do not run those sites and are not responsible for what is on them.",
+        `The site links to other websites, such as a show's own page${socialProfiles().length > 0 ? " or our Instagram profile" : ""}. We do not run those sites and are not responsible for what is on them.`,
       ),
     ],
   },

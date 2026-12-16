@@ -14,6 +14,8 @@ import { FaqAccordion, type FaqAccordionGroup } from "@/components/content/faq-a
 import { JsonLd } from "@/components/content/json-ld";
 import { Prose } from "@/components/content/prose";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
+import { GuidePhoto } from "@/components/guides/figures/guide-photo";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { faqGroups, faqJsonLd } from "@/content/faq";
@@ -85,7 +87,19 @@ export default function FaqPage() {
       related={related}
       breadcrumbs={<Breadcrumbs trail={[{ label: "Questions", path: "/faq" }]} />}
     >
+      <GuideCardRow
+        ids={["umbreon-vmax-evolving-skies", "dragonite-promo-wizards", "latias-ex-chinese-paradise-dragona", "regice-gold-star"]}
+        label="Examples of cards people ask us about"
+        caption="Real cards, shown as examples of the cards people send us questions about. They are not for sale here."
+      />
+
       <FaqAccordion groups={groups} />
+
+      <GuidePhoto
+        photo="fern-stream"
+        position="50% 60%"
+        caption="A scenery photo, not our table or our shop."
+      />
 
       <ContentSection id="more-help" title="Still have a question?">
         <p>

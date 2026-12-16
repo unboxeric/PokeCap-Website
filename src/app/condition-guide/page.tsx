@@ -7,6 +7,7 @@ import { ArrowRightIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/
 import { CardArt } from "@/components/cards/card-art";
 import { CheckFigure } from "@/components/content/check-figure";
 import { ContentPage, ContentSection, type RelatedLink, type TocEntry } from "@/components/content/content-page";
+import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { WornCard } from "@/components/content/worn-card";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
@@ -182,6 +183,11 @@ export default function ConditionGuidePage() {
           a short code, which you will see written like this: <GradeChip grade={conditionDetails[0]} />
         </p>
         <GradeScale />
+        <GuideCardRow
+          ids={["gengar-ex-firered-leafgreen", "dragonite-promo-wizards", "black-kyurem-ex-legendary-treasures"]}
+          label="Real cards to look over"
+          caption="Real cards you can open large and look over, corners, edges and surface, the way the guide below describes. We have not graded them and they are examples, not for sale."
+        />
       </ContentSection>
 
       <ContentSection id="check" title="How to check a card" measure={false} className="max-w-3xl">

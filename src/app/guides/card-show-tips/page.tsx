@@ -1,4 +1,5 @@
 import { Prose } from "@/components/content/prose";
+import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuideArt } from "@/components/guides/guide-art";
 import { GuidePage, GuideSections, guideLinks, guideMetadata, tocOf } from "@/components/guides/guide-page";
 import { lede, sections, sell } from "@/content/guides/card-show-tips";
@@ -29,7 +30,18 @@ export default function CardShowTipsGuide() {
         />
       }
     >
-      <GuideSections sections={sections} />
+      <GuideSections
+        sections={sections}
+        after={{
+          bring: (
+            <GuideCardRow
+              ids={["gengar-ex-firered-leafgreen", "black-kyurem-ex-legendary-treasures", "regice-gold-star"]}
+              label="Examples of cards people bring to shows"
+              caption="Real cards, shown as examples of what you might bring along. They are not for sale here."
+            />
+          ),
+        }}
+      />
     </GuidePage>
   );
 }

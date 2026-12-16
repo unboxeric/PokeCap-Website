@@ -166,7 +166,7 @@ export const siteConfig = {
      */
     draft: true as boolean,
     /** Date the policies were last changed, as YYYY-MM-DD. Update it whenever you edit them. */
-    lastUpdated: "2026-12-15",
+    lastUpdated: "2026-12-16",
     /** The postal address of the business. The owner chose to leave it off the site. */
     businessAddress: null as string | null,
     /** The law that governs your dealings. PokeCap is based in Ottawa. */

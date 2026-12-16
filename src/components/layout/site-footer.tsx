@@ -90,6 +90,14 @@ export async function SiteFooter() {
           <div className="shell relative flex flex-col gap-4 py-6 text-sm text-white/75 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
             <div className="flex flex-col gap-3">
               <p className="max-w-[80ch]">{siteConfig.legalNotice}</p>
+              {/* The same period as siteConfig.legal.submissionRetention; /privacy#retention explains it. */}
+              <p className="max-w-[80ch] text-[0.85rem] text-white/75">
+                We keep what you send us for up to two years after we last hear from you. See the{" "}
+                <Link href="/privacy#retention" className="link decoration-aqua hover:decoration-white">
+                  privacy policy
+                </Link>
+                .
+              </p>
               <p>
                 © {year} {siteConfig.legalName}
               </p>

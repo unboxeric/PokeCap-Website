@@ -1,5 +1,6 @@
 import { Prose } from "@/components/content/prose";
 import { CardExamplePhoto } from "@/components/guides/figures/card-example-photo";
+import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuideArt } from "@/components/guides/guide-art";
 import {
   GuidePage,
@@ -51,6 +52,18 @@ export default function ValuablePokemonCardsGuide() {
               disclaimer={clueExample.disclaimer}
               beside
               className="mt-2"
+            />
+          ),
+          wanted: (
+            <GuideCardRow
+              ids={[
+                "umbreon-vmax-evolving-skies",
+                "rayquaza-gold-star",
+                "radiant-alakazam-japanese",
+                "black-kyurem-ex-legendary-treasures",
+              ]}
+              label="Examples of cards worth a closer look"
+              caption="Real cards of the kinds we like to see, shown as examples. Looking like one of these is not a promise of anything, and none is for sale here."
             />
           ),
           "older-newer": <GuideTable table={erasTable} />,
