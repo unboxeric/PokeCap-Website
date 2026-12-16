@@ -19,6 +19,7 @@ import { glassClass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { socialProfiles } from "@/content/facts";
 import { serverFeatures } from "@/lib/env.server";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const { email, responseTime } = siteConfig.contact;
 
@@ -129,6 +130,8 @@ export default function ContactPage() {
           ))}
         </ul>
       </section>
+
+      <PagePhoto page="contact" className="mt-12" />
 
       <ActionDivider className="mt-12" />
 

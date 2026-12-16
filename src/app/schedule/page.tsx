@@ -12,6 +12,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { glassClass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { getSchedule } from "@/lib/schedule/queries";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Card show schedule: where our table is next",
@@ -79,6 +80,8 @@ export default async function SchedulePage() {
         </div>
         <CalendarStripArt className="mx-auto w-full max-w-[19rem] lg:w-[22rem] lg:max-w-none" />
       </header>
+
+      <PagePhoto page="schedule" className="mt-10 sm:mt-12" />
 
       <ActionDivider className="mt-10 sm:mt-12" />
 

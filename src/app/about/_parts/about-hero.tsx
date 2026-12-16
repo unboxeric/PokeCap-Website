@@ -7,6 +7,7 @@ import { Parallax } from "@/components/motion/parallax";
 import { SquiggleRule } from "@/components/motion/squiggle-rule";
 import { Glass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
+import { pagePhotos } from "@/data/media";
 
 /**
  * The top of /about: a warm nature photo across the whole width, our logo
@@ -19,7 +20,7 @@ import { siteConfig } from "@/config/site";
  */
 
 /** Which photo from src/data/media.ts the hero uses. No other page uses this one. */
-export const ABOUT_HERO_PHOTO = "beach-through-trees";
+export const ABOUT_HERO_PHOTO = pagePhotos.about;
 
 /**
  * How wide the photo is drawn. On a phone the hero is taller than it is wide,

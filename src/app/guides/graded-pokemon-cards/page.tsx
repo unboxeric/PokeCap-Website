@@ -4,6 +4,7 @@ import { Prose } from "@/components/content/prose";
 import { FigurePoints } from "@/components/guides/figures/figure-marker";
 import { SlabLabelFigure } from "@/components/guides/figures/slab-label-figure";
 import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 import { GuideArt } from "@/components/guides/guide-art";
 import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata } from "@/components/guides/guide-page";
 import {
@@ -102,6 +103,7 @@ export default function GradedPokemonCardsGuide() {
           ),
         }}
       />
+      <PagePhoto page="graded-pokemon-cards" />
     </GuidePage>
   );
 }

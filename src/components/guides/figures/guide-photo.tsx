@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { MediaImage } from "@/components/motion/media-image";
+import { pagePhotos, photo as findPhoto } from "@/data/media";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,5 +36,36 @@ export function GuidePhoto({ photo, caption, ratio = "21 / 9", position, classNa
       />
       <figcaption className="text-[0.95rem] text-ink-soft">{caption}</figcaption>
     </figure>
+  );
+}
+
+/**
+ * The one scenery photo a page shows, chosen in pagePhotos (src/data/media.ts).
+ * The caption says what is in the picture and that it is only scenery.
+ *
+ *   <PagePhoto page="sell" />
+ */
+export function PagePhoto({
+  page,
+  ratio,
+  position,
+  className,
+}: {
+  /** A key of pagePhotos: a page ("sell") or a guide slug. */
+  page: string;
+  ratio?: string;
+  position?: string;
+  className?: string;
+}) {
+  const id = pagePhotos[page];
+  const picture = findPhoto(id);
+  return (
+    <GuidePhoto
+      photo={picture.id}
+      ratio={ratio}
+      position={position}
+      className={className}
+      caption={`${picture.alt} A scenery photo, not our table or our shop.`}
+    />
   );
 }

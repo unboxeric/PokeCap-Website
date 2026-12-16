@@ -3,6 +3,7 @@ import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuideArt } from "@/components/guides/guide-art";
 import { GuidePage, GuideSections, guideLinks, guideMetadata, tocOf } from "@/components/guides/guide-page";
 import { lede, sections, sell } from "@/content/guides/card-show-tips";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const SLUG = "card-show-tips";
 
@@ -42,6 +43,7 @@ export default function CardShowTipsGuide() {
           ),
         }}
       />
+      <PagePhoto page="card-show-tips" />
     </GuidePage>
   );
 }

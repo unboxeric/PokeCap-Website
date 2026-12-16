@@ -22,6 +22,7 @@ import {
   type LayoutExample,
 } from "@/content/guides/identify-a-pokemon-card";
 import type { ContentSection as SectionData } from "@/content/rich-text";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const SLUG = "identify-a-pokemon-card";
 
@@ -113,6 +114,7 @@ export default function IdentifyAPokemonCardGuide() {
         <p className="text-[0.95rem] text-ink-soft">{writeItDown.examplesNote}</p>
         <Prose blocks={writeItDown.outro} />
       </ContentSection>
+      <PagePhoto page="identify-a-pokemon-card" />
     </GuidePage>
   );
 }

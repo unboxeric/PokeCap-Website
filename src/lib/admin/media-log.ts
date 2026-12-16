@@ -7,6 +7,7 @@ import * as showcaseModule from "@/data/showcase-cards";
 // Imported as a whole module and read defensively: the product list changes
 // shape from time to time (drawn today, perhaps photos later).
 import * as productModule from "@/data/product-examples";
+import { guidePath, guides } from "@/content/guides/registry";
 import type { AdminSession } from "@/lib/auth/session";
 import { AdminReadError } from "./queries";
 
@@ -583,6 +584,12 @@ function sortRoutes(routes: string[]): string[] {
  * shows which picture. Either shape is read: { "/about": ["palm-coast"] } or
  * { "palm-coast": ["/about"] }.
  */
+/** "home" is "/", a guide slug is its guide page, any other name is "/<name>". */
+function routeForPageName(name: string): string {
+  if (name === "home") return "/";
+  return guides.some((entry) => entry.slug === name) ? guidePath(name) : `/${name}`;
+}
+
 export function pageMapFrom(value: unknown): Map<string, string[]> | null {
   if (!isObject(value)) return null;
   const byId = new Map<string, Set<string>>();
@@ -596,7 +603,9 @@ export function pageMapFrom(value: unknown): Map<string, string[]> | null {
     );
     for (const item of values) {
       if (key.startsWith("/")) add(item, key);
-      else add(key, item);
+      else if (item.startsWith("/")) add(key, item);
+      // pagePhotos in src/data/media.ts is keyed by page name ("sell", a guide slug) with one photo id each.
+      else add(item, routeForPageName(key));
     }
   }
   return new Map([...byId].map(([id, pages]) => [id, sortRoutes([...pages])]));

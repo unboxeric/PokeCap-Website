@@ -3,6 +3,7 @@ import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuideArt } from "@/components/guides/guide-art";
 import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata, tocOf } from "@/components/guides/guide-page";
 import { choicesTable, lede, sections, sell } from "@/content/guides/old-pokemon-cards";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const SLUG = "old-pokemon-cards";
 
@@ -44,6 +45,7 @@ export default function OldPokemonCardsGuide() {
           ),
           decide: <GuideTable table={choicesTable} />,
         }} />
+      <PagePhoto page="old-pokemon-cards" />
     </GuidePage>
   );
 }

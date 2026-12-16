@@ -35,7 +35,7 @@ const LIST = path.join(ROOT, "src/data/media.ts");
 // in src/data/media.ts follows; the component that shows credits must then be
 // taught how to word it.
 const LICENCES = ["Public domain", "CC0"];
-const TAGS = ["ocean", "beach", "island", "forest", "waterfall", "mountain", "lake", "sky", "tall-ok"];
+const TAGS = ["ocean", "beach", "island", "forest", "waterfall", "mountain", "lake", "sky", "river", "autumn", "sunrise", "mist", "tall-ok"];
 
 const PHOTO_WIDTH = 3840;
 const PHOTO_MAX_BYTES = 1.6 * 1024 * 1024;

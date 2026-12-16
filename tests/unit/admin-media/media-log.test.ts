@@ -194,6 +194,9 @@ describe("small helpers", () => {
   it("pageMapFrom reads either shape of a page map", () => {
     expect(pageMapFrom({ "/about": ["palm-coast"], "/": "palm-coast" })?.get("palm-coast")).toEqual(["/", "/about"]);
     expect(pageMapFrom({ "palm-coast": ["/faq"] })?.get("palm-coast")).toEqual(["/faq"]);
+    const byName = pageMapFrom({ home: "palm-coast", sell: "fern-stream", "card-show-tips": "palm-coast" });
+    expect(byName?.get("palm-coast")).toEqual(["/", "/guides/card-show-tips"]);
+    expect(byName?.get("fern-stream")).toEqual(["/sell"]);
     expect(pageMapFrom(undefined)).toBeNull();
   });
 });

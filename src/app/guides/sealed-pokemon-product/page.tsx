@@ -2,6 +2,7 @@ import { Prose } from "@/components/content/prose";
 import { GuideArt } from "@/components/guides/guide-art";
 import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata } from "@/components/guides/guide-page";
 import { lede, productsTable, sectionOrder, sections, sell } from "@/content/guides/sealed-pokemon-product";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const SLUG = "sealed-pokemon-product";
 
@@ -27,6 +28,7 @@ export default function SealedProductGuide() {
       }
     >
       <GuideSections sections={sections} after={{ kinds: <GuideTable table={productsTable} /> }} />
+      <PagePhoto page="sealed-pokemon-product" />
     </GuidePage>
   );
 }

@@ -6,10 +6,11 @@ import { Parallax } from "@/components/motion/parallax";
 import { ButtonLink } from "@/components/ui/button";
 import { Glass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
-import { photos, type Photo } from "@/data/media";
+import { pagePhotos, photos, type Photo } from "@/data/media";
 
 /** The two photos we would like here, big one first. Others with these tags stand in if they are ever removed. */
-const PREFERRED = ["tall-waterfall", "fern-stream"];
+// The home page's own photo (pagePhotos.home, used on no other page) leads.
+const PREFERRED = [pagePhotos.home, "tall-waterfall"];
 const WANTED_TAGS = ["forest", "waterfall", "lake", "mountain"];
 
 function pickPhotos(): [Photo, Photo] | null {

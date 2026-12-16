@@ -3,6 +3,7 @@ import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuideArt } from "@/components/guides/guide-art";
 import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata } from "@/components/guides/guide-page";
 import { checksTable, lede, sectionOrder, sections, sell } from "@/content/guides/spot-a-fake-pokemon-card";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const SLUG = "spot-a-fake-pokemon-card";
 
@@ -40,6 +41,7 @@ export default function SpotAFakeGuide() {
           checks: <GuideTable table={checksTable} />,
         }}
       />
+      <PagePhoto page="spot-a-fake-pokemon-card" />
     </GuidePage>
   );
 }

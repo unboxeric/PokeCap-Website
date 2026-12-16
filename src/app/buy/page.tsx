@@ -28,6 +28,7 @@ import {
 import { guidePath } from "@/content/guides/registry";
 import { getSchedule } from "@/lib/schedule/queries";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 export const metadata = pageMetadata(buyMeta);
 
@@ -109,6 +110,8 @@ export default async function BuyPage() {
           </ButtonLink>
         </p>
       </ContentSection>
+
+      <PagePhoto page="buy" />
 
       <ActionDivider tone="cocoa" />
 

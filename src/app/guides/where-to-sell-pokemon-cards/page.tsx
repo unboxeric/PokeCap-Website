@@ -2,6 +2,7 @@ import { Prose } from "@/components/content/prose";
 import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata, tocOf } from "@/components/guides/guide-page";
 import { lede, optionsTable, sections, sell } from "@/content/guides/where-to-sell-pokemon-cards";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const SLUG = "where-to-sell-pokemon-cards";
 
@@ -28,6 +29,7 @@ export default function WhereToSellGuide() {
             />
           ),
         }} />
+      <PagePhoto page="where-to-sell-pokemon-cards" />
     </GuidePage>
   );
 }

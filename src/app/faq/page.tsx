@@ -15,7 +15,7 @@ import { JsonLd } from "@/components/content/json-ld";
 import { Prose } from "@/components/content/prose";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
-import { GuidePhoto } from "@/components/guides/figures/guide-photo";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 import { ButtonLink } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { faqGroups, faqJsonLd } from "@/content/faq";
@@ -95,11 +95,7 @@ export default function FaqPage() {
 
       <FaqAccordion groups={groups} />
 
-      <GuidePhoto
-        photo="fern-stream"
-        position="50% 60%"
-        caption="A scenery photo, not our table or our shop."
-      />
+      <PagePhoto page="faq" />
 
       <ContentSection id="more-help" title="Still have a question?">
         <p>

@@ -25,6 +25,7 @@ import {
 } from "@/content/condition-guide";
 import { cardAlt, cardExamples } from "@/data/card-examples";
 import type { CardCondition } from "@/lib/cards/types";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Pokémon card condition guide: NM, LP, MP, HP, DMG",
@@ -87,7 +88,7 @@ function GradeScale() {
             {/* The link's ::after covers the tile, so the whole tile is one target named by the grade. */}
             <a
               href={`#${conditionAnchor(grade.code)}`}
-              className="link leading-snug after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-ink"
+              className="link inline-flex min-h-11 items-center leading-snug after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-ink"
             >
               {grade.label}
             </a>
@@ -190,6 +191,8 @@ export default function ConditionGuidePage() {
           caption="Real cards you can open large and look over, corners, edges and surface, the way the guide below describes. We have not graded them and they are examples, not for sale."
         />
       </ContentSection>
+
+      <PagePhoto page="condition-guide" />
 
       <ContentSection id="check" title="How to check a card" measure={false} className="max-w-3xl">
         <p className="prose-measure">

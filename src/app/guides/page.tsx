@@ -11,6 +11,7 @@ import { guideGroups, guidePath, guidesIn, type GuideGroup } from "@/content/gui
 import { publicEnv } from "@/lib/env";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { itemListJsonLd } from "@/lib/seo/structured-data";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 export const metadata = pageMetadata({
   title: "Pokémon card guides for collectors and sellers",
@@ -121,6 +122,7 @@ export default function GuidesPage() {
           {groupIndex < groups.length - 1 ? <ActionDivider className="mt-6" /> : null}
         </ContentSection>
       ))}
+      <PagePhoto page="guides" />
       <SellPanel />
       <JsonLd data={itemListJsonLd("Pokémon card guides", listed, publicEnv.siteUrl)} />
     </ContentPage>

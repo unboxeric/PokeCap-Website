@@ -27,6 +27,7 @@ import { guide, guidePath } from "@/content/guides/registry";
 import { publicEnv } from "@/lib/env";
 import { serverFeatures } from "@/lib/env.server";
 import { buyingServiceJsonLd } from "@/lib/seo/structured-data";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Sell Pokémon cards in Ottawa",
@@ -193,6 +194,8 @@ export default function SellPage() {
         </div>
         {cardExamples[0] ? <ActionSleeve card={cardExamples[0]} className="hidden md:block" /> : null}
       </header>
+
+      <PagePhoto page="sell" className="mt-12" />
 
       <ActionDivider className="mt-12" />
 

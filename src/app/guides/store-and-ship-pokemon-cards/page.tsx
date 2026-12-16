@@ -9,6 +9,7 @@ import {
   tocOf,
 } from "@/components/guides/guide-page";
 import { lede, sections, sell, storageRules, suppliesTable } from "@/content/guides/store-and-ship-pokemon-cards";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const SLUG = "store-and-ship-pokemon-cards";
 
@@ -44,6 +45,7 @@ export default function StoreAndShipGuide() {
           ),
         }}
       />
+      <PagePhoto page="store-and-ship-pokemon-cards" />
     </GuidePage>
   );
 }

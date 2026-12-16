@@ -3,6 +3,7 @@ import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
 import { GuideArt } from "@/components/guides/guide-art";
 import { GuidePage, GuideSections, GuideTable, guideLinks, guideMetadata } from "@/components/guides/guide-page";
 import { differencesTable, lede, sectionOrder, sections, sell } from "@/content/guides/japanese-pokemon-cards";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const SLUG = "japanese-pokemon-cards";
 
@@ -40,6 +41,7 @@ export default function JapaneseCardsGuide() {
           organised: <GuideTable table={differencesTable} />,
         }}
       />
+      <PagePhoto page="japanese-pokemon-cards" />
     </GuidePage>
   );
 }

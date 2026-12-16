@@ -11,6 +11,7 @@ import {
   tocOf,
 } from "@/components/guides/guide-page";
 import { clueExample, erasTable, lede, sections, sell } from "@/content/guides/valuable-pokemon-cards";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
 const SLUG = "valuable-pokemon-cards";
 
@@ -69,6 +70,7 @@ export default function ValuablePokemonCardsGuide() {
           "older-newer": <GuideTable table={erasTable} />,
         }}
       />
+      <PagePhoto page="valuable-pokemon-cards" />
     </GuidePage>
   );
 }
