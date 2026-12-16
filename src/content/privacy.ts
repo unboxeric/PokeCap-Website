@@ -296,7 +296,7 @@ export const privacyDetailSections: readonly ContentSection[] = [
     title: "Links to other websites",
     blocks: [
       p(
-        "Some photo credits on our about page link out to Wikimedia Commons, where the pictures are hosted, and the site may link to a show's own page. We only link to those sites: nothing from them is loaded until you follow a link, and their own privacy rules apply once you are there.",
+        "Some photo credits on our photo credits page link out to Wikimedia Commons, where the pictures are hosted, and the site may link to a show's own page. We only link to those sites: nothing from them is loaded until you follow a link, and their own privacy rules apply once you are there.",
       ),
     ],
   },

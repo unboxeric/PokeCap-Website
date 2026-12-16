@@ -170,7 +170,8 @@ describe("MobileNav", () => {
 
     await user.click(openMenu());
     expect(document.documentElement.style.overflow).toBe("hidden");
-    expect(screen.getByRole("dialog")).toHaveAttribute("data-lenis-prevent");
+    // The scrolling panel inside the drawer opts out of smooth scrolling.
+    expect(screen.getByRole("dialog").querySelector("[data-lenis-prevent]")).not.toBeNull();
 
     await user.keyboard("{Escape}");
     await waitFor(() => expect(document.documentElement.style.overflow).toBe(""));

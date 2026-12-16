@@ -47,6 +47,7 @@ export function HomeAura({ tone = "dawn", still = false, className }: HomeAuraPr
     <div
       ref={ref}
       aria-hidden="true"
+      data-aura=""
       data-active={active}
       className={cn(styles.aura, styles[tone], still && styles.still, className)}
     >
