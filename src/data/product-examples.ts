@@ -126,14 +126,8 @@ export const sealedPhotos = productExamples.filter((example) => example.kind ===
 export const gradedPhotos = productExamples.filter((example) => example.kind === "graded");
 
 /* ------------------------------------------------------------------------- */
-/* Drawn fallbacks, used only where a kind has no photo above.                */
+/* Drawn graded cases, each holding one of the owner's real card photos.     */
 /* ------------------------------------------------------------------------- */
-
-/** The shape of a drawn sealed item (src/components/cards/sealed-product-art.tsx). */
-export type SealedKind = "booster-box" | "japanese-box" | "booster-pack" | "elite-trainer-box" | "tin" | "blister";
-
-/** The colour family of a drawing. Each one maps to the site's colour tokens. */
-export type ProductPalette = "teal" | "berry" | "caramel" | "lagoon" | "pine" | "cocoa" | "leaf" | "bluebell";
 
 /**
  * A drawn graded case (src/components/cards/graded-slab.tsx) holding a real

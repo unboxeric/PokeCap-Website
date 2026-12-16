@@ -10,8 +10,13 @@
  * photos are the same examples as "Cards we love to see" (src/data/card-examples.ts).
  *
  * Keeping it light:
- * - The tilt is a still 3D transform on the table; only the two rows move,
- *   by `transform`, written by motion without React re-rendering.
+ * - The table's tilt is a flat (2D) transform: turned a little and squashed
+ *   a little, with the far row slightly smaller than the near one. It used
+ *   to be a real 3D tilt with perspective, which looked the same but made
+ *   the browser draw the whole river through a 3D pass on every scrolled
+ *   frame, about a third of the river's drawing time.
+ * - Only the two rows move, by `transform`, written by motion without React
+ *   re-rendering.
  * - The photos load lazily at thumbnail size.
  * - The top and bottom fade into the page with a still mask, so there is no
  *   hard edge and no box.
@@ -28,6 +33,11 @@ import { useScrollStrength } from "./home-scroll";
 const TRAVEL = 22;
 /** Where the rows rest, so the left end is always off screen whichever way they slide. */
 const BASE = -20;
+/**
+ * The far (top) row is drawn a little smaller and the near (bottom) row a little
+ * larger, which is what the old 20 degree tilt in perspective did, without 3D.
+ */
+const ROW_DEPTH = ["scale-[0.94]", "scale-[1.06]"] as const;
 
 export function HomeCardRiver({ cards, className }: { cards: readonly CardExample[]; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -44,39 +54,41 @@ export function HomeCardRiver({ cards, className }: { cards: readonly CardExampl
       ref={ref}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none overflow-clip select-none [perspective:1400px]",
+        "pointer-events-none overflow-clip select-none",
         "[mask-image:linear-gradient(transparent,#000_24%,#000_76%,transparent)]",
         className,
       )}
     >
-      <div className="-ml-[30%] flex w-[160%] [transform:rotateX(20deg)_rotateZ(-7deg)] flex-col gap-4 sm:gap-6">
+      {/* scaleY(0.94) is how much a 20 degree tilt away from you shortens the table. */}
+      <div className="-ml-[30%] flex w-[160%] [transform:scaleY(0.94)_rotate(-7deg)] flex-col gap-4 sm:gap-6">
         {rows.map((row, rowIndex) => (
-          <motion.ul
-            key={rowIndex}
-            role="list"
-            style={{ x: rowIndex === 0 ? leftwards : rightwards }}
-            className="flex w-max gap-4 will-change-transform sm:gap-6"
-          >
-            {[...row, ...row, ...row].map((card, index) => (
-              <li
-                key={`${card.id}-${index}`}
-                className={cn(
-                  "w-[clamp(6.5rem,12vw,10.5rem)] shrink-0",
-                  index % 2 === 0 ? "rotate-[-2deg]" : "translate-y-[6%] rotate-[2.5deg]",
-                )}
-              >
-                <Image
-                  src={card.src}
-                  alt=""
-                  width={card.width}
-                  height={card.height}
-                  sizes="(min-width: 1024px) 168px, 104px"
-                  loading="lazy"
-                  className="aspect-[63/88] h-auto w-full rounded-[var(--radius-card)] object-cover shadow-float ring-2 ring-pine"
-                />
-              </li>
-            ))}
-          </motion.ul>
+          <div key={rowIndex} className={ROW_DEPTH[rowIndex % 2]}>
+            <motion.ul
+              role="list"
+              style={{ x: rowIndex === 0 ? leftwards : rightwards }}
+              className="flex w-max gap-4 will-change-transform sm:gap-6"
+            >
+              {[...row, ...row, ...row].map((card, index) => (
+                <li
+                  key={`${card.id}-${index}`}
+                  className={cn(
+                    "w-[clamp(6.5rem,12vw,10.5rem)] shrink-0",
+                    index % 2 === 0 ? "rotate-[-2deg]" : "translate-y-[6%] rotate-[2.5deg]",
+                  )}
+                >
+                  <Image
+                    src={card.src}
+                    alt=""
+                    width={card.width}
+                    height={card.height}
+                    sizes="(min-width: 1024px) 168px, 104px"
+                    loading="lazy"
+                    className="aspect-[63/88] h-auto w-full rounded-[var(--radius-card)] object-cover shadow-float ring-2 ring-pine"
+                  />
+                </li>
+              ))}
+            </motion.ul>
+          </div>
         ))}
       </div>
     </div>

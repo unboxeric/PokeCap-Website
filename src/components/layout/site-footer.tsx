@@ -15,8 +15,10 @@ const socialLabels: Record<keyof typeof siteConfig.social, string> = {
 /**
  * The footer panels are a little clearer than other frosted glass, so the glows show.
  * Over the darkest spot (the bare ink band) this tint still keeps ink text above 6:1.
+ * `footer-panel` (globals.css) swaps the live backdrop blur for the same tint over the
+ * footer's still background, which already looks blurred: see the note there.
  */
-const footerTint = "[--glass-tint:rgb(255_255_255/0.72)]";
+const footerPanel = "footer-panel [--glass-tint:rgb(255_255_255/0.72)]";
 
 /** Cached so the static shell does not depend on the clock; refreshes daily. */
 async function copyrightYear() {
@@ -26,8 +28,8 @@ async function copyrightYear() {
 }
 
 /**
- * Site footer. Its top edge is cut like the crimp of a sealed booster pack,
- * and its background carries a faint card-back pattern of little bottle caps
+ * Site footer. Its top edge is cut like the crimp of a sealed booster pack
+ * (`.footer-crimp`), and its background carries a faint card-back pattern of little bottle caps
  * (`.card-back-pattern` in globals.css) and a few soft glows of colour
  * (`.footer-glow`). The brand blurb and the link groups sit on two frosted
  * Liquid Glass panels over those glows, so their text is ink, not white.
@@ -46,12 +48,12 @@ export async function SiteFooter() {
       <div className="relative mt-24 h-0">
         <FooterCardFan />
       </div>
-      <footer className="crimp-top card-back-pattern relative bg-ink text-paper">
+      <footer className="footer-crimp card-back-pattern relative bg-ink text-paper">
         <div className="relative">
           {/* Soft colour for the glass panels to show, kept above the legal lines; decoration only. */}
           <div aria-hidden="true" className="footer-glow pointer-events-none absolute inset-0" />
           <div className="shell relative grid gap-6 pt-12 pb-10 md:grid-cols-[1.1fr_2fr] md:gap-8">
-            <Glass variant="panel" strong className={`self-start p-5 sm:p-6 ${footerTint}`}>
+            <Glass variant="panel" strong className={`self-start p-5 sm:p-6 ${footerPanel}`}>
               <Logo width={170} />
               <p className="mt-4 text-[1.02rem] leading-relaxed">{siteConfig.description}</p>
               <p className="mt-4">
@@ -84,7 +86,7 @@ export async function SiteFooter() {
             <Glass
               variant="panel"
               strong
-              className={`grid grid-cols-2 gap-x-6 gap-y-8 p-5 sm:p-6 lg:grid-cols-4 ${footerTint}`}
+              className={`grid grid-cols-2 gap-x-6 gap-y-8 p-5 sm:p-6 lg:grid-cols-4 ${footerPanel}`}
             >
               {siteConfig.nav.footer.map((group) => (
                 <nav key={group.heading} aria-label={group.heading}>

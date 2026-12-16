@@ -915,6 +915,32 @@
       linear-gradient(160deg, var(--color-teal), var(--color-teal-deep));
   }
 
+  /*
+   * The footer's booster-pack crimp. It looks like .crimp-top, but the teeth
+   * are painted in ink on a thin strip just above the footer instead of
+   * cutting the whole footer out with a mask. A mask on something that tall
+   * makes the browser draw the entire footer into a separate picture and
+   * stamp it out again on every scrolled frame; a painted strip costs nothing.
+   * The footer's margin keeps the teeth in the same place the padding did.
+   */
+  .footer-crimp {
+    --crimp: 14px;
+    margin-top: var(--crimp);
+  }
+  .footer-crimp::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    /* One pixel of overlap with the footer, so no hairline seam shows at any zoom. */
+    bottom: calc(100% - 1px);
+    height: calc(var(--crimp) + 1px);
+    pointer-events: none;
+    background:
+      conic-gradient(from -45deg at 50% 100%, var(--color-ink) 90deg, transparent 0) 0 0 / calc(var(--crimp) * 2)
+        var(--crimp) repeat-x,
+      linear-gradient(var(--color-ink) 0 0) 0 100% / 100% 1.5px no-repeat;
+  }
+
   /* Footer: a faint pattern of little caps, like the inside of a binder cover. */
   .card-back-pattern {
     background-image:
@@ -1271,6 +1297,18 @@
     background: linear-gradient(to right, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.3));
   }
 
+  /*
+   * The footer's glass panels. Everything behind them is still (the ink, the
+   * faint caps and the glows below, which are already soft), so a live
+   * backdrop blur would only redraw the same picture on every scrolled frame,
+   * and over two large panels that was most of the footer's cost. The tint
+   * over that still background looks the same; the rim and highlight stay.
+   */
+  .footer-panel.glass::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
   /* The footer's ink band glows with soft colour behind its glass panels.
      It covers only the part with the panels, clear of the white legal lines. */
   .footer-glow {
@@ -1381,7 +1419,8 @@ html {
   .glass-tile::after,
   .glass-chip::after,
   .glass-stage::before,
-  .footer-glow {
+  .footer-glow,
+  .footer-crimp::before {
     display: none;
   }
   .cap-glass {

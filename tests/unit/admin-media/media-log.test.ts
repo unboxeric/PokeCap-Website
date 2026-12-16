@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   CARD_LICENCE,
   buildMediaLog,
-  buildUsageIndex,
   cardEntries,
   combinePages,
   getMediaLog,
@@ -11,12 +10,11 @@ import {
   mediaEntries,
   pageMapFrom,
   productEntries,
-  routeOf,
   safeHttpsUrl,
   showcaseEntries,
-  webpSize,
   type RawMediaEntry,
 } from "@/lib/admin/media-log";
+import { buildUsageIndex, routeOf, webpSize } from "../../../scripts/media/manifest.mjs";
 
 /** A nature photo that passes every check, to change one thing at a time. */
 function photo(overrides: Partial<RawMediaEntry> = {}): RawMediaEntry {

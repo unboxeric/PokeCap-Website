@@ -1,0 +1,952 @@
+{
+  "version": 1,
+  "folders": ["media", "cards", "products"],
+  "files": {
+    "/cards/aerodactyl-skyridge.webp": {
+      "bytes": 120822,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/black-kyurem-ex-legendary-treasures.webp": {
+      "bytes": 281568,
+      "width": 734,
+      "height": 1024
+    },
+    "/cards/chansey-base-set.webp": {
+      "bytes": 118828,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/charizard-ex-151.webp": {
+      "bytes": 145082,
+      "width": 733,
+      "height": 1024
+    },
+    "/cards/cufant-shrouded-fable.webp": {
+      "bytes": 170068,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/cynthias-garchomp-ex-chinese.webp": {
+      "bytes": 192910,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/darkrai-japanese-space-juggler.webp": {
+      "bytes": 199188,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/dragonite-promo-wizards.webp": {
+      "bytes": 123142,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/erikas-invitation-151.webp": {
+      "bytes": 162570,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/gengar-ex-firered-leafgreen.webp": {
+      "bytes": 325106,
+      "width": 734,
+      "height": 1024
+    },
+    "/cards/jirachi-promo-nintendo.webp": {
+      "bytes": 104794,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/latias-ex-chinese-paradise-dragona.webp": {
+      "bytes": 155866,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/lugia-aquapolis.webp": {
+      "bytes": 163534,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/milotic-ex-indonesian-surging-sparks.webp": {
+      "bytes": 247252,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/radiant-alakazam-japanese.webp": {
+      "bytes": 205352,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/rayquaza-gold-star.webp": {
+      "bytes": 113230,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/regice-gold-star.webp": {
+      "bytes": 153612,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/shining-gyarados-neo-revelation.webp": {
+      "bytes": 157240,
+      "width": 600,
+      "height": 825
+    },
+    "/cards/starmie-gx-hidden-fates.webp": {
+      "bytes": 197344,
+      "width": 734,
+      "height": 1024
+    },
+    "/cards/umbreon-vmax-evolving-skies.webp": {
+      "bytes": 245886,
+      "width": 734,
+      "height": 1024
+    },
+    "/media/photos/autumn-canopy-gold.webp": {
+      "bytes": 3501338,
+      "width": 3840,
+      "height": 2563
+    },
+    "/media/photos/beach-through-trees.webp": {
+      "bytes": 1814836,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/bright-blue-waves.webp": {
+      "bytes": 359554,
+      "width": 3840,
+      "height": 2550
+    },
+    "/media/photos/consecon-shoreline.webp": {
+      "bytes": 1566958,
+      "width": 3840,
+      "height": 2160
+    },
+    "/media/photos/coral-shore-bay.webp": {
+      "bytes": 685084,
+      "width": 3840,
+      "height": 2891
+    },
+    "/media/photos/crystal-beach-clouds.webp": {
+      "bytes": 810186,
+      "width": 3840,
+      "height": 2891
+    },
+    "/media/photos/fern-stream.webp": {
+      "bytes": 3137980,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/fog-over-lake.webp": {
+      "bytes": 305582,
+      "width": 3840,
+      "height": 1992
+    },
+    "/media/photos/forest-waterfall.webp": {
+      "bytes": 894952,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/gatineau-autumn-trail.webp": {
+      "bytes": 3734526,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/inle-lake-sunrise.webp": {
+      "bytes": 335782,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/jacques-cartier-river.webp": {
+      "bytes": 2769224,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/lake-matheson-dawn.webp": {
+      "bytes": 1050396,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/lake-ontario-blue-dawn.webp": {
+      "bytes": 1410250,
+      "width": 3840,
+      "height": 2564
+    },
+    "/media/photos/lake-ontario-driftwood.webp": {
+      "bytes": 1692172,
+      "width": 3840,
+      "height": 2563
+    },
+    "/media/photos/misty-pine-forest.webp": {
+      "bytes": 1087024,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/oldman-lake-morning.webp": {
+      "bytes": 1656782,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/orange-sunrise-reflection.webp": {
+      "bytes": 650266,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/ottawa-river-shore.webp": {
+      "bytes": 1383904,
+      "width": 3840,
+      "height": 2164
+    },
+    "/media/photos/palm-coast.webp": {
+      "bytes": 1230866,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/quebec-autumn-hillside.webp": {
+      "bytes": 2068354,
+      "width": 3840,
+      "height": 1901
+    },
+    "/media/photos/rocky-lagoon.webp": {
+      "bytes": 2213050,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/sun-over-the-ocean.webp": {
+      "bytes": 195220,
+      "width": 3840,
+      "height": 2880
+    },
+    "/media/photos/sunlit-cedar-forest.webp": {
+      "bytes": 2025888,
+      "width": 3840,
+      "height": 2880
+    },
+    "/media/photos/sunrise-on-the-waves.webp": {
+      "bytes": 322400,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/photos/tall-waterfall.webp": {
+      "bytes": 2210454,
+      "width": 3840,
+      "height": 2563
+    },
+    "/media/photos/tropical-bay-leaves.webp": {
+      "bytes": 977626,
+      "width": 3840,
+      "height": 2891
+    },
+    "/media/photos/tropical-beach-waves.webp": {
+      "bytes": 669264,
+      "width": 3840,
+      "height": 2560
+    },
+    "/media/videos/waterfall-drift-1080.mp4": {
+      "bytes": 2753221
+    },
+    "/media/videos/waterfall-drift-2160.mp4": {
+      "bytes": 7358223
+    },
+    "/media/videos/waterfall-drift-poster.webp": {
+      "bytes": 711796,
+      "width": 3840,
+      "height": 2160
+    },
+    "/media/videos/waves-drift-1080.mp4": {
+      "bytes": 2347322
+    },
+    "/media/videos/waves-drift-2160.mp4": {
+      "bytes": 6129343
+    },
+    "/media/videos/waves-drift-poster.webp": {
+      "bytes": 559942,
+      "width": 3840,
+      "height": 2160
+    },
+    "/products/booster-bundles.webp": {
+      "bytes": 26212,
+      "width": 380,
+      "height": 390
+    },
+    "/products/booster-display-box.webp": {
+      "bytes": 33762,
+      "width": 380,
+      "height": 445
+    },
+    "/products/booster-packs.webp": {
+      "bytes": 32124,
+      "width": 440,
+      "height": 270
+    },
+    "/products/build-and-battle-boxes.webp": {
+      "bytes": 31076,
+      "width": 406,
+      "height": 305
+    },
+    "/products/graded-psa-baseball-card.webp": {
+      "bytes": 46942,
+      "width": 448,
+      "height": 744
+    }
+  },
+  "usage": {
+    "wholeList": {
+      "src/data/card-examples.ts": ["/", "/credits", "/sell"],
+      "src/data/media.ts": [
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/schedule",
+        "/sell"
+      ],
+      "src/data/product-examples.ts": ["/credits", "/guides/graded-pokemon-cards"],
+      "src/data/showcase-cards.ts": ["/", "/credits"]
+    },
+    "named": {
+      "5": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/sign-in/[[...sign-in]]",
+        "/terms"
+      ],
+      "@/lib/cards/types": [
+        "/",
+        "/condition-guide",
+        "/faq",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards"
+      ],
+      "English": [
+        "/",
+        "/condition-guide",
+        "/faq",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards"
+      ],
+      "PSA": ["/guides/graded-pokemon-cards"],
+      "accessories": [
+        "/",
+        "/condition-guide",
+        "/faq",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards"
+      ],
+      "berry": [
+        "Every page",
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/sign-in/[[...sign-in]]",
+        "/terms"
+      ],
+      "black-kyurem-ex-legendary-treasures": [
+        "/condition-guide",
+        "/guides/card-show-tips",
+        "/guides/valuable-pokemon-cards"
+      ],
+      "bluebell": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "booster-bundles": ["/"],
+      "booster-display-box": ["/"],
+      "build-and-battle-boxes": ["/"],
+      "caramel": [
+        "Every page",
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/sign-in/[[...sign-in]]",
+        "/terms"
+      ],
+      "card-show-tips": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "chansey-base-set-1st-edition": ["/guides/spot-a-fake-pokemon-card"],
+      "charizard-ex-151": [
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/where-to-sell-pokemon-cards"
+      ],
+      "cocoa": ["/buy", "/contact", "/guides", "/schedule", "/sell", "/sign-in/[[...sign-in]]"],
+      "condition-guide": ["/condition-guide"],
+      "credit": ["/credits"],
+      "darkness": ["/", "/condition-guide", "/faq"],
+      "dragonite-promo-wizards": [
+        "/condition-guide",
+        "/faq",
+        "/guides/old-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards"
+      ],
+      "fighting": ["/", "/condition-guide", "/faq"],
+      "forest": ["/"],
+      "gengar-ex-firered-leafgreen": [
+        "/condition-guide",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/old-pokemon-cards",
+        "/guides/spot-a-fake-pokemon-card"
+      ],
+      "graded": [
+        "/",
+        "/condition-guide",
+        "/contact",
+        "/faq",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/sell"
+      ],
+      "graded-pokemon-cards": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "id": [
+        "/",
+        "/about",
+        "/buy",
+        "/contact",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/schedule",
+        "/sell"
+      ],
+      "identify-a-pokemon-card": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "japanese-pokemon-cards": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "lagoon": [
+        "Every page",
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/schedule",
+        "/sell",
+        "/sign-in/[[...sign-in]]"
+      ],
+      "lake": ["/"],
+      "latias-ex-chinese-paradise-dragona": [
+        "/faq",
+        "/guides/japanese-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards"
+      ],
+      "leaf": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/terms"
+      ],
+      "lightning": [
+        "/",
+        "/condition-guide",
+        "/faq",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/store-and-ship-pokemon-cards"
+      ],
+      "mountain": ["/"],
+      "old-pokemon-cards": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "pine": ["/buy", "/contact", "/guides", "/schedule", "/sell", "/sign-in/[[...sign-in]]"],
+      "psychic": [
+        "/",
+        "/condition-guide",
+        "/faq",
+        "/guides/card-show-tips",
+        "/guides/identify-a-pokemon-card",
+        "/guides/spot-a-fake-pokemon-card"
+      ],
+      "radiant-alakazam-japanese": [
+        "/guides/japanese-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards"
+      ],
+      "rayquaza-gold-star": ["/guides/old-pokemon-cards", "/guides/valuable-pokemon-cards"],
+      "regice-gold-star": ["/faq", "/guides/card-show-tips", "/guides/old-pokemon-cards"],
+      "sealed": [
+        "/",
+        "/condition-guide",
+        "/contact",
+        "/faq",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/sell"
+      ],
+      "sealed-pokemon-product": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "singles": [
+        "/",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/sell"
+      ],
+      "spot-a-fake-pokemon-card": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "store-and-ship-pokemon-cards": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "tall-waterfall": ["/"],
+      "teal": [
+        "Every page",
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/sign-in/[[...sign-in]]",
+        "/terms"
+      ],
+      "title": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "umbreon-vmax-evolving-skies": [
+        "/condition-guide",
+        "/faq",
+        "/guides/graded-pokemon-cards",
+        "/guides/valuable-pokemon-cards"
+      ],
+      "valuable-pokemon-cards": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ],
+      "water": [
+        "/",
+        "/condition-guide",
+        "/faq",
+        "/guides/graded-pokemon-cards",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/store-and-ship-pokemon-cards"
+      ],
+      "waterfall": ["/"],
+      "waterfall-drift": ["/about"],
+      "where-to-sell-pokemon-cards": [
+        "/",
+        "/about",
+        "/buy",
+        "/condition-guide",
+        "/contact",
+        "/credits",
+        "/faq",
+        "/guides",
+        "/guides/card-show-tips",
+        "/guides/graded-pokemon-cards",
+        "/guides/identify-a-pokemon-card",
+        "/guides/japanese-pokemon-cards",
+        "/guides/old-pokemon-cards",
+        "/guides/sealed-pokemon-product",
+        "/guides/spot-a-fake-pokemon-card",
+        "/guides/store-and-ship-pokemon-cards",
+        "/guides/valuable-pokemon-cards",
+        "/guides/where-to-sell-pokemon-cards",
+        "/privacy",
+        "/schedule",
+        "/sell",
+        "/terms"
+      ]
+    }
+  }
+}

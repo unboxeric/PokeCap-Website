@@ -117,10 +117,18 @@ function Totals({ log }: { log: MediaLog }) {
       </p>
       {log.filesChecked ? null : (
         <p role="note" className="max-w-[70ch] text-[0.95rem] text-ink-soft">
-          This server has no copy of the public folder, so files could not be checked here. Open this page on a computer
-          running the site (npm run dev) to check them.
+          The list of files saved with the site (src/data/media-manifest.json) could not be read, so files were not
+          checked. It is made again on every build; to make it by hand, run <code>node scripts/media/manifest.mjs</code>
+          .
         </p>
       )}
+      {log.manifestOutOfDate ? (
+        <p role="note" className="max-w-[70ch] text-[0.95rem] text-ink-soft">
+          The files on this computer no longer match the saved list (src/data/media-manifest.json), so they were checked
+          directly. Run <code>node scripts/media/manifest.mjs</code> to update the list before you commit; the live site
+          makes its own copy when it is built.
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -162,6 +170,12 @@ async function MediaLogView() {
               ? "“Used on” is worked out from the code: pages that show a whole list, and pages that name the item by its id or file. A page that picks pictures some other way may be missed."
               : "Which pages use each item could not be worked out on this server."}
         </p>
+        {log.checkedFrom === "manifest" ? (
+          <p>
+            Files and pages are checked against src/data/media-manifest.json, which is made from the public folder and
+            the code each time the site is built.
+          </p>
+        ) : null}
         {log.unlisted === null ? null : log.unlisted.length === 0 ? (
           <p>Every file in the media folders of public/ is listed above.</p>
         ) : (

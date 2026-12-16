@@ -1,12 +1,14 @@
 import "server-only";
-import { open, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import * as cardModule from "@/data/card-examples";
 import * as mediaModule from "@/data/media";
 import * as showcaseModule from "@/data/showcase-cards";
 // Imported as a whole module and read defensively: the product list changes
 // shape from time to time (drawn today, perhaps photos later).
 import * as productModule from "@/data/product-examples";
+// The list of files in public/ and of which page uses what, made at build time (scripts/media/manifest.mjs).
+import savedManifest from "@/data/media-manifest.json";
 import { guidePath, guides } from "@/content/guides/registry";
 import type { AdminSession } from "@/lib/auth/session";
 import { AdminReadError } from "./queries";
@@ -20,9 +22,13 @@ import { AdminReadError } from "./queries";
  *  - the licence must be one CLAUDE.md allows for that kind of picture;
  *  - every file it points to must exist in public/.
  *
+ * Which files exist, and which page uses what, come from the media manifest
+ * (src/data/media-manifest.json), made at build time by
+ * scripts/media/manifest.mjs, because a deployed server cannot see public/.
+ *
  * Read-only: nothing here changes a file. The work is split in two so it can
  * be tested without a disk: `buildMediaLog()` is pure and takes its file and
- * page lookups as arguments; `getMediaLog()` supplies the real ones.
+ * page lookups as arguments; `getMediaLog()` supplies the real ones from the manifest.
  */
 
 export type MediaKind = "photo" | "video" | "card" | "product";
@@ -110,7 +116,7 @@ export interface MediaLog {
     /** Entries (other than card photos) with no https source link. */
     badSourceLinks: number;
   };
-  /** False when this server has no copy of public/ to look in (so no file was called missing). */
+  /** False when there was nothing to check the files against (so no file was called missing). */
   filesChecked: boolean;
   /** Files in the media folders of public/ that no entry lists. Null when not checked. */
   unlisted: string[] | null;
@@ -118,6 +124,10 @@ export interface MediaLog {
   drawnCount: number;
   /** Where "Used on" came from: a hand-kept map in media.ts, the code itself, or nowhere. */
   usageSource: "map" | "code" | "unknown";
+  /** What the files were checked against: the manifest saved with the site, the disk itself (next dev only), or nothing. */
+  checkedFrom: "manifest" | "live" | "none";
+  /** True under next dev when the disk no longer matches the saved manifest (it needs making again). */
+  manifestOutOfDate: boolean;
 }
 
 // ---------------------------------------------------------------- licences
@@ -172,6 +182,8 @@ export interface MediaLogLookups {
   publicFiles?: readonly string[];
   usageSource?: MediaLog["usageSource"];
   drawnCount?: number;
+  checkedFrom?: MediaLog["checkedFrom"];
+  manifestOutOfDate?: boolean;
 }
 
 /** A path that safely names a file inside public/: starts with one "/", no "..", no address. */
@@ -182,7 +194,15 @@ export function isPublicPath(value: string): boolean {
 }
 
 export function buildMediaLog(raw: readonly RawMediaEntry[], lookups: MediaLogLookups = {}): MediaLog {
-  const { fileSize, pagesFor, publicFiles, usageSource = "unknown", drawnCount = 0 } = lookups;
+  const {
+    fileSize,
+    pagesFor,
+    publicFiles,
+    usageSource = "unknown",
+    drawnCount = 0,
+    checkedFrom = fileSize ? "live" : "none",
+    manifestOutOfDate = false,
+  } = lookups;
   const filesChecked = typeof fileSize === "function";
   const listed = new Set<string>();
 
@@ -267,6 +287,8 @@ export function buildMediaLog(raw: readonly RawMediaEntry[], lookups: MediaLogLo
     unlisted: publicFiles ? publicFiles.filter((file) => !listed.has(file)).sort() : null,
     drawnCount,
     usageSource,
+    checkedFrom,
+    manifestOutOfDate,
   };
 }
 
@@ -439,142 +461,8 @@ export function productEntries(module: Loose = productModule as unknown as Loose
 
 // ---------------------------------------------------------------- which pages use what
 
-const SOURCE_EXTENSIONS = [".ts", ".tsx", ".mts"];
-/**
- * Import statements and dynamic imports. Group 1 is "type" for a type-only
- * import (which loads nothing at run time, so it is skipped); group 2 is the
- * module asked for.
- */
-const IMPORT_PATTERN =
-  /\b(?:import|export)\s+(type\s+)?(?:[^'";]*?\bfrom\s*)?["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
-/** A component that picks single items out of a list (by id) rather than showing all of it. */
-const LOOKUP_PATTERN = /\.find\(|ById\(|\b(?:photo|video)\(/;
-
-async function listFiles(dir: string, keep: (name: string) => boolean): Promise<string[]> {
-  const out: string[] = [];
-  let items;
-  try {
-    items = await readdir(dir, { withFileTypes: true });
-  } catch {
-    return out;
-  }
-  for (const item of items) {
-    if (item.name.startsWith(".") || item.name === "node_modules") continue;
-    const full = path.join(dir, item.name);
-    if (item.isDirectory()) out.push(...(await listFiles(full, keep)));
-    else if (item.isFile() && keep(item.name)) out.push(full);
-  }
-  return out;
-}
-
-/** The address a page.tsx or layout.tsx serves, or null for anything else (and for the admin area itself). */
-export function routeOf(appRelative: string): string | null {
-  const parts = appRelative.split(/[\\/]/);
-  const file = parts.pop() ?? "";
-  const base = file.replace(/\.(tsx|ts|mts|jsx|js)$/, "");
-  if (base !== "page" && base !== "layout") return null;
-  const segments = parts.filter((part) => !/^\(.*\)$/.test(part) && !part.startsWith("@"));
-  if (segments[0] === "admin" || segments[0] === "api") return null;
-  const route = `/${segments.join("/")}`;
-  if (base === "page") return route;
-  return route === "/" ? "Every page" : `Every page under ${route}`;
-}
-
-/** The code without its comments, so an example in a comment is not taken for real use. */
-function withoutComments(code: string): string {
-  return code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
-}
-
-export interface UsageIndex {
-  /**
-   * The public pages that show an entry: pages that load its whole list, and
-   * pages that name it (by id or file path) in their code or in a component
-   * they use.
-   */
-  pagesFor(dataFile: string, needles: readonly string[]): string[];
-}
-
-/**
- * Works out which page uses what from the source code itself.
- *
- * @param srcDir  absolute path of src/
- * @param sources every source file under src/ (absolute path) and its code
- */
-export function buildUsageIndex(srcDir: string, sources: ReadonlyMap<string, string>): UsageIndex {
-  const appDir = path.join(srcDir, "app");
-  // The admin area (and its helpers) reads every list, and the data files name their own ids:
-  // neither is the public site using a picture.
-  const skipped = [path.join(appDir, "admin"), path.join(srcDir, "lib", "admin"), path.join(srcDir, "data")];
-  const isSkipped = (file: string) => skipped.some((dir) => file.startsWith(dir + path.sep));
-
-  const resolve = (spec: string, from: string): string | null => {
-    let base: string;
-    if (spec.startsWith("@/")) base = path.join(srcDir, spec.slice(2));
-    else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
-    else return null;
-    const candidates = [
-      base,
-      ...SOURCE_EXTENSIONS.map((ext) => base + ext),
-      ...SOURCE_EXTENSIONS.map((ext) => path.join(base, `index${ext}`)),
-    ];
-    return candidates.find((candidate) => sources.has(candidate)) ?? null;
-  };
-
-  const importers = new Map<string, Set<string>>();
-  const code = new Map<string, string>();
-  for (const [file, raw] of sources) {
-    const text = withoutComments(raw);
-    code.set(file, text);
-    for (const match of text.matchAll(IMPORT_PATTERN)) {
-      if (match[1]) continue;
-      const target = resolve(match[2] ?? match[3] ?? "", file);
-      if (!target) continue;
-      if (!importers.has(target)) importers.set(target, new Set());
-      importers.get(target)!.add(file);
-    }
-  }
-
-  /** Pages reached by walking up from these files to the pages that import them. */
-  const routesFrom = (start: readonly string[], stopAt: (file: string) => boolean = () => false): Set<string> => {
-    const routes = new Set<string>();
-    const seen = new Set<string>();
-    const queue = [...start];
-    while (queue.length > 0) {
-      const current = queue.shift()!;
-      if (seen.has(current) || isSkipped(current)) continue;
-      seen.add(current);
-      if (current.startsWith(appDir + path.sep)) {
-        const route = routeOf(path.relative(appDir, current));
-        if (route) routes.add(route);
-      }
-      if (stopAt(current)) continue;
-      for (const importer of importers.get(current) ?? []) queue.push(importer);
-    }
-    return routes;
-  };
-
-  const wholeList = new Map<string, Set<string>>();
-
-  return {
-    pagesFor(dataFile, needles) {
-      if (!wholeList.has(dataFile)) {
-        // Files that show the whole list. One that picks items by id is followed only through the ids it is given.
-        const direct = [...(importers.get(dataFile) ?? [])].filter(
-          (file) => !isSkipped(file) && !LOOKUP_PATTERN.test(code.get(file) ?? ""),
-        );
-        wholeList.set(dataFile, routesFrom(direct));
-      }
-      const quoted = needles.filter(Boolean).flatMap((needle) => [`"${needle}"`, `'${needle}'`, `\`${needle}\``]);
-      const naming = [...code].filter(
-        ([file, text]) => !isSkipped(file) && quoted.some((needle) => text.includes(needle)),
-      );
-      const routes = new Set([...wholeList.get(dataFile)!, ...routesFrom(naming.map(([file]) => file))]);
-      return sortRoutes([...routes]);
-    },
-  };
-}
-
-function sortRoutes(routes: string[]): string[] {
+/** Site-wide entries first ("Every page..."), then the home page, then A to Z. Same order as scripts/media/manifest.mjs. */
+export function sortRoutes(routes: string[]): string[] {
   const rank = (route: string) => (route.startsWith("Every") ? 0 : route === "/" ? 1 : 2);
   return routes.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
@@ -637,39 +525,77 @@ const DEFAULT_DATA_FILE: Record<MediaKind, string> = {
 };
 
 /**
- * Width and height of a WebP picture from its first 30 bytes, or null for
- * anything else. Only used where the data file does not record the size.
+ * The media manifest (src/data/media-manifest.json), checked and ready to
+ * look things up in. Written by scripts/media/manifest.mjs, which `npm run
+ * build` runs first; see that script for why it exists.
  */
-export function webpSize(head: Uint8Array): { width: number; height: number } | null {
-  if (head.length < 30) return null;
-  const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
-  const tag = (at: number) => String.fromCharCode(...head.subarray(at, at + 4));
-  if (tag(0) !== "RIFF" || tag(8) !== "WEBP") return null;
-  const uint24 = (at: number) => head[at] | (head[at + 1] << 8) | (head[at + 2] << 16);
-  switch (tag(12)) {
-    case "VP8 ":
-      return { width: view.getUint16(26, true) & 0x3fff, height: view.getUint16(28, true) & 0x3fff };
-    case "VP8L": {
-      const bits = view.getUint32(21, true);
-      return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
-    }
-    case "VP8X":
-      return { width: uint24(24) + 1, height: uint24(27) + 1 };
-    default:
-      return null;
-  }
+export interface MediaManifest {
+  /** Every file in the media folders of public/, by site path ("/cards/a.webp"). */
+  files: ReadonlyMap<string, { bytes: number; width: number | null; height: number | null }>;
+  /** Data file (from the project folder) to the pages that show all of its lists. */
+  wholeList: ReadonlyMap<string, readonly string[]>;
+  /** An id or file path to the pages whose code names it. */
+  named: ReadonlyMap<string, readonly string[]>;
 }
 
-async function readWebpSize(file: string): Promise<{ width: number; height: number } | null> {
-  const handle = await open(file, "r").catch(() => null);
-  if (!handle) return null;
-  try {
-    const head = new Uint8Array(30);
-    const { bytesRead } = await handle.read(head, 0, 30, 0);
-    return webpSize(head.subarray(0, bytesRead));
-  } finally {
-    await handle.close();
+const MANIFEST_VERSION = 1;
+
+const isRoute = (value: unknown): value is string =>
+  typeof value === "string" && (value.startsWith("/") || value.startsWith("Every page")) && value.length <= 300;
+
+function routeLists(value: unknown): Map<string, readonly string[]> | null {
+  if (!isObject(value)) return null;
+  const out = new Map<string, readonly string[]>();
+  for (const [key, routes] of Object.entries(value)) {
+    if (!Array.isArray(routes) || !routes.every(isRoute)) return null;
+    out.set(key, routes);
   }
+  return out;
+}
+
+/**
+ * The manifest, or null when it is missing, from an older version of the
+ * script, or not in the expected shape. Every file path must be a safe path
+ * inside one of the media folders, since it may end up as a thumbnail.
+ */
+export function readManifest(value: unknown): MediaManifest | null {
+  if (!isObject(value) || value.version !== MANIFEST_VERSION || !isObject(value.files) || !isObject(value.usage)) {
+    return null;
+  }
+  const files = new Map<string, { bytes: number; width: number | null; height: number | null }>();
+  for (const [file, info] of Object.entries(value.files)) {
+    const inMediaFolder = MEDIA_FOLDERS.some((folder) => file.startsWith(`/${folder}/`));
+    if (!isPublicPath(file) || !inMediaFolder || !isObject(info)) return null;
+    if (typeof info.bytes !== "number" || !Number.isFinite(info.bytes) || info.bytes < 0) return null;
+    files.set(file, { bytes: info.bytes, width: count(info.width), height: count(info.height) });
+  }
+  const wholeList = routeLists(value.usage.wholeList);
+  const named = routeLists(value.usage.named);
+  if (!wholeList || !named) return null;
+  return { files, wholeList, named };
+}
+
+/** "Used on" from the manifest: pages that show the entry's whole list, plus pages that name it. */
+export function pagesFromManifest(manifest: MediaManifest, dataFile: string, names: readonly string[]): string[] {
+  const routes = new Set(manifest.wholeList.get(dataFile) ?? []);
+  for (const name of names) for (const route of manifest.named.get(name) ?? []) routes.add(route);
+  return sortRoutes([...routes]);
+}
+
+/**
+ * Builds the manifest afresh from the disk. Only ever under `next dev`: a
+ * deployed server has no public/ or src/ to read. The script is loaded as
+ * plain Node (not bundled) so the build never pulls the disk scan, or the
+ * folders it reads, into the server code.
+ */
+async function liveManifest(): Promise<unknown> {
+  if (process.env.NODE_ENV !== "development") return null;
+  const root = process.cwd();
+  const script = pathToFileURL(path.join(root, "scripts", "media", "manifest.mjs")).href;
+  const core = (await import(/* turbopackIgnore: true */ /* webpackIgnore: true */ script)) as {
+    buildManifest: (root: string) => Promise<unknown>;
+  };
+  return core.buildManifest(root);
 }
 
 function mustBeAdmin(admin: AdminSession): void {
@@ -678,82 +604,61 @@ function mustBeAdmin(admin: AdminSession): void {
 
 /**
  * Everything /admin/media shows. Takes the AdminSession from adminPage(), so
- * it cannot be called without having checked who is asking. Reads the disk on
- * every call (never cached), so a file added or removed shows up at once.
+ * it cannot be called without having checked who is asking.
+ *
+ * Files and "Used on" come from the manifest that is saved with the site, so
+ * the page works the same on Vercel as on a computer. Under `next dev` the
+ * disk is also read on every call, and when it no longer matches the saved
+ * manifest (a photo was just added, say) the fresh reading is used and the
+ * page says the manifest needs updating.
  */
 export async function getMediaLog(admin: AdminSession): Promise<MediaLog> {
   mustBeAdmin(admin);
-  const root = process.cwd();
-  const publicDir = path.join(root, "public");
-  const srcDir = path.join(root, "src");
+
+  const saved = readManifest(savedManifest);
+  let manifest = saved;
+  let checkedFrom: MediaLog["checkedFrom"] = saved ? "manifest" : "none";
+  let manifestOutOfDate = false;
+
+  const liveRaw = await liveManifest().catch(() => null);
+  if (liveRaw !== null && JSON.stringify(liveRaw) !== JSON.stringify(savedManifest)) {
+    const live = readManifest(liveRaw);
+    if (live) {
+      manifest = live;
+      checkedFrom = "live";
+      manifestOutOfDate = true;
+    }
+  }
 
   const products = productEntries();
   const raw = [...mediaEntries(), ...cardEntries(), ...showcaseEntries(), ...products.entries];
 
-  // Sizes of every file in public/, read once. On a host with no copy of public/ (some serverless
-  // set-ups serve it from elsewhere), files are not checked rather than all called missing.
-  const publicExists = await stat(publicDir)
-    .then((info) => info.isDirectory())
-    .catch(() => false);
-  const sizes = new Map<string, number>();
-  if (publicExists) {
-    await Promise.all(
-      raw.flatMap((entry) =>
-        entry.files
-          .filter((file) => isPublicPath(file.path))
-          .map(async (file) => {
-            const full = path.join(publicDir, file.path);
-            // isPublicPath already rules out "..", this is a second lock on the same door.
-            if (!full.startsWith(publicDir + path.sep)) return;
-            const info = await stat(full).catch(() => null);
-            if (info?.isFile()) sizes.set(file.path, info.size);
-          }),
-      ),
-    );
-  }
-
-  const publicFiles = publicExists
-    ? (await Promise.all(MEDIA_FOLDERS.map((folder) => listFiles(path.join(publicDir, folder), () => true))))
-        .flat()
-        .map((full) => `/${path.relative(publicDir, full).split(path.sep).join("/")}`)
-    : undefined;
-
-  // Where the data gives no size in pixels, read it from the picture itself.
-  if (publicExists) {
-    await Promise.all(
-      raw.map(async (entry) => {
-        const first = entry.files[0];
-        if ((entry.width && entry.height) || !first || !sizes.has(first.path)) return;
-        const size = await readWebpSize(path.join(publicDir, first.path));
-        if (size) Object.assign(entry, size);
-      }),
-    );
+  // Where the data gives no size in pixels, take it from the picture itself (recorded in the manifest).
+  if (manifest) {
+    for (const entry of raw) {
+      const first = entry.files[0] && manifest.files.get(entry.files[0].path);
+      if (!(entry.width && entry.height) && first?.width && first.height) {
+        Object.assign(entry, { width: first.width, height: first.height });
+      }
+    }
   }
 
   const pageMap = pageMapFrom((mediaModule as unknown as Loose).pagePhotos);
-  const dataFileOf = (entry: RawMediaEntry) => path.join(root, entry.dataFile ?? DEFAULT_DATA_FILE[entry.kind]);
-  const sourceFiles = await listFiles(srcDir, (name) => SOURCE_EXTENSIONS.some((ext) => name.endsWith(ext)));
-  const usage =
-    sourceFiles.length > 0
-      ? buildUsageIndex(
-          srcDir,
-          new Map(
-            await Promise.all(
-              sourceFiles.map(async (file) => [file, await readFile(file, "utf8").catch(() => "")] as const),
-            ),
-          ),
-        )
-      : null;
+  const dataFileOf = (entry: RawMediaEntry) => entry.dataFile ?? DEFAULT_DATA_FILE[entry.kind];
 
   return buildMediaLog(raw, {
-    fileSize: publicExists ? (file) => sizes.get(file) ?? null : undefined,
+    fileSize: manifest ? (file) => manifest.files.get(file)?.bytes ?? null : undefined,
     pagesFor: (entry) =>
       combinePages(
         entry.kind === "photo" || entry.kind === "video" ? pageMap?.get(entry.id) : undefined,
-        usage ? usage.pagesFor(dataFileOf(entry), [entry.id, ...entry.files.map((file) => file.path)]) : null,
+        manifest
+          ? pagesFromManifest(manifest, dataFileOf(entry), [entry.id, ...entry.files.map((file) => file.path)])
+          : null,
       ),
-    publicFiles,
-    usageSource: pageMap ? "map" : usage ? "code" : "unknown",
+    publicFiles: manifest ? [...manifest.files.keys()] : undefined,
+    usageSource: pageMap ? "map" : manifest ? "code" : "unknown",
     drawnCount: products.drawn,
+    checkedFrom,
+    manifestOutOfDate,
   });
 }
