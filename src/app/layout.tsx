@@ -76,8 +76,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AmbientLight />
         </AppProviders>
         {/* Vercel Web Analytics: page-view counts without cookies or personal data (see the privacy page). */}
-        {/* Only on Vercel: elsewhere (next dev, local builds) there is nothing to count, and the debug script would load from a third-party host. */}
-        {process.env.VERCEL ? <Analytics /> : null}
+        {/* Only on the real site: NEXT_PUBLIC_SITE_URL is set for production on Vercel. Elsewhere (next dev,
+            local builds) there is nothing to count, and the debug script would load from a third-party host.
+            (Vercel's own VERCEL variable is not exposed to this project's build, so it cannot be used here.) */}
+        {process.env.NEXT_PUBLIC_SITE_URL === "https://pokecap.ca" ? <Analytics /> : null}
       </body>
     </html>
   );
