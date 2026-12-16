@@ -96,7 +96,7 @@ export function WhatWeBuy() {
   return (
     <section aria-labelledby="buy-heading" className="shell pt-20 sm:pt-28">
       <h2 id="buy-heading" className="display-lg">
-        What we buy
+        Examples of what we buy
       </h2>
       <p className="lede mt-4">Not sure whether yours counts? Send the form anyway and we will tell you.</p>
 

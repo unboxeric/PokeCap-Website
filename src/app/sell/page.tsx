@@ -223,7 +223,7 @@ export default function SellPage() {
 
       <section aria-labelledby="sell-buying-heading" className="mt-16">
         <h2 id="sell-buying-heading" className="display-md">
-          What we buy
+          Examples of what we buy
         </h2>
         <p className="prose-measure mt-3">
           Pokémon cards, from one card to several boxes. Not sure whether yours counts? Send the request anyway and we
