@@ -11,10 +11,10 @@ import { GoodToKnow } from "@/components/home/good-to-know";
 import { Hero } from "@/components/home/hero";
 import { nextShowBadge } from "@/components/home/next-show-badge";
 import { HowItWorks } from "@/components/home/how-it-works";
+import { InstagramPanel } from "@/components/home/instagram-panel";
 import { NatureBand } from "@/components/home/nature-band";
 import { NextShows } from "@/components/home/next-shows";
 import { PayBand } from "@/components/home/pay-band";
-import { SocialLinks } from "@/components/home/social-links";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 import { WhatWeBuy } from "@/components/home/what-we-buy";
 import { WhatWeLookAt } from "@/components/home/what-we-look-at";
@@ -39,7 +39,7 @@ export const metadata: Metadata = pageMetadata({
  * to see, the "we pay by" band (glass over sliding card photos), where to
  * find us next, what we buy and what we look at (on a cream sheet), meeting
  * in person, buying from us in person and three guides, a few plain facts,
- * and the closing band.
+ * the closing band, and an invitation to follow us on Instagram.
  *
  * Each Chapter has its own soft colour drifting behind it (only while it is on
  * screen), and most pieces move with the scroll: transform only, worked out
@@ -95,8 +95,8 @@ export default async function HomePage() {
       <Chapter tone="butter">
         <GoodToKnow />
         <ClosingBand />
-        {/* Renders nothing until a profile link is filled in under `social` in src/config/site.ts. */}
-        <SocialLinks className="shell pt-14" />
+        {/* Our Instagram on a glass panel; hidden if the link under `social` in src/config/site.ts is empty. */}
+        <InstagramPanel className="pt-24 sm:pt-32" />
       </Chapter>
     </>
   );
