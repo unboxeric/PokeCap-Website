@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { siteConfig } from "@/config/site";
-import { ArrowUpIcon } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpIcon, InstagramLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "@/components/brand/logo";
 import { Glass } from "@/components/ui/glass";
 
@@ -69,6 +69,9 @@ export async function SiteFooter() {
                         rel="noopener noreferrer"
                         target="_blank"
                       >
+                        {key === "instagram" ? (
+                          <InstagramLogoIcon size={20} weight="bold" aria-hidden="true" className="mr-1.5" />
+                        ) : null}
                         {socialLabels[key]}
                         <span className="visually-hidden"> (opens in a new tab)</span>
                       </a>
