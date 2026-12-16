@@ -164,7 +164,7 @@ export const siteConfig = {
      * TODO(owner): have both pages checked (ideally by a lawyer), fill in the
      * values below, then set this to false.
      */
-    draft: true as boolean,
+    draft: false as boolean,
     /** Date the policies were last changed, as YYYY-MM-DD. Update it whenever you edit them. */
     lastUpdated: "2026-12-16",
     /** The postal address of the business. The owner chose to leave it off the site. */
