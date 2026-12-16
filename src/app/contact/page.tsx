@@ -92,7 +92,7 @@ export default function ContactPage() {
             {siteConfig.location.city}. We reply {responseTime}.
           </p>
         </div>
-        <MailboxArt className="mx-auto w-40 sm:w-48 md:w-52" />
+        <MailboxArt className="mx-auto w-28 sm:w-44 md:w-52" />
       </header>
 
       <section aria-labelledby="contact-shortcuts-heading" className="mt-10">

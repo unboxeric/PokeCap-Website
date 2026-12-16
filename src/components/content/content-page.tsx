@@ -58,10 +58,12 @@ export function ContentPage({ title, lede, toc, meta, art, badge, related, bread
       {breadcrumbs ? <div className="mb-4 sm:mb-6">{breadcrumbs}</div> : null}
       <header className={cn(art && "grid grid-cols-1 items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto]")}>
         <div className="page-title relative min-w-0">
-          {/* Floats so a long title wraps around the sticker instead of running under it. */}
-          {badge ? <div className="page-title-badge float-right mb-2 ml-3 sm:mr-2">{badge}</div> : null}
-          <PuffText as="h1" text={title} animate className="display-lg" />
-          <SquiggleRule className="page-title-rule clear-both mt-4" />
+          {/* The sticker sits right after the title, so it reads as stuck onto it. */}
+          <div className="flex items-center gap-3 sm:gap-5">
+            <PuffText as="h1" text={title} animate className="display-lg min-w-0" />
+            {badge ? <div className="page-title-badge shrink-0">{badge}</div> : null}
+          </div>
+          <SquiggleRule className="page-title-rule mt-4" />
           <p className="lede mt-5">{lede}</p>
           {meta ? <div className="mt-5 flex flex-col items-start gap-3">{meta}</div> : null}
         </div>

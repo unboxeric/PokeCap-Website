@@ -91,7 +91,7 @@ test.describe("selling cards", () => {
     const alert = mainAlert(page);
     await expect(alert.getByRole("heading")).toContainText("need another look");
     // Focus lands on the summary, so a keyboard or screen reader user hears it straight away.
-    await expect(page.locator("form div[tabindex='-1']").filter({ has: alert })).toBeFocused();
+    await expect(formWith(page, "Send request").locator("div[tabindex='-1']").filter({ has: page.getByRole("alert") })).toBeFocused();
 
     await expectFieldError(form.name, /Enter your name\./);
     await expectFieldError(form.email, /Enter your email address\./);

@@ -752,16 +752,16 @@
         var(--color-pine) 25.5% 28%,
         transparent 28.5%
       ),
-      radial-gradient(circle, color-mix(in oklab, var(--color-aqua) 40%, transparent) 0 1.4px, transparent 1.9px) 0 0 / 8px
-        8px,
+      radial-gradient(circle, color-mix(in oklab, var(--color-aqua) 40%, transparent) 0 1.4px, transparent 1.9px) 0 0 /
+        8px 8px,
       linear-gradient(160deg, var(--color-teal), var(--color-teal-deep));
   }
 
   /* Footer: a faint pattern of little caps, like the inside of a binder cover. */
   .card-back-pattern {
     background-image:
-      radial-gradient(circle, color-mix(in oklab, var(--color-aqua) 9%, transparent) 0 5px, transparent 5.5px),
-      radial-gradient(circle, color-mix(in oklab, var(--color-caramel) 8%, transparent) 0 3px, transparent 3.5px);
+      radial-gradient(circle, color-mix(in oklab, var(--color-aqua) 6%, transparent) 0 5px, transparent 5.5px),
+      radial-gradient(circle, color-mix(in oklab, var(--color-caramel) 6%, transparent) 0 3px, transparent 3.5px);
     background-size: 44px 44px;
     background-position:
       0 0,
@@ -866,7 +866,6 @@
   .lost-binder:hover .lost-peek {
     translate: 8px -12px;
   }
-
 }
 
 @layer utilities {

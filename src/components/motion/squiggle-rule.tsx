@@ -13,13 +13,7 @@ import { cn } from "@/lib/utils";
 const strokes = { teal: "stroke-teal", caramel: "stroke-caramel-deep", lagoon: "stroke-lagoon" } as const;
 const fills = { teal: "fill-aqua", caramel: "fill-caramel", lagoon: "fill-bluebell" } as const;
 
-export function SquiggleRule({
-  tone = "teal",
-  className,
-}: {
-  tone?: keyof typeof strokes;
-  className?: string;
-}) {
+export function SquiggleRule({ tone = "teal", className }: { tone?: keyof typeof strokes; className?: string }) {
   return (
     <svg
       aria-hidden="true"
@@ -35,8 +29,22 @@ export function SquiggleRule({
         strokeLinecap="round"
         vectorEffect="non-scaling-stroke"
       />
-      <circle cx="7" cy="10" r="6" className={cn(fills[tone], "stroke-pine")} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-      <circle cx="233" cy="10" r="6" className={cn(fills[tone], "stroke-pine")} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+      <circle
+        cx="7"
+        cy="10"
+        r="6"
+        className={cn(fills[tone], "stroke-pine")}
+        strokeWidth="2.5"
+        vectorEffect="non-scaling-stroke"
+      />
+      <circle
+        cx="233"
+        cy="10"
+        r="6"
+        className={cn(fills[tone], "stroke-pine")}
+        strokeWidth="2.5"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }

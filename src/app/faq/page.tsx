@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { HandCoinsIcon, LockKeyIcon, MagnifyingGlassIcon, MapPinIcon, QuestionIcon } from "@phosphor-icons/react/dist/ssr";
+import {
+  HandCoinsIcon,
+  LockKeyIcon,
+  MagnifyingGlassIcon,
+  MapPinIcon,
+  QuestionIcon,
+} from "@phosphor-icons/react/dist/ssr";
 import { CapBadge } from "@/components/motion/cap-badge";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { ContentPage, ContentSection, type RelatedLink } from "@/components/content/content-page";

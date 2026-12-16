@@ -81,7 +81,7 @@ test.describe("contact form", () => {
 
     const alert = mainAlert(page);
     await expect(alert.getByRole("heading")).toHaveText("3 fields need another look");
-    await expect(page.locator("form div[tabindex='-1']").filter({ has: alert })).toBeFocused();
+    await expect(formWith(page, "Send message").locator("div[tabindex='-1']").filter({ has: page.getByRole("alert") })).toBeFocused();
 
     await expectFieldError(form.name, /Enter your name\./);
     await expectFieldError(form.email, /Enter your email address\./);
