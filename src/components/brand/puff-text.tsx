@@ -38,7 +38,9 @@ interface PuffTextProps {
  * Puffy, outlined, multi-colour lettering in the style of the logo.
  * Screen readers get the plain string once; the styled letters are hidden from them.
  * No hooks and no event handlers: it renders the same on the server and adds
- * nothing to the page's JavaScript work.
+ * nothing to the page's JavaScript work. The glass gloss on each letter is
+ * CSS (.puff-letter::after); its one-off sweep starts when AmbientLight sees
+ * the heading scroll into view.
  */
 export function PuffText({ text, as: Tag = "span", animate = false, className }: PuffTextProps) {
   const words = text.split(" ").filter(Boolean);
@@ -60,10 +62,12 @@ export function PuffText({ text, as: Tag = "span", animate = false, className }:
                   "--puff-fill": colours.fill,
                   "--puff-stroke": colours.stroke,
                   "--letter-tilt": `${TILTS[index % TILTS.length]}deg`,
+                  // Staggers the glass sweep across the letters (see .puff-letter::after).
+                  "--k": index,
                   ...(animate ? { "--i": index } : {}),
                 } as CSSProperties;
                 return (
-                  <span key={letterIndex} className="puff-letter" style={style}>
+                  <span key={letterIndex} className="puff-letter" style={style} data-letter={letter}>
                     {letter}
                   </span>
                 );

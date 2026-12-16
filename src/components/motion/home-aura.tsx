@@ -14,12 +14,13 @@ interface HomeAuraProps {
 }
 
 /**
- * Soft drifting colour behind one chapter of the home page. Put it as the
+ * Soft colour behind one chapter of the home page, with one blob of light
+ * drifting through it. Put it as the
  * first child of a `relative isolate` box; it fills that box and sits behind
  * everything else in it. Decoration only, so it is hidden from screen readers.
  *
- * It only drifts while it is on screen or about to be, so a long page never
- * has more than one or two of these moving at once. The look and the
+ * The blob only drifts while the chapter is on screen or about to be, so a
+ * long page never has more than one or two moving at once. The look and the
  * reasons are in home-aura.module.css.
  */
 export function HomeAura({ tone = "dawn", still = false, className }: HomeAuraProps) {
@@ -49,7 +50,7 @@ export function HomeAura({ tone = "dawn", still = false, className }: HomeAuraPr
       data-active={active}
       className={cn(styles.aura, styles[tone], still && styles.still, className)}
     >
-      <div className={styles.blobs} />
+      <div className={styles.blob} />
       <div className={styles.grain} />
     </div>
   );

@@ -6,6 +6,7 @@ import { publicEnv } from "@/lib/env";
 import { AppProviders } from "@/components/providers/app-providers";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { AmbientLight } from "@/components/motion/ambient-light";
 import { InteractiveBackground } from "@/components/motion/interactive-background";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import "./globals.css";
@@ -61,7 +62,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-CA" className={`${display.variable} ${body.variable}`}>
-      {/* `isolate` lets the background canvas (negative z-index) sit above the body's gradient but below the page. */}
+      {/* `isolate` keeps the backdrop (body::before), the lagoon canvas and the sunlight, all at negative z-index, behind the page but inside <body>. */}
       <body className="isolate flex min-h-dvh flex-col">
         <AppProviders>
           <a href="#main" className="skip-link cap cap-paper">
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <SiteFooter />
           <InteractiveBackground />
+          <AmbientLight />
         </AppProviders>
         {/* Vercel Web Analytics: page-view counts without cookies or personal data (see the privacy page). */}
         <Analytics />

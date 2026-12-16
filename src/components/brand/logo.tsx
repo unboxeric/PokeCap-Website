@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import wordmark from "../../../public/brand/pokecap-wordmark.webp";
@@ -9,20 +10,36 @@ interface LogoProps {
   className?: string;
 }
 
-/** The PokeCap wordmark, cut from the owner's logo artwork. */
+/**
+ * The PokeCap wordmark, cut from the owner's logo artwork, with a glossy glass
+ * finish: a reflection along the top of the letters, a shine that sweeps
+ * across once on load and again on hover or keyboard focus, and a faint
+ * mirror image underneath. All of it is CSS (.logo-gloss in globals.css), cut
+ * to the letters with the wordmark itself as a mask, and purely decorative:
+ * the image's alt text is the only thing a screen reader hears.
+ */
 export function Logo({ width = 148, priority = false, className }: LogoProps) {
   const height = Math.round((width * wordmark.height) / wordmark.width);
+  // The original wordmark file (34 KB, fetched once and cached for every logo on the site).
+  const style = { "--logo-mask": `url("${wordmark.src}")` } as CSSProperties;
   return (
-    <Image
-      src={wordmark}
-      alt="PokeCap"
-      width={width}
-      height={height}
-      loading={priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : "auto"}
-      sizes={`${width}px`}
-      className={cn("h-auto select-none", className)}
-      draggable={false}
-    />
+    <span className={cn("logo-gloss select-none", className)} style={style}>
+      <Image
+        src={wordmark}
+        alt="PokeCap"
+        width={width}
+        height={height}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        sizes={`${width}px`}
+        className="h-auto"
+        draggable={false}
+      />
+      <span aria-hidden="true" className="logo-gloss-glass">
+        <span className="logo-gloss-rim" />
+        <span className="logo-gloss-shine" />
+      </span>
+      <span aria-hidden="true" className="logo-gloss-drop" />
+    </span>
   );
 }

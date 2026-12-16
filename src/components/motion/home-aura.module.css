@@ -1,17 +1,19 @@
 /*
- * The soft, slowly drifting colour behind each chapter of the home page.
+ * The soft colour behind each chapter of the home page, with one blob of
+ * light drifting slowly through it.
  *
  * Cheap by design:
- * - The colour is plain CSS gradients, painted once. Only `transform` is
- *   animated, which the browser hands to the graphics chip.
- * - One animated layer per chapter, and it only runs while the chapter is on
- *   (or nearly on) screen: home-aura.tsx sets data-active. Off screen there is
- *   no animation at all, not even a paused one.
- * - No blur filter: the gradients are soft already.
- * - The top and bottom fade out (a still mask on the outer box), so a chapter's
- *   colour melts into the next instead of ending in a straight line.
+ * - The still colour is plain CSS gradients on this box, painted once with
+ *   the rest of the page. It does not get a layer of its own.
+ * - Only one small element per chapter moves (the blob), and only by
+ *   `transform`, which the browser hands to the graphics chip. It is sized
+ *   to part of the chapter, not the whole of it, so there is little to redraw.
+ * - It only drifts while the chapter is on (or nearly on) screen:
+ *   home-aura.tsx sets data-active. Off screen there is no animation at all.
+ * - No blur filter and no mask: every gradient fades to nothing well inside
+ *   the box, so a chapter's colour melts into the next one without a line.
  *
- * Reduced motion: the colour is there, it just does not move.
+ * Reduced motion: the colour is there, the blob just stays put.
  */
 .aura {
   position: absolute;
@@ -19,34 +21,37 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  contain: strict;
-  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-}
-
-.blobs {
-  position: absolute;
-  inset: -18% -14%;
   background: var(--aura);
 }
 
-.aura[data-active="true"] .blobs {
-  animation: aura-drift 26s ease-in-out infinite alternate;
+/* Centred on --x / --y, at most 56rem tall, never more than 70% of the chapter. */
+.blob {
+  position: absolute;
+  top: var(--y, 50%);
+  left: var(--x, 70%);
+  width: min(64%, 60rem);
+  height: min(70%, 56rem);
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, var(--blob), transparent);
 }
 
-.still[data-active="true"] .blobs {
+.aura[data-active="true"] .blob {
+  animation: blob-drift 22s ease-in-out infinite alternate;
+}
+
+.still[data-active="true"] .blob {
   animation: none;
 }
 
-@keyframes aura-drift {
+@keyframes blob-drift {
   0% {
-    transform: translate3d(-3%, 2%, 0) rotate(-3deg) scale(1);
+    transform: translate3d(-12%, 6%, 0) scale(0.92);
   }
   50% {
-    transform: translate3d(2%, -2.5%, 0) rotate(2deg) scale(1.06);
+    transform: translate3d(8%, -8%, 0) scale(1.06);
   }
   100% {
-    transform: translate3d(3.5%, 2.5%, 0) rotate(5deg) scale(0.98);
+    transform: translate3d(14%, 7%, 0) scale(0.97);
   }
 }
 
@@ -62,54 +67,69 @@
   background-size: 180px 180px;
 }
 
-/* Palettes. Each blob is an ellipse of one token colour that fades to nothing. */
+/*
+ * Palettes. Each still patch is an ellipse of one token colour that fades to
+ * nothing by 70% of its size; centres stay between 26% and 74% from the top
+ * so nothing reaches the top or bottom edge.
+ */
 .dawn {
   --aura:
-    radial-gradient(34% 40% at 78% 26%, color-mix(in oklab, var(--color-aqua) 85%, transparent), transparent 72%),
-    radial-gradient(30% 36% at 60% 70%, color-mix(in oklab, var(--color-bluebell) 50%, transparent), transparent 70%),
-    radial-gradient(36% 38% at 16% 78%, color-mix(in oklab, var(--color-butter) 95%, transparent), transparent 72%),
-    radial-gradient(22% 26% at 92% 82%, color-mix(in oklab, var(--color-caramel) 34%, transparent), transparent 70%);
+    radial-gradient(34% 34% at 80% 34%, color-mix(in oklab, var(--color-aqua) 80%, transparent), transparent 70%),
+    radial-gradient(36% 32% at 18% 70%, color-mix(in oklab, var(--color-butter) 95%, transparent), transparent 70%),
+    radial-gradient(24% 24% at 92% 72%, color-mix(in oklab, var(--color-caramel) 30%, transparent), transparent 70%);
+  --blob: color-mix(in oklab, var(--color-bluebell) 50%, transparent);
+  --x: 62%;
+  --y: 52%;
 }
 
 .mint {
   --aura:
-    radial-gradient(30% 34% at 22% 30%, color-mix(in oklab, var(--color-aqua) 70%, transparent), transparent 72%),
-    radial-gradient(28% 30% at 80% 58%, color-mix(in oklab, var(--color-bluebell) 46%, transparent), transparent 70%),
-    radial-gradient(26% 28% at 40% 86%, color-mix(in oklab, var(--color-butter) 85%, transparent), transparent 72%);
+    radial-gradient(30% 30% at 20% 32%, color-mix(in oklab, var(--color-aqua) 66%, transparent), transparent 70%),
+    radial-gradient(26% 26% at 44% 72%, color-mix(in oklab, var(--color-butter) 85%, transparent), transparent 70%);
+  --blob: color-mix(in oklab, var(--color-bluebell) 42%, transparent);
+  --x: 76%;
+  --y: 50%;
 }
 
 .lagoon {
   --aura:
-    radial-gradient(40% 44% at 24% 46%, color-mix(in oklab, var(--color-lagoon) 46%, transparent), transparent 72%),
-    radial-gradient(34% 40% at 76% 36%, color-mix(in oklab, var(--color-aqua) 90%, transparent), transparent 72%),
-    radial-gradient(30% 34% at 64% 78%, color-mix(in oklab, var(--color-bluebell) 60%, transparent), transparent 70%),
-    radial-gradient(26% 30% at 10% 84%, color-mix(in oklab, var(--color-butter) 90%, transparent), transparent 70%);
+    radial-gradient(40% 34% at 24% 48%, color-mix(in oklab, var(--color-lagoon) 40%, transparent), transparent 70%),
+    radial-gradient(28% 28% at 12% 72%, color-mix(in oklab, var(--color-butter) 85%, transparent), transparent 70%);
+  --blob: color-mix(in oklab, var(--color-aqua) 85%, transparent);
+  --x: 74%;
+  --y: 44%;
 }
 
 .butter {
   --aura:
-    radial-gradient(34% 38% at 80% 30%, color-mix(in oklab, var(--color-butter) 100%, transparent), transparent 72%),
-    radial-gradient(28% 32% at 20% 64%, color-mix(in oklab, var(--color-aqua) 72%, transparent), transparent 72%),
-    radial-gradient(22% 26% at 56% 86%, color-mix(in oklab, var(--color-caramel) 30%, transparent), transparent 70%);
+    radial-gradient(34% 32% at 80% 34%, var(--color-butter), transparent 70%),
+    radial-gradient(22% 24% at 56% 72%, color-mix(in oklab, var(--color-caramel) 28%, transparent), transparent 70%);
+  --blob: color-mix(in oklab, var(--color-aqua) 66%, transparent);
+  --x: 24%;
+  --y: 56%;
 }
 
 .bluebell {
   --aura:
-    radial-gradient(32% 36% at 16% 34%, color-mix(in oklab, var(--color-bluebell) 52%, transparent), transparent 72%),
-    radial-gradient(30% 34% at 84% 58%, color-mix(in oklab, var(--color-butter) 95%, transparent), transparent 72%),
-    radial-gradient(24% 28% at 50% 82%, color-mix(in oklab, var(--color-aqua) 70%, transparent), transparent 70%);
+    radial-gradient(32% 32% at 16% 36%, color-mix(in oklab, var(--color-bluebell) 46%, transparent), transparent 70%),
+    radial-gradient(24% 26% at 50% 72%, color-mix(in oklab, var(--color-aqua) 62%, transparent), transparent 70%);
+  --blob: color-mix(in oklab, var(--color-butter) 95%, transparent);
+  --x: 80%;
+  --y: 52%;
 }
 
 /* Inside the cream sheet: warm, and quieter so the cream stays cream. */
 .cream {
   --aura:
-    radial-gradient(30% 34% at 84% 22%, color-mix(in oklab, var(--color-caramel) 26%, transparent), transparent 72%),
-    radial-gradient(30% 32% at 12% 56%, color-mix(in oklab, var(--color-aqua) 44%, transparent), transparent 72%),
-    radial-gradient(26% 28% at 70% 84%, color-mix(in oklab, var(--color-bluebell) 30%, transparent), transparent 70%);
+    radial-gradient(30% 30% at 84% 30%, color-mix(in oklab, var(--color-caramel) 24%, transparent), transparent 70%),
+    radial-gradient(26% 26% at 70% 72%, color-mix(in oklab, var(--color-bluebell) 26%, transparent), transparent 70%);
+  --blob: color-mix(in oklab, var(--color-aqua) 40%, transparent);
+  --x: 18%;
+  --y: 50%;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aura[data-active="true"] .blobs {
+  .aura[data-active="true"] .blob {
     animation: none;
   }
 }
