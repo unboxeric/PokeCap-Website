@@ -15,7 +15,6 @@
  */
 import type { PostHog, PostHogConfig } from "posthog-js";
 import { publicEnv } from "@/lib/env";
-import { whenIdle } from "@/lib/observability/when-idle";
 import { cleanAnalyticsEvent } from "./clean-event";
 import { readConsent, subscribeToConsent } from "./consent";
 import { ANALYTICS_PROXY_PATH, resolvePosthogHosts } from "./posthog-hosts";
@@ -124,19 +123,14 @@ let started = false;
 export function startAnalytics() {
   if (started || typeof window === "undefined" || !publicEnv.posthogKey) return;
   started = true;
-  // A new answer from the banner is applied at once.
+  applyConsent();
   subscribeToConsent(applyConsent);
-  // A "yes" from an earlier visit waits until the page has finished loading:
-  // the library is not needed to show the page, so it must not slow it down.
-  if (readConsent() === "granted") whenIdle(applyConsent);
 }
 
 /** Sends one named event, if analytics is configured and the visitor said yes. Otherwise does nothing. */
 export function captureEvent(event: string, properties?: Record<string, unknown>) {
   if (typeof window === "undefined" || !publicEnv.posthogKey || readConsent() !== "granted") return;
   startAnalytics();
-  // The visitor did something worth counting before the page went idle: load PostHog now.
-  if (!loading) applyConsent();
   void loading?.then((posthog) => {
     if (posthog && readConsent() === "granted") posthog.capture(event, properties);
   });
