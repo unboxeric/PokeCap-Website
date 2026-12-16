@@ -19,14 +19,28 @@ export interface ErrorReportContext {
 
 export function reportError(error: unknown, context: ErrorReportContext = {}): void {
   if (!features.sentry) return;
-  import("@sentry/nextjs")
-    .then((Sentry) => {
-      Sentry.captureException(error, {
-        tags: {
-          ...(context.boundary ? { boundary: context.boundary } : {}),
-          ...(context.digest ? { digest: context.digest } : {}),
-        },
+  const tags = {
+    ...(context.boundary ? { boundary: context.boundary } : {}),
+    ...(context.digest ? { digest: context.digest } : {}),
+  };
+
+  if (typeof window === "undefined") {
+    // On the server Sentry was started by src/instrumentation.ts.
+    import("@sentry/nextjs")
+      .then((Sentry) => Sentry.captureException(error, { tags }))
+      .catch(() => {
+        // Sentry could not be loaded. Nothing more to do.
       });
+    return;
+  }
+
+  // In the browser Sentry starts only once the page is idle (see
+  // src/instrumentation-client.ts). An error screen may come first, so make
+  // sure it is running before reporting.
+  import("./sentry-client")
+    .then((sentry) => {
+      sentry.startSentryClient();
+      sentry.captureError(error, tags);
     })
     .catch(() => {
       // Sentry could not be loaded (offline, blocked). Nothing more to do.

@@ -14,6 +14,18 @@ const LETTERS = [
 
 const TILTS = [-3, 2, -1.5, 2.5, -2, 1.5, -2.5];
 
+/**
+ * The letter-by-letter pop, in CSS only. The parent sets one animation for
+ * all its letters, and each letter waits `--i` steps of 45ms before it plays.
+ * It starts as soon as the styles arrive, with no JavaScript, and is switched
+ * off for people who ask for reduced motion (the letters then simply show).
+ */
+const POP_IN = cn(
+  "[&_.puff-letter]:animate-letter-pop",
+  "[&_.puff-letter]:[animation-delay:calc(120ms_+_var(--i,0)_*_45ms)]",
+  "motion-reduce:[&_.puff-letter]:[animation:none]",
+);
+
 interface PuffTextProps {
   text: string;
   as?: ElementType;
@@ -25,6 +37,8 @@ interface PuffTextProps {
 /**
  * Puffy, outlined, multi-colour lettering in the style of the logo.
  * Screen readers get the plain string once; the styled letters are hidden from them.
+ * No hooks and no event handlers: it renders the same on the server and adds
+ * nothing to the page's JavaScript work.
  */
 export function PuffText({ text, as: Tag = "span", animate = false, className }: PuffTextProps) {
   const words = text.split(" ").filter(Boolean);
@@ -32,7 +46,7 @@ export function PuffText({ text, as: Tag = "span", animate = false, className }:
   const offsets = words.map((_, index) => words.slice(0, index).reduce((sum, word) => sum + [...word].length, 0));
 
   return (
-    <Tag className={cn("puff", className)}>
+    <Tag className={cn("puff", animate && POP_IN, className)}>
       <span className="visually-hidden">{text}</span>
       <span aria-hidden="true">
         {words.map((word, wordIndex) => (
@@ -46,10 +60,10 @@ export function PuffText({ text, as: Tag = "span", animate = false, className }:
                   "--puff-fill": colours.fill,
                   "--puff-stroke": colours.stroke,
                   "--letter-tilt": `${TILTS[index % TILTS.length]}deg`,
-                  animationDelay: animate ? `${120 + index * 45}ms` : undefined,
+                  ...(animate ? { "--i": index } : {}),
                 } as CSSProperties;
                 return (
-                  <span key={letterIndex} className={cn("puff-letter", animate && "animate-letter-pop")} style={style}>
+                  <span key={letterIndex} className="puff-letter" style={style}>
                     {letter}
                   </span>
                 );

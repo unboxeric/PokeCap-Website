@@ -162,6 +162,8 @@ describe("the Setup page's answers", () => {
     UPSTASH_REDIS_REST_TOKEN: "UPSTASHTOKENVALUE1234567890",
     NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: "phc_POSTHOGTOKENVALUE1234567890",
     NEXT_PUBLIC_SENTRY_DSN: "https://SENTRYKEYVALUE1234567890@o1.ingest.sentry.io/42",
+    RESEND_API_KEY: "re_RESENDKEYVALUE123",
+    NOTIFY_EMAIL: "owner@pokecap.ca",
   } as const;
   const ALL_NAMES = [...Object.keys(SECRETS), "SUPABASE_SERVICE_ROLE_KEY", "KV_REST_API_URL", "KV_REST_API_TOKEN", "NEXT_PUBLIC_POSTHOG_KEY"];
 
@@ -183,6 +185,7 @@ describe("the Setup page's answers", () => {
       ["sign-in", false],
       ["admins", false],
       ["rate-limit", false],
+      ["email-notices", false],
       ["analytics", false],
       ["errors", false],
     ]);

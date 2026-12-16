@@ -15,6 +15,7 @@
  */
 import type { PostHog, PostHogConfig } from "posthog-js";
 import { publicEnv } from "@/lib/env";
+import { whenIdle } from "@/lib/observability/when-idle";
 import { cleanAnalyticsEvent } from "./clean-event";
 import { readConsent, subscribeToConsent } from "./consent";
 import { ANALYTICS_PROXY_PATH, resolvePosthogHosts } from "./posthog-hosts";
@@ -91,6 +92,9 @@ function loadPosthog(token: string): Promise<PostHog | null> {
   return loading;
 }
 
+/** The answer PostHog was last told about, so it is never told twice (a second opt-in would count a second page view). */
+let applied: "granted" | "denied" | null = null;
+
 /** Brings PostHog in line with the visitor's current answer. Safe to call as often as needed. */
 function applyConsent() {
   const token = publicEnv.posthogKey;
@@ -101,7 +105,10 @@ function applyConsent() {
   void loadPosthog(token).then((posthog) => {
     if (!posthog) return;
     // Read the answer again: it may have changed while the library was loading.
-    if (readConsent() === "granted") {
+    const answer = readConsent() === "granted" ? "granted" : "denied";
+    if (answer === applied) return;
+    applied = answer;
+    if (answer === "granted") {
       // Starts capturing and sends the first page view. PostHog's own "$opt_in" event is not needed.
       posthog.opt_in_capturing({ captureEventName: false });
     } else {
@@ -117,14 +124,19 @@ let started = false;
 export function startAnalytics() {
   if (started || typeof window === "undefined" || !publicEnv.posthogKey) return;
   started = true;
-  applyConsent();
+  // A new answer from the banner is applied at once.
   subscribeToConsent(applyConsent);
+  // A "yes" from an earlier visit waits until the page has finished loading:
+  // the library is not needed to show the page, so it must not slow it down.
+  if (readConsent() === "granted") whenIdle(applyConsent);
 }
 
 /** Sends one named event, if analytics is configured and the visitor said yes. Otherwise does nothing. */
 export function captureEvent(event: string, properties?: Record<string, unknown>) {
   if (typeof window === "undefined" || !publicEnv.posthogKey || readConsent() !== "granted") return;
   startAnalytics();
+  // The visitor did something worth counting before the page went idle: load PostHog now.
+  if (!loading) applyConsent();
   void loading?.then((posthog) => {
     if (posthog && readConsent() === "granted") posthog.capture(event, properties);
   });
