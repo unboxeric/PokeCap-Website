@@ -16,9 +16,10 @@ import { SellForm } from "@/components/forms/sell-form";
 import { JsonLd } from "@/components/content/json-ld";
 import { BottleCap, type CapTone } from "@/components/home/bottle-cap";
 import { ActionSleeve } from "@/components/motion/action-sleeve";
-import { ActionDivider, binderClass, tileClass, wiggleClass } from "@/components/motion/action-sticker-art";
+import { ActionDivider, binderClass } from "@/components/motion/action-sticker-art";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
+import { glassClass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { cardExamples } from "@/data/card-examples";
 import { facts, joinWithOr } from "@/content/facts";
@@ -173,8 +174,9 @@ export default function SellPage() {
       <Breadcrumbs trail={[{ label: "Sell us your cards", path: "/sell" }]} className="mb-4 sm:mb-6" />
       {/* Tells search engines what this page offers: PokeCap buys cards in Ottawa. */}
       <JsonLd data={buyingServiceJsonLd(publicEnv.siteUrl)} />
-      <header className="grid grid-cols-1 items-center gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="min-w-0">
+      {/* The page's surfaces are Liquid Glass; each .glass-stage paints soft colour behind its group so the glass reads. */}
+      <header className="glass-stage grid grid-cols-1 items-center gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className={`min-w-0 p-5 sm:p-8 ${glassClass("panel")}`}>
           <PuffText as="h1" text="Sell your Pokémon cards in Ottawa" animate className="display-lg" />
           <p className="lede mt-5">
             Clearing out a binder, or parting with one special card? Tell us what you have. We take a look, reply by
@@ -199,10 +201,13 @@ export default function SellPage() {
           How selling to us works
         </h2>
         {/* role="list" keeps the list announced as a list in Safari once the default numbers are styled away. */}
-        <ol role="list" className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol
+          role="list"
+          className="glass-stage glass-stage-cool mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        >
           {steps.map((step, index) => (
-            <li key={step.title} className={`sticker relative flex flex-col p-5 pt-4 ${tileClass}`}>
-              <span className={`-ml-1 inline-flex ${wiggleClass}`}>
+            <li key={step.title} className={`flex flex-col p-5 pt-4 ${glassClass("tile")}`}>
+              <span className="glass-tile-badge -ml-1 inline-flex">
                 <BottleCap
                   tone={stepCaps[index % stepCaps.length]}
                   cocoa={stepCaps[index % stepCaps.length] === "caramel"}
@@ -229,12 +234,12 @@ export default function SellPage() {
           Pokémon cards, from one card to several boxes. Not sure whether yours counts? Send the request anyway and we
           will tell you.
         </p>
-        <ul className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="glass-stage glass-stage-warm mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {buying.map(({ Icon, title, body }) => (
-            <li key={title} className={`flex gap-3 ${tileClass}`}>
+            <li key={title} className={`flex gap-3 p-5 lg:flex-col ${glassClass("tile")} sticker-flat`}>
               <span
                 aria-hidden="true"
-                className={`grid size-12 shrink-0 place-items-center rounded-2xl border-[length:var(--outline-width)] border-pine bg-paper shadow-[var(--shadow-sticker-sm)] ${wiggleClass}`}
+                className="glass-tile-badge grid size-12 shrink-0 place-items-center rounded-2xl border-[length:var(--outline-width)] border-pine bg-paper shadow-[var(--shadow-sticker-sm)]"
               >
                 <Icon weight="duotone" className="size-7 text-teal-deep" />
               </span>
@@ -255,15 +260,12 @@ export default function SellPage() {
           We are based in {siteConfig.location.city}, {siteConfig.location.region}. There is no shop to visit, so we
           meet people face to face instead.
         </p>
-        <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <ul className="glass-stage mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
           {inPersonWays.map(({ Icon, title, body, href, label }) => (
-            <li
-              key={title}
-              className={`sticker sticker-flat flex flex-col items-start bg-foam p-5 sm:p-6 ${tileClass}`}
-            >
+            <li key={title} className={`flex flex-col items-start p-5 sm:p-6 ${glassClass("tile")}`}>
               <span
                 aria-hidden="true"
-                className={`grid size-14 place-items-center rounded-full border-[length:var(--outline-width)] border-pine bg-butter ${wiggleClass}`}
+                className="glass-tile-badge grid size-14 place-items-center rounded-full border-[length:var(--outline-width)] border-pine bg-butter"
               >
                 <Icon weight="duotone" className="size-8 text-ink" />
               </span>
@@ -286,12 +288,17 @@ export default function SellPage() {
 
       <ActionDivider tone="cocoa" className="mt-14" />
 
-      <div className="mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
+      <div className="glass-stage glass-stage-cool mt-12 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
         <section
           id="sell-form"
           aria-labelledby="sell-form-heading"
-          className={`sticker scroll-mt-28 py-5 pr-5 pl-12 sm:py-8 sm:pr-8 sm:pl-16 ${binderClass}`}
+          className={`scroll-mt-28 py-5 pr-5 pl-12 sm:py-8 sm:pr-8 sm:pl-16 ${glassClass("panel")}`}
         >
+          {/* The binder page's ring holes and margin line, drawn over the glass down the left edge. */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 left-0 w-10 rounded-l-[inherit] ${binderClass}`}
+          />
           {/* tabIndex -1: "Start your request" at the top of the page moves keyboard focus here. */}
           <h2 id="sell-form-heading" tabIndex={-1} className="display-md mb-5">
             Tell us about your cards
@@ -300,7 +307,7 @@ export default function SellPage() {
         </section>
 
         <aside aria-label="Tips and help" className="flex flex-col gap-8">
-          <section aria-labelledby="sell-facts-heading" className="sticker sticker-cocoa bg-cream p-6">
+          <section aria-labelledby="sell-facts-heading" className={`p-6 ${glassClass("panel")} sticker-cocoa`}>
             <h2 id="sell-facts-heading" className="display-sm">
               Good to know
             </h2>
@@ -314,7 +321,7 @@ export default function SellPage() {
             </dl>
           </section>
 
-          <section aria-labelledby="sell-photos-heading" className="sticker p-6">
+          <section aria-labelledby="sell-photos-heading" className={`p-6 ${glassClass("panel")}`}>
             <h2 id="sell-photos-heading" className="display-sm">
               Photos that help us
             </h2>
@@ -328,7 +335,7 @@ export default function SellPage() {
             </ul>
           </section>
 
-          <section aria-labelledby="sell-help-heading" className="sticker bg-foam p-6">
+          <section aria-labelledby="sell-help-heading" className={`p-6 ${glassClass("panel")}`}>
             <h2 id="sell-help-heading" className="display-sm">
               Before you start
             </h2>

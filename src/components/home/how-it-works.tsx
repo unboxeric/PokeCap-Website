@@ -1,6 +1,7 @@
-import { InView } from "@/components/motion/in-view";
-import { SpotlightCard } from "@/components/motion/spotlight-card";
+import { ScrollTilt } from "@/components/motion/home-scroll";
+import { HomeSheen } from "@/components/motion/home-sheen";
 import { StickyScenes, type Scene } from "@/components/motion/sticky-scenes";
+import { Glass } from "@/components/ui/glass";
 import { sellingSteps } from "@/content/about";
 import { cardExamples } from "@/data/card-examples";
 import { BottleCap, type CapTone } from "./bottle-cap";
@@ -22,6 +23,12 @@ const stageCards = cardExamples.slice(0, sellingSteps.length);
  * four steps are plain sticker panels in a grid: one column on phones, two
  * on tablets, four on desktop.
  *
+ * Each step is a pane of Liquid Glass over the colour drifting behind this
+ * chapter. It flies in from the side, tipped in 3D, and settles as it
+ * scrolls up the screen (ScrollTilt: transform only, never opacity, so the
+ * glass always sees the page behind it). A streak of light crosses each pane
+ * as it passes (HomeSheen). Under reduced motion they simply sit in place.
+ *
  * The steps are the short version kept in src/content/about.ts; the full
  * version, with the form, is on /sell. No prices or timings are promised.
  */
@@ -31,9 +38,18 @@ export function HowItWorks() {
     return {
       id: step.title,
       content: (
-        // "press" moves and scales only, like a sticker being pressed down.
-        <InView preset="press" delay={index * 0.07} className="group-data-[pinned=false]/scenes:h-full">
-          <SpotlightCard className="sticker flex h-full flex-col p-5 sm:p-6">
+        // Alternate steps come in from alternate sides, so the column reads as a hand being laid down.
+        <ScrollTilt
+          from={{
+            x: index % 2 === 0 ? 70 : -70,
+            y: 50,
+            rotateY: index % 2 === 0 ? -18 : 18,
+            rotate: index % 2 === 0 ? 3 : -3,
+          }}
+          className="group-data-[pinned=false]/scenes:h-full"
+        >
+          <Glass className="flex h-full flex-col overflow-clip p-5 sm:p-6">
+            <HomeSheen />
             <BottleCap tone={tone} cocoa={tone === "caramel"} className="w-14 -rotate-6">
               <span className="font-display text-[1.35rem] leading-none font-bold text-ink">{index + 1}</span>
             </BottleCap>
@@ -43,9 +59,9 @@ export function HowItWorks() {
               </span>
               {step.title}
             </h3>
-            <p className="mt-2 text-ink-soft">{step.body}</p>
-          </SpotlightCard>
-        </InView>
+            <p className="mt-2 text-ink">{step.body}</p>
+          </Glass>
+        </ScrollTilt>
       ),
     };
   });

@@ -13,8 +13,9 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { PuffText } from "@/components/brand/puff-text";
 import { ContactForm } from "@/components/forms/contact-form";
-import { ActionDivider, MailboxArt, foilClass, tileClass, wiggleClass } from "@/components/motion/action-sticker-art";
+import { ActionDivider, MailboxArt } from "@/components/motion/action-sticker-art";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { glassClass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { socialProfiles } from "@/content/facts";
 import { serverFeatures } from "@/lib/env.server";
@@ -84,8 +85,9 @@ export default function ContactPage() {
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       <Breadcrumbs trail={[{ label: "Contact", path: "/contact" }]} className="mb-4 sm:mb-6" />
-      <header className="grid grid-cols-1 items-center gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="min-w-0">
+      {/* The page's surfaces are Liquid Glass; each .glass-stage paints soft colour behind its group so the glass reads. */}
+      <header className="glass-stage grid grid-cols-1 items-center gap-x-10 gap-y-6 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className={`min-w-0 p-5 sm:p-8 ${glassClass("panel")}`}>
           <PuffText as="h1" text="Get in touch" animate className="display-lg" />
           <p className="lede mt-5">
             Ask us about selling your cards, buying from us, a show we are vending at or a meetup in{" "}
@@ -99,17 +101,17 @@ export default function ContactPage() {
         <h2 id="contact-shortcuts-heading" className="visually-hidden">
           Quicker ways to get what you need
         </h2>
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <ul className="glass-stage glass-stage-warm grid grid-cols-1 gap-4 md:grid-cols-3">
           {shortcuts.map(({ href, Icon, title, detail, badge }) => (
             <li key={href} className="flex">
               {/* The whole card is one link, so it is one big target and one stop for the Tab key. */}
               <Link
                 href={href}
-                className={`group sticker flex w-full items-center gap-4 bg-paper p-4 no-underline sm:p-5 ${tileClass} ${foilClass}`}
+                className={`group flex w-full items-center gap-4 p-4 no-underline sm:p-5 ${glassClass("tile")}`}
               >
                 <span
                   aria-hidden="true"
-                  className={`grid size-14 shrink-0 place-items-center rounded-full border-[length:var(--outline-width)] border-pine ${badge} ${wiggleClass}`}
+                  className={`grid size-14 shrink-0 place-items-center rounded-full border-[length:var(--outline-width)] border-pine ${badge} glass-tile-badge`}
                 >
                   <Icon weight="duotone" className="size-8 text-ink" />
                 </span>
@@ -130,8 +132,8 @@ export default function ContactPage() {
 
       <ActionDivider className="mt-12" />
 
-      <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
-        <section aria-labelledby="contact-form-heading" className="sticker p-5 sm:p-8">
+      <div className="glass-stage glass-stage-cool mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-10">
+        <section aria-labelledby="contact-form-heading" className={`p-5 sm:p-8 ${glassClass("panel")}`}>
           <h2 id="contact-form-heading" className="display-md mb-5">
             Send us a message
           </h2>
@@ -139,7 +141,7 @@ export default function ContactPage() {
         </section>
 
         <aside aria-label="Contact details and quick answers" className="flex flex-col gap-8">
-          <section aria-labelledby="contact-details-heading" className="sticker sticker-cocoa bg-cream p-6">
+          <section aria-labelledby="contact-details-heading" className={`p-6 ${glassClass("panel")} sticker-cocoa`}>
             <h2 id="contact-details-heading" className="display-sm">
               Contact details
             </h2>
@@ -204,7 +206,7 @@ export default function ContactPage() {
             </dl>
           </section>
 
-          <section aria-labelledby="contact-help-heading" className="sticker bg-foam p-6">
+          <section aria-labelledby="contact-help-heading" className={`p-6 ${glassClass("panel")}`}>
             <h2 id="contact-help-heading" className="display-sm">
               It might already be answered
             </h2>
