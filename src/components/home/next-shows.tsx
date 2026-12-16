@@ -1,6 +1,6 @@
 import { CalendarBlankIcon } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
-import { ScrollTilt } from "@/components/motion/home-scroll";
+import { InView } from "@/components/motion/in-view";
 import { TextEffect } from "@/components/motion/text-effect";
 import { EventCard } from "@/components/schedule/event-card";
 import { ButtonLink } from "@/components/ui/button";
@@ -26,10 +26,8 @@ interface NextShowsProps {
  * with a link to the whole schedule. With nothing on the schedule it says so
  * plainly instead.
  *
- * The cards are dealt onto the table as they scroll up the screen: each
- * starts tipped back and turned, and settles flat (ScrollTilt). They are
- * moved into place, never faded: glass cannot see the page behind it while
- * it is partly transparent.
+ * The cards are moved into place, never faded: glass cannot see the page
+ * behind it while it is partly transparent.
  */
 export function NextShows({ events, today }: NextShowsProps) {
   const shown = events.slice(0, MAX_SHOWS);
@@ -49,13 +47,9 @@ export function NextShows({ events, today }: NextShowsProps) {
           {/* The gaps leave room for the bottle caps and bubbles that peek out round each card. */}
           <ul role="list" className={cn("mt-12 grid grid-cols-1 items-start gap-x-8 gap-y-11", layouts[shown.length])}>
             {shown.map((event, index) => (
-              <ScrollTilt
-                as="li"
-                key={event.id}
-                from={{ y: 80 + index * 30, rotateX: 22, rotate: index % 2 === 0 ? -4 : 4, scale: -0.06 }}
-              >
+              <InView as="li" key={event.id} preset="press" delay={index * 0.09}>
                 <EventCard event={event} today={today} compact backdrop={index} headingLevel={3} />
-              </ScrollTilt>
+              </InView>
             ))}
           </ul>
         </>

@@ -1,10 +1,7 @@
-import { MapPinIcon } from "@phosphor-icons/react/dist/ssr";
-import { ScrollTilt } from "@/components/motion/home-scroll";
 import { MediaImage } from "@/components/motion/media-image";
 import { creditLine } from "@/components/motion/media-source";
 import { Parallax } from "@/components/motion/parallax";
 import { ButtonLink } from "@/components/ui/button";
-import { Glass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { photos, type Photo } from "@/data/media";
 
@@ -23,9 +20,7 @@ function pickPhotos(): [Photo, Photo] | null {
 /**
  * "Local, and in person": two scenery photos layered like stickers on a
  * page, each drifting at its own speed as you scroll (the big one also eases
- * out of a slight zoom), beside a few words about meeting PokeCap. The big
- * photo swings in from a slight 3D angle as it comes up the screen, and a
- * small Liquid Glass tag sits on its corner.
+ * out of a slight zoom), beside a few words about meeting PokeCap.
  *
  * The photos are scenery from src/data/media.ts, credited underneath. The
  * words never say they show PokeCap, its table or its events. Under reduced
@@ -43,26 +38,16 @@ export function NatureBand() {
         <figure className="relative">
           {/* Room under the big photo for the small one to hang over its corner. */}
           <div className="relative pr-[12%] pb-[22%] sm:pb-[16%]">
-            <ScrollTilt from={{ y: 60, rotateY: 16, rotate: -2 }}>
-              <div className="sticker relative aspect-[4/3] overflow-clip">
-                <Parallax cover shift={56} zoom={0.12}>
-                  <MediaImage
-                    photo={big}
-                    fill
-                    decorative
-                    sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 88vw"
-                  />
-                </Parallax>
-              </div>
-              {/* The words are said in full beside the photos; this tag repeats them, so screen readers skip it. */}
-              <Glass
-                aria-hidden="true"
-                className="absolute top-4 left-4 flex items-center gap-2 rounded-full py-1.5 pr-4 pl-2 font-display text-[0.95rem] font-semibold shadow-sticker-sm [--glass-tint:rgb(255_255_255/0.8)] sm:top-6 sm:left-6"
-              >
-                <MapPinIcon weight="fill" className="size-5 text-teal-deep" />
-                In person, around {siteConfig.inPerson.meetupArea}
-              </Glass>
-            </ScrollTilt>
+            <div className="sticker relative aspect-[4/3] overflow-clip">
+              <Parallax cover shift={56} zoom={0.12}>
+                <MediaImage
+                  photo={big}
+                  fill
+                  decorative
+                  sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 88vw"
+                />
+              </Parallax>
+            </div>
 
             {/* Drifts the other way, so the two photos seem to sit at different depths. */}
             <Parallax shift={-36} className="absolute right-0 bottom-0 w-[42%]">

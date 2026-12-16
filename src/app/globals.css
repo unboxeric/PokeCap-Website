@@ -306,13 +306,13 @@
       linear-gradient(
         100deg,
         transparent 0 42%,
-        color-mix(in oklab, currentColor 72%, var(--color-aqua)) 50%,
+        color-mix(in oklab, currentColor 82%, var(--color-aqua)) 50%,
         transparent 58% 100%
       ),
       linear-gradient(
         180deg,
         color-mix(in oklab, currentColor 80%, var(--color-lagoon)) 0 40%,
-        color-mix(in oklab, currentColor 70%, var(--color-aqua)) 44%,
+        color-mix(in oklab, currentColor 84%, var(--color-aqua)) 44%,
         currentColor 52% 100%
       );
     background-size:

@@ -26,18 +26,6 @@
   animation-delay: var(--deal-delay);
 }
 
-/*
- * Fans the hand wider as the page scrolls away (--spread goes from 0 to 1, set
- * by HeroDepth on a parent). Its own layer, so it never fights the dealing
- * animation on .slot or the hover lift on .lift. Under reduced motion
- * --spread stays 0.
- */
-.spread {
-  transform-origin: 50% 130%;
-  transform: translateX(calc(var(--fan-offset, 0) * var(--spread, 0) * 14%))
-    rotate(calc(var(--fan-offset, 0) * var(--spread, 0) * 5deg));
-}
-
 /* Moves a card without touching the dealing animation on .slot. */
 .lift {
   border-radius: var(--radius-card);
