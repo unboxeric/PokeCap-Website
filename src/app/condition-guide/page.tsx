@@ -12,6 +12,7 @@ import { WornCard } from "@/components/content/worn-card";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ButtonLink } from "@/components/ui/button";
 import { Chip, type ChipTone } from "@/components/ui/chip";
+import { glassClass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import {
   checkSteps,
@@ -126,7 +127,7 @@ function GradeDetail({ grade }: { grade: ConditionDetail }) {
       <article
         id={anchor}
         aria-labelledby={`${anchor}-heading`}
-        className="sticker grid scroll-mt-28 grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-4 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-6 sm:gap-y-2 sm:p-6"
+        className="glass glass-panel sticker grid scroll-mt-28 grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 p-4 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-6 sm:gap-y-2 sm:p-6"
       >
         <WornCard name={grade.label} wear={grade.wear} className="self-start sm:row-span-2" />
         <h3
@@ -234,7 +235,7 @@ export default function ConditionGuidePage() {
             ))}
           </ol>
         </div>
-        <div className="sticker sticker-flat prose-measure bg-foam p-5">
+        <div className={`prose-measure p-5 ${glassClass("panel")} sticker-flat`}>
           <h3 className="display-sm">Three things that make it easier</h3>
           <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 marker:text-teal-deep">
             {checkTips.map((tip) => (
@@ -251,7 +252,7 @@ export default function ConditionGuidePage() {
           A grade describes wear: what handling, play and storage have done to the card since it left the pack. For each
           grade, here is what you would find in the four places you have just checked.
         </p>
-        <ol role="list" className="mt-2 flex flex-col gap-6">
+        <ol role="list" className="glass-stage mt-2 flex flex-col gap-6">
           {conditionDetails.map((grade) => (
             <GradeDetail key={grade.code} grade={grade} />
           ))}

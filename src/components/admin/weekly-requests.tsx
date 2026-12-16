@@ -27,7 +27,7 @@ export function WeeklyRequests({ weeks, headingId }: { weeks: readonly WeekPoint
   const latestSide = sideOfAverage(summary.latest, summary.average);
 
   return (
-    <section aria-labelledby={headingId} className="rounded-[1.125rem] border-2 border-pine/25 bg-paper p-4 sm:p-5">
+    <section aria-labelledby={headingId} className="glass glass-panel rounded-[1.125rem] border-2 border-pine/25 p-4 text-ink sm:p-5">
       <h2 id={headingId} className="font-display text-[1.12rem] leading-tight font-semibold">
         Sell requests received per week
       </h2>

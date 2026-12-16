@@ -15,7 +15,7 @@ interface FormSectionProps {
 
 /**
  * A titled panel: one group of fields in a form, or one block of facts on a
- * detail page. Calmer than the public site's stickers (no offset shadow).
+ * detail page. A calm Liquid Glass panel: no offset shadow, a thinner outline.
  */
 export function FormSection({
   title,
@@ -31,7 +31,7 @@ export function FormSection({
     <section
       aria-labelledby={headingId}
       className={cn(
-        "rounded-[1.125rem] border-2 bg-paper p-4 sm:p-5",
+        "glass glass-panel rounded-[1.125rem] border-2 p-4 text-ink sm:p-5",
         tone === "danger" ? "border-berry/60" : "border-pine/25",
         className,
       )}

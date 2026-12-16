@@ -3,7 +3,8 @@ import { ArrowRightIcon, CalendarBlankIcon, CheckCircleIcon } from "@phosphor-ic
 import { ContentPage, ContentSection, type RelatedLink } from "@/components/content/content-page";
 import { RichLine } from "@/components/content/prose";
 import { SellPanel } from "@/components/guides/guide-page";
-import { ActionDivider, ShowTableArt, tileClass } from "@/components/motion/action-sticker-art";
+import { ActionDivider, ShowTableArt } from "@/components/motion/action-sticker-art";
+import { glassClass } from "@/components/ui/glass";
 import { EventCard } from "@/components/schedule/event-card";
 import { NextShowCountdown } from "@/components/schedule/next-show-countdown";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
@@ -87,7 +88,7 @@ export default async function BuyPage() {
             <p className="prose-measure text-ink-soft">{showsNote}</p>
           </>
         ) : (
-          <p className="sticker sticker-flat prose-measure flex gap-3 bg-foam p-5">
+          <p className={`prose-measure flex gap-3 p-5 ${glassClass("panel")} sticker-flat`}>
             <CalendarBlankIcon aria-hidden="true" weight="duotone" className="mt-0.5 size-6 shrink-0 text-teal-deep" />
             <span>
               <RichLine line={showsEmpty} />
@@ -113,12 +114,9 @@ export default async function BuyPage() {
 
       <ContentSection id={otherSection.id} title={otherSection.title} measure={false} className="max-w-4xl">
         <p className="prose-measure">{otherPlacesIntro}</p>
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ul className="glass-stage glass-stage-warm grid grid-cols-1 gap-4 sm:grid-cols-2">
           {placeKinds.map((kind) => (
-            <li
-              key={kind.id}
-              className={`sticker sticker-flat flex flex-col gap-2 p-5 sm:last:odd:col-span-2 ${tileClass}`}
-            >
+            <li key={kind.id} className={`flex flex-col gap-2 p-5 sm:last:odd:col-span-2 ${glassClass("tile")}`}>
               <h3 className="display-sm">{kind.title}</h3>
               <p>{kind.body}</p>
               <p className="text-ink-soft">

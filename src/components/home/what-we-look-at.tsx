@@ -1,5 +1,6 @@
 import { CardArt } from "@/components/cards/card-art";
 import { CardFlip } from "@/components/motion/card-flip";
+import { ScrollSpin, ScrollTilt } from "@/components/motion/home-scroll";
 import { ButtonLink } from "@/components/ui/button";
 import { checkSteps, type CheckArea } from "@/content/condition-guide";
 import { BottleCap } from "./bottle-cap";
@@ -44,6 +45,10 @@ function CardBack() {
  * "What we look at": a card the visitor can turn over to see the four places
  * wear shows up, with a link to the full condition guide. The same four are
  * named in the paragraph, so nothing depends on turning the card.
+ *
+ * As the section scrolls past, the bottle cap behind the card turns and the
+ * card swings in from a slight angle (transform only; still under reduced
+ * motion).
  */
 export function WhatWeLookAt() {
   return (
@@ -70,12 +75,10 @@ export function WhatWeLookAt() {
 
         <div className="relative mx-auto w-full max-w-[26rem] py-6">
           {/* A bottle cap behind the card. Decoration only. */}
-          <BottleCap
-            tone="bluebell"
-            fine
-            className="absolute top-[42%] left-1/2 w-[92%] -translate-x-1/2 -translate-y-1/2"
-          />
-          <div className="relative">
+          <ScrollSpin turn={120} className="absolute top-[42%] left-1/2 w-[92%] -translate-x-1/2 -translate-y-1/2">
+            <BottleCap tone="bluebell" fine className="w-full" />
+          </ScrollSpin>
+          <ScrollTilt from={{ y: 70, rotate: 8, rotateY: -24 }} className="relative">
             <CardFlip
               label="A card you can turn over"
               frontDescription="Showing the front of the card."
@@ -93,7 +96,7 @@ export function WhatWeLookAt() {
               }
               back={<CardBack />}
             />
-          </div>
+          </ScrollTilt>
         </div>
       </div>
     </section>

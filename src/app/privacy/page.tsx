@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { glassClass } from "@/components/ui/glass";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr";
 import { CapBadge } from "@/components/motion/cap-badge";
 import { pageMetadata } from "@/lib/seo/page-metadata";
@@ -61,9 +62,9 @@ export default function PrivacyPage() {
           We use a small number of well-known services to run the site. Each one only receives what it needs for its
           job, and each has its own privacy policy.
         </p>
-        <ul className="mt-2 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ul className="glass-stage glass-stage-cool mt-2 grid grid-cols-1 gap-4 md:grid-cols-2">
           {dataProcessors.map((processor) => (
-            <li key={processor.name} className="sticker sticker-flat flex flex-col p-5">
+            <li key={processor.name} className={`flex flex-col p-5 ${glassClass("panel")} sticker-flat`}>
               <h3 className="display-sm">{processor.name}</h3>
               <dl className="mt-3 flex flex-1 flex-col gap-3 text-[0.98rem]">
                 <div>

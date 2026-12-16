@@ -22,8 +22,9 @@ export function StatTile({ label, value, note, icon: TileIcon, href, highlight =
     <Link
       href={href}
       className={cn(
-        "group flex h-full flex-col rounded-[1.125rem] border-2 border-pine p-4 no-underline shadow-sticker-sm transition-transform duration-150 hover:-translate-y-0.5",
-        highlight ? "bg-butter" : "bg-paper",
+        "glass glass-tile group flex h-full flex-col rounded-[1.125rem] border-2 border-pine p-4 text-ink no-underline shadow-sticker-sm",
+        // Waiting work gets a butter-tinted pane; the words say so too.
+        highlight && "[--glass-tint:color-mix(in_oklab,var(--color-butter)_80%,transparent)]",
       )}
     >
       <span className="flex items-start justify-between gap-3">

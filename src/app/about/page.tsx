@@ -24,6 +24,7 @@ import {
 } from "@/content/about";
 import { allCardExamples } from "@/data/card-examples";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { glassClass } from "@/components/ui/glass";
 import { cn } from "@/lib/utils";
 import { AboutCredits } from "./_parts/about-credits";
 import { AboutFacts } from "./_parts/about-facts";
@@ -52,8 +53,8 @@ const related: readonly RelatedLink[] = [
 const CardShowcase = dynamic(() => import("@/components/motion/card-showcase").then((mod) => mod.CardShowcase));
 
 const activityStyle: Record<AboutActivity["id"], { Icon: Icon; tone: ButtonTone; surface: string; tilt: string }> = {
-  buying: { Icon: HandCoinsIcon, tone: "caramel", surface: "sticker-cocoa bg-cream", tilt: "md:-rotate-1" },
-  vending: { Icon: StorefrontIcon, tone: "lagoon", surface: "bg-foam", tilt: "md:rotate-1 md:mt-6" },
+  buying: { Icon: HandCoinsIcon, tone: "caramel", surface: "sticker-cocoa", tilt: "md:-rotate-1" },
+  vending: { Icon: StorefrontIcon, tone: "lagoon", surface: "", tilt: "md:rotate-1 md:mt-6" },
 };
 
 const promiseIcons: Record<AboutPromise["id"], Icon> = {
@@ -74,11 +75,14 @@ export default function AboutPage() {
 
       <div className="shell flex flex-col gap-16 pt-14 sm:gap-20 sm:pt-20">
         <ContentSection id="what-we-do" title="What we do" measure={false}>
-          <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+          <ul className="glass-stage glass-stage-warm grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
             {aboutActivities.map((activity) => {
               const { Icon: ActivityIcon, tone, surface, tilt } = activityStyle[activity.id];
               return (
-                <li key={activity.id} className={cn("sticker flex flex-col items-start p-6 sm:p-7", surface, tilt)}>
+                <li
+                  key={activity.id}
+                  className={cn("flex flex-col items-start p-6 sm:p-7", glassClass("panel"), surface, tilt)}
+                >
                   <ActivityIcon aria-hidden="true" weight="duotone" className="size-11 text-teal-deep" />
                   <h3 className="display-sm mt-3">{activity.title}</h3>
                   <p className="mt-2 mb-6 text-ink-soft">{activity.body}</p>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { ArrowSquareOutIcon, FlaskIcon } from "@phosphor-icons/react/dist/ssr";
 import { capClass } from "@/components/ui/button";
+import { glassClass } from "@/components/ui/glass";
 import { AdminNav, AdminNavStatic } from "./admin-nav";
 
 interface AdminShellProps {
@@ -30,8 +31,9 @@ export function AdminShell({ preview, signOut, children }: AdminShellProps) {
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
-        <div className="lg:sticky lg:top-24 lg:self-start">
+      {/* Calm Liquid Glass panels over a soft wash of colour, like the public site. */}
+      <div className="glass-stage glass-stage-cool grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+        <div className={`p-4 lg:sticky lg:top-24 lg:self-start ${glassClass("panel")} sticker-flat`}>
           <p className="font-display text-[1.15rem] leading-tight font-semibold">PokeCap admin</p>
           <nav aria-label="Admin" className="mt-3">
             {/* The current section is only known once the address is; until then the same links show unmarked. */}
