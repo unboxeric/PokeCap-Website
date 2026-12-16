@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, DynaPuff } from "next/font/google";
 import { siteConfig } from "@/config/site";
@@ -74,6 +75,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteFooter />
           <InteractiveBackground />
         </AppProviders>
+        {/* Vercel Web Analytics: page-view counts without cookies or personal data (see the privacy page). */}
+        <Analytics />
       </body>
     </html>
   );

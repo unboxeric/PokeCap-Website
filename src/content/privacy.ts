@@ -63,6 +63,13 @@ export const dataProcessors: readonly DataProcessor[] = [
     policyUrl: "https://posthog.com/privacy",
   },
   {
+    name: "Vercel Web Analytics",
+    role: "Visit counts: how many people view each page, so we know what is useful.",
+    receives:
+      "The address of the page you view, the page you came from, your country, and the kind of browser, operating system and device. It uses no cookies and does not identify you: visits are counted with a short-lived value that changes every day. It never receives what you type into a form.",
+    policyUrl: "https://vercel.com/legal/privacy-policy",
+  },
+  {
     name: "Resend",
     role: `Sends us an email to say a form has arrived. This is only switched on if ${facts.name} turns it on; until then nothing is sent to Resend.`,
     receives:
