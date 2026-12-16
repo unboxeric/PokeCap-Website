@@ -23,7 +23,7 @@ test.describe("header Instagram link", () => {
   });
 
   test("clicking it opens a new tab that cannot reach back into PokeCap", async ({ page, context }) => {
-    // Narrow phones keep the button in the menu instead of the bar, so this runs at a desktop width.
+    // Below 640px wide the header hides the button (the footer links to Instagram instead), so click it at desktop width.
     await page.setViewportSize({ width: 1280, height: 800 });
     await context.route(`${new URL(INSTAGRAM).origin}/**`, (route) =>
       route.fulfill({ status: 200, contentType: "text/html", body: "<title>Instagram stand-in</title>" }),

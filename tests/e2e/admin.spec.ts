@@ -1,5 +1,14 @@
 import type { Locator, Page } from "@playwright/test";
-import { SAMPLE, axeViolations, expect, expectFieldError, gotoAdmin, sidewaysOverflow, test } from "./support/fixtures";
+import {
+  SAMPLE,
+  axeViolations,
+  expect,
+  expectFieldError,
+  gotoAdmin,
+  sidewaysOverflow,
+  test,
+  waitForSettledView,
+} from "./support/fixtures";
 
 /**
  * The owner's admin area, in the local preview (ADMIN_DEMO_PREVIEW=1, no
@@ -70,7 +79,7 @@ for (const path of ADMIN_PAGES) {
       await gotoAdmin(page, path);
       await waitForAdminData(page);
       // Let entrance animations finish so axe measures the final colours.
-      await page.waitForTimeout(800);
+      await waitForSettledView(page);
       expect(await axeViolations(page)).toEqual([]);
     });
 

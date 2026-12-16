@@ -1,4 +1,4 @@
-import { axeViolations, expect, sidewaysOverflow, test } from "./support/fixtures";
+import { axeViolations, expect, sidewaysOverflow, test, waitForSettledView } from "./support/fixtures";
 
 /**
  * /sign-in without Clerk keys (demo mode): a calm notice instead of a form,
@@ -32,13 +32,15 @@ test.describe("sign-in in demo mode", () => {
 
   test("has no automatic accessibility failures", async ({ page }) => {
     await page.goto("/sign-in");
-    await page.waitForTimeout(800);
+    // Let entrance animations finish so axe measures the final colours.
+    await waitForSettledView(page);
     expect(await axeViolations(page)).toEqual([]);
   });
 
   test("does not scroll sideways on a 320px wide phone", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/sign-in");
+    await waitForSettledView(page);
     expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
   });
 
