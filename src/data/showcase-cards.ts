@@ -23,7 +23,7 @@ export const showcaseCards: CardArtData[] = [
     category: "singles",
     element: "psychic",
     setName: "Nintendo Black Star Promos",
-    cardNumber: "21",
+    cardNumber: "021",
     photo: "/cards/jirachi-promo-nintendo.webp",
   },
   {

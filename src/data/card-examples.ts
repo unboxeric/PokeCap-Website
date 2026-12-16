@@ -131,7 +131,8 @@ export const moreCardExamples: readonly CardExample[] = [
     name: "Latias ex",
     setName: "Paradise Dragona",
     number: "019/064",
-    year: 2025,
+    // The Traditional Chinese print (set code sv7a F) is marked (c)2024.
+    year: 2024,
     src: "/cards/latias-ex-chinese-paradise-dragona.webp",
     width: 600,
     height: 825,
