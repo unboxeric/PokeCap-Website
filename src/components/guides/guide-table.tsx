@@ -1,3 +1,4 @@
+import { glassClass } from "@/components/ui/glass";
 import { cn } from "@/lib/utils";
 
 /**
@@ -25,7 +26,7 @@ export interface GuideTableData {
 
 export function GuideTable({ table, className }: { table: GuideTableData; className?: string }) {
   return (
-    <div className={cn("sticker sticker-flat overflow-hidden", className)}>
+    <div className={cn("overflow-hidden", glassClass("panel"), className)}>
       <table role="table" className="block w-full border-collapse text-left sm:table sm:text-[0.95rem]">
         <caption className="block px-4 pt-4 pb-2 text-left font-bold sm:table-caption">{table.caption}</caption>
         {/* On a phone the column headings are repeated inside each row, so this row is kept for screen readers only. */}
@@ -36,7 +37,7 @@ export function GuideTable({ table, className }: { table: GuideTableData; classN
                 key={column}
                 role="columnheader"
                 scope="col"
-                className="border-b-2 border-pine/25 bg-foam px-4 py-2.5 align-bottom"
+                className="border-b-2 border-pine/25 bg-white/55 px-4 py-2.5 align-bottom"
               >
                 {column}
               </th>

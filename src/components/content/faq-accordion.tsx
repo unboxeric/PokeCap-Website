@@ -4,6 +4,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Accordion } from "radix-ui";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { glassClass } from "@/components/ui/glass";
+import { cn } from "@/lib/utils";
 import styles from "./faq-accordion.module.css";
 
 export interface FaqAccordionItem {
@@ -21,6 +23,9 @@ export interface FaqAccordionGroup {
   icon?: ReactNode;
   items: readonly FaqAccordionItem[];
 }
+
+/** A different wash of colour behind each group's glass panel, so the groups read apart. */
+const STAGES = ["glass-stage", "glass-stage glass-stage-cool", "glass-stage glass-stage-warm"] as const;
 
 /** Without JavaScript the questions cannot be opened, so show every answer and drop the "open all" button. */
 const NO_SCRIPT_CSS =
@@ -78,12 +83,12 @@ export function FaqAccordion({ groups }: { groups: readonly FaqAccordionGroup[] 
         <style>{NO_SCRIPT_CSS}</style>
       </noscript>
       <p data-faq-toggle-all className="-mb-6 flex justify-start">
-        <Button tone="paper" size="sm" onClick={() => setOpen(allOpen ? [] : allIds)}>
+        <Button tone="paper" size="sm" className="cap-glass" onClick={() => setOpen(allOpen ? [] : allIds)}>
           {allOpen ? "Close all answers" : "Open all answers"}
         </Button>
       </p>
 
-      {groups.map((group) => {
+      {groups.map((group, groupIndex) => {
         const groupIds = group.items.map((item) => item.id);
         return (
           <section
@@ -96,40 +101,42 @@ export function FaqAccordion({ groups }: { groups: readonly FaqAccordionGroup[] 
               {group.icon}
               {group.title}
             </h2>
-            <Accordion.Root
-              type="multiple"
-              value={open.filter((id) => groupIds.includes(id))}
-              // Keep the other groups' open questions as they are; replace only this group's.
-              onValueChange={(next) =>
-                setOpen((current) => [...current.filter((id) => !groupIds.includes(id)), ...next])
-              }
-              className="sticker mt-5 divide-y-2 divide-pine/20 overflow-hidden"
-            >
-              {group.items.map((item) => (
-                <Accordion.Item key={item.id} value={item.id} id={item.id} className="scroll-mt-28">
-                  <Accordion.Header asChild>
-                    <h3 className="font-sans text-[1.06rem] leading-snug font-bold tracking-normal">
-                      <Accordion.Trigger className="group flex min-h-14 w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors hover:bg-foam focus-visible:-outline-offset-4 data-[state=open]:bg-foam">
-                        {item.question}
-                        <CaretDownIcon
-                          size={20}
-                          weight="bold"
-                          aria-hidden="true"
-                          className="shrink-0 text-teal-deep transition-transform duration-200 group-data-[state=open]:rotate-180"
-                        />
-                      </Accordion.Trigger>
-                    </h3>
-                  </Accordion.Header>
-                  <Accordion.Content forceMount className={styles.answer}>
-                    <div data-faq-answer className={styles.reveal}>
-                      <div className={styles.clip}>
-                        <div className="px-5 pt-3 pb-5">{item.answer}</div>
+            <div className={cn("mt-5", STAGES[groupIndex % STAGES.length])}>
+              <Accordion.Root
+                type="multiple"
+                value={open.filter((id) => groupIds.includes(id))}
+                // Keep the other groups' open questions as they are; replace only this group's.
+                onValueChange={(next) =>
+                  setOpen((current) => [...current.filter((id) => !groupIds.includes(id)), ...next])
+                }
+                className={cn("divide-y-2 divide-pine/20 overflow-hidden", glassClass("panel"))}
+              >
+                {group.items.map((item) => (
+                  <Accordion.Item key={item.id} value={item.id} id={item.id} className="faq-row scroll-mt-28">
+                    <Accordion.Header asChild>
+                      <h3 className="font-sans text-[1.06rem] leading-snug font-bold tracking-normal">
+                        <Accordion.Trigger className="group flex min-h-14 w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors hover:bg-white/50 focus-visible:-outline-offset-4">
+                          {item.question}
+                          <CaretDownIcon
+                            size={20}
+                            weight="bold"
+                            aria-hidden="true"
+                            className="shrink-0 text-teal-deep transition-transform duration-200 group-data-[state=open]:rotate-180"
+                          />
+                        </Accordion.Trigger>
+                      </h3>
+                    </Accordion.Header>
+                    <Accordion.Content forceMount className={styles.answer}>
+                      <div data-faq-answer className={styles.reveal}>
+                        <div className={styles.clip}>
+                          <div className="px-5 pt-3 pb-5">{item.answer}</div>
+                        </div>
                       </div>
-                    </div>
-                  </Accordion.Content>
-                </Accordion.Item>
-              ))}
-            </Accordion.Root>
+                    </Accordion.Content>
+                  </Accordion.Item>
+                ))}
+              </Accordion.Root>
+            </div>
           </section>
         );
       })}

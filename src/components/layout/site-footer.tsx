@@ -3,6 +3,7 @@ import { cacheLife } from "next/cache";
 import { siteConfig } from "@/config/site";
 import { ArrowUpIcon } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "@/components/brand/logo";
+import { Glass } from "@/components/ui/glass";
 
 const socialLabels: Record<keyof typeof siteConfig.social, string> = {
   instagram: "Instagram",
@@ -10,6 +11,12 @@ const socialLabels: Record<keyof typeof siteConfig.social, string> = {
   youtube: "YouTube",
   whatnot: "Whatnot",
 };
+
+/**
+ * The footer panels are a little clearer than other frosted glass, so the glows show.
+ * Over the darkest spot (the bare ink band) this tint still keeps ink text above 6:1.
+ */
+const footerTint = "[--glass-tint:rgb(255_255_255/0.72)]";
 
 /** Cached so the static shell does not depend on the clock; refreshes daily. */
 async function copyrightYear() {
@@ -21,8 +28,11 @@ async function copyrightYear() {
 /**
  * Site footer. Its top edge is cut like the crimp of a sealed booster pack,
  * and its background carries a faint card-back pattern of little bottle caps
- * (`.card-back-pattern` in globals.css). A fan of three card backs peeks over
- * the top on wide screens; all of that art is decoration only.
+ * (`.card-back-pattern` in globals.css) and a few soft glows of colour
+ * (`.footer-glow`). The brand blurb and the link groups sit on two frosted
+ * Liquid Glass panels over those glows, so their text is ink, not white.
+ * A fan of three card backs peeks over the top on wide screens; all of that
+ * art is decoration only.
  */
 export async function SiteFooter() {
   const year = await copyrightYear();
@@ -37,56 +47,64 @@ export async function SiteFooter() {
         <FooterCardFan />
       </div>
       <footer className="crimp-top card-back-pattern relative bg-ink text-paper">
-        <div className="shell relative grid gap-10 pt-12 pb-10 md:grid-cols-[1.3fr_2fr]">
-          <div className="max-w-sm">
-            <Logo width={170} />
-            <p className="mt-4 text-[1.02rem] leading-relaxed text-white/85">{siteConfig.description}</p>
-            <p className="mt-4">
-              <a className="link decoration-aqua hover:decoration-white" href={`mailto:${siteConfig.contact.email}`}>
-                {siteConfig.contact.email}
-              </a>
-            </p>
-            {socials.length > 0 ? (
-              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                {socials.map((key) => (
-                  <li key={key}>
-                    <a
-                      className="link decoration-aqua hover:decoration-white"
-                      href={siteConfig.social[key]}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      {socialLabels[key]}
-                      <span className="visually-hidden"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-
-          <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
-            {siteConfig.nav.footer.map((group) => (
-              <nav key={group.heading} aria-label={group.heading}>
-                <h2 className="font-display text-lg font-semibold text-aqua">{group.heading}</h2>
-                <ul className="mt-3 flex flex-col gap-0 sm:gap-2">
-                  {group.links.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="footer-link inline-flex min-h-11 items-center text-white/90 underline-offset-4 hover:text-white hover:underline sm:min-h-0 sm:py-0.5"
+        <div className="relative">
+          {/* Soft colour for the glass panels to show, kept above the legal lines; decoration only. */}
+          <div aria-hidden="true" className="footer-glow pointer-events-none absolute inset-0" />
+          <div className="shell relative grid gap-6 pt-12 pb-10 md:grid-cols-[1.1fr_2fr] md:gap-8">
+            <Glass variant="panel" strong className={`self-start p-5 sm:p-6 ${footerTint}`}>
+              <Logo width={170} />
+              <p className="mt-4 text-[1.02rem] leading-relaxed">{siteConfig.description}</p>
+              <p className="mt-4">
+                <a className="link [overflow-wrap:anywhere]" href={`mailto:${siteConfig.contact.email}`}>
+                  {siteConfig.contact.email}
+                </a>
+              </p>
+              {socials.length > 0 ? (
+                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                  {socials.map((key) => (
+                    <li key={key}>
+                      <a
+                        className="link inline-flex min-h-11 items-center"
+                        href={siteConfig.social[key]}
+                        rel="noopener noreferrer"
+                        target="_blank"
                       >
-                        {link.label}
-                      </Link>
+                        {socialLabels[key]}
+                        <span className="visually-hidden"> (opens in a new tab)</span>
+                      </a>
                     </li>
                   ))}
                 </ul>
-              </nav>
-            ))}
+              ) : null}
+            </Glass>
+
+            <Glass
+              variant="panel"
+              strong
+              className={`grid grid-cols-2 gap-x-6 gap-y-8 p-5 sm:p-6 lg:grid-cols-4 ${footerTint}`}
+            >
+              {siteConfig.nav.footer.map((group) => (
+                <nav key={group.heading} aria-label={group.heading}>
+                  <h2 className="font-display text-lg font-semibold">{group.heading}</h2>
+                  <ul className="mt-3 flex flex-col gap-0 sm:gap-2">
+                    {group.links.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          className="footer-link inline-flex min-h-11 items-center decoration-lagoon decoration-2 underline-offset-4 hover:underline sm:min-h-0 sm:py-0.5"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              ))}
+            </Glass>
           </div>
         </div>
 
-        <div className="border-t border-white/15">
+        <div className="relative border-t border-white/15">
           <div className="shell relative flex flex-col gap-4 py-6 text-sm text-white/75 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
             <div className="flex flex-col gap-3">
               <p className="max-w-[80ch]">{siteConfig.legalNotice}</p>

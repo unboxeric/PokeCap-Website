@@ -93,11 +93,11 @@ export default function GuidesPage() {
       {groups.map((group, groupIndex) => (
         <ContentSection key={group} id={group} title={guideGroups[group]} measure={false} className="max-w-4xl">
           <p className="prose-measure text-ink-soft">{groupIntro[group]}</p>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <ul className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${GROUP_STAGES[groupIndex % GROUP_STAGES.length]}`}>
             {itemsIn(group).map((item) => (
               <li
                 key={item.href}
-                className={`sticker sticker-flat relative flex flex-col gap-1.5 p-5 pt-7 ${tileClass} ${foilClass}`}
+                className={`flex flex-col gap-1.5 overflow-hidden p-5 pt-7 ${glassClass("tile")}`}
               >
                 <span
                   aria-hidden="true"
@@ -107,7 +107,7 @@ export default function GuidesPage() {
                   {/* The link's ::after covers the whole tile, so the tile is one big target named by the guide's title. */}
                   <Link
                     href={item.href}
-                    className="flex items-start justify-between gap-3 after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-[-7px] focus-visible:after:outline-ink"
+                    className="flex items-start justify-between gap-3 after:absolute after:inset-0 after:rounded-[inherit] focus-visible:shadow-none focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-[-7px] focus-visible:after:outline-ink"
                   >
                     {item.title}
                     <ArrowRightIcon aria-hidden="true" weight="bold" className="mt-1 size-5 shrink-0 text-teal-deep" />

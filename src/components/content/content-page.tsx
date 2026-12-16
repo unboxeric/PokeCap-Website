@@ -6,6 +6,7 @@ import { SquiggleRule } from "@/components/motion/squiggle-rule";
 import { siteConfig } from "@/config/site";
 import { formatPolicyDate } from "@/content/facts";
 import type { Block } from "@/content/rich-text";
+import { Glass, glassClass } from "@/components/ui/glass";
 import { cn } from "@/lib/utils";
 import { Prose } from "./prose";
 
@@ -56,8 +57,14 @@ export function ContentPage({ title, lede, toc, meta, art, badge, related, bread
   return (
     <div className="shell pt-10 pb-6 sm:pt-14">
       {breadcrumbs ? <div className="mb-4 sm:mb-6">{breadcrumbs}</div> : null}
-      <header className={cn(art && "grid grid-cols-1 items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto]")}>
-        <div className="page-title relative min-w-0">
+      {/* The title sits on a Liquid Glass panel; .glass-stage paints soft colour behind it so the glass reads. */}
+      <header
+        className={cn(
+          "glass-stage",
+          art && "grid grid-cols-1 items-center gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_auto]",
+        )}
+      >
+        <Glass variant="panel" className="page-title relative min-w-0 p-5 sm:p-8">
           {/* The sticker sits right after the title, so it reads as stuck onto it. */}
           <div className="flex items-center gap-3 sm:gap-5">
             <PuffText as="h1" text={title} animate className="display-lg min-w-0" />
@@ -66,7 +73,7 @@ export function ContentPage({ title, lede, toc, meta, art, badge, related, bread
           <SquiggleRule className="page-title-rule mt-4" />
           <p className="lede mt-5">{lede}</p>
           {meta ? <div className="mt-5 flex flex-col items-start gap-3">{meta}</div> : null}
-        </div>
+        </Glass>
         {art}
       </header>
 
@@ -89,7 +96,7 @@ export function ContentPage({ title, lede, toc, meta, art, badge, related, bread
 /** "On this page": jump links to each section. */
 export function OnThisPage({ entries, className }: { entries: readonly TocEntry[]; className?: string }) {
   return (
-    <nav aria-labelledby="on-this-page-heading" className={cn("toc-card sticker sticker-flat bg-foam p-5", className)}>
+    <nav aria-labelledby="on-this-page-heading" className={cn("toc-card p-5", glassClass("panel"), className)}>
       <h2 id="on-this-page-heading" className="display-sm">
         On this page
       </h2>
@@ -97,7 +104,7 @@ export function OnThisPage({ entries, className }: { entries: readonly TocEntry[
         {entries.map((entry) => (
           <li key={entry.id}>
             {/* A plain <a>: these are jumps within the page, not navigation to another one. */}
-            <a href={`#${entry.id}`} className="link inline-flex min-h-11 items-center py-1.5 leading-snug">
+            <a href={`#${entry.id}`} className="toc-link link inline-flex min-h-11 items-center py-1.5 leading-snug">
               {entry.title}
             </a>
           </li>
@@ -143,16 +150,14 @@ export function RelatedPages({ links, heading = "Keep reading" }: { links: reado
       <h2 id="related-pages-heading" className="display-md">
         {heading}
       </h2>
-      <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Glass tiles over a warm wash of colour; each lifts and catches the light under the pointer or focus. */}
+      <ul className="glass-stage glass-stage-warm mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {links.map((item) => (
-          <li
-            key={item.href}
-            className="related-tile sticker sticker-flat relative flex flex-col gap-1 p-5 hover:bg-foam"
-          >
+          <li key={item.href} className={cn("related-tile flex flex-col gap-1 p-5", glassClass("tile"))}>
             {/* The link's ::after covers the whole tile, so the tile is one big target with one accessible name. */}
             <Link
               href={item.href}
-              className="display-sm flex items-center justify-between gap-3 after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-ink"
+              className="display-sm flex items-center justify-between gap-3 after:absolute after:inset-0 after:rounded-[inherit] focus-visible:shadow-none focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-ink"
             >
               {item.label}
               <ArrowRightIcon

@@ -1,18 +1,21 @@
+import { siteConfig } from "@/config/site";
 import { emailLink, facts, joinWithOr, socialProfiles } from "./facts";
 import { link, list, p, pending, type Block, type ContentSection } from "./rich-text";
 
 /**
  * The words on /terms.
  *
- * DRAFT. Plain-language terms written around what the site actually is: an
+ * Plain-language terms written around what the site actually is: an
  * information site with a contact form, a "sell us your cards" form and a
- * vending schedule. Nothing is sold or paid for on it. They are a starting
- * point, not legal advice.
+ * vending schedule. Nothing is sold or paid for on it. They are written in
+ * plain words and have not been reviewed by a lawyer, so they are general
+ * terms, not legal advice. Update `legal.lastUpdated` in src/config/site.ts
+ * whenever you change them.
  *
- * TODO(owner): have these checked by someone qualified where you trade, then
- * set `legal.draft` in src/config/site.ts to false. (Governing law is set; the
- * business address is deliberately left off the site.)
+ * (The business address is deliberately left off the site.)
  */
+
+const unclearLine = "If anything here is unclear, email us and we will explain it.";
 
 const addressBlock: Block[] = facts.businessAddress
   ? [p(`Our postal address is ${facts.businessAddress}.`)]
@@ -45,7 +48,7 @@ export const termsSections: readonly ContentSection[] = [
       ),
       list(
         ["Nothing is listed for sale here, and nothing can be bought or paid for through the site."],
-        ["The cards drawn on the pages are illustrations. They are not real cards and they are not stock."],
+        ["The cards, sealed products and graded slabs drawn on the pages are illustrations. They are not real items and they are not stock."],
         ["Visitors do not have accounts. The sign-in page is only for the people who run the site."],
       ),
     ],
@@ -114,6 +117,33 @@ export const termsSections: readonly ContentSection[] = [
     ],
   },
   {
+    id: "meeting",
+    title: "Meeting in person",
+    blocks: [
+      p(
+        `We meet people at card shows and at meetups we arrange in ${siteConfig.inPerson.meetupArea}. Meeting someone is always by agreement, and the details are settled by email or at our table.`,
+      ),
+      list(
+        ["Choose a public, well-lit place for a meetup, and bring a friend if that makes you more comfortable."],
+        ["We may ask you to show that you own the cards you are selling, and we may say no to a deal if something does not feel right."],
+        ["You can say no, or leave, at any point, and so can we."],
+        ["We cannot promise that a meetup will go ahead: either of us may need to cancel, and we will tell you as soon as we can."],
+        ["Anything you bring to a meeting stays your responsibility until a sale is agreed and completed."],
+      ),
+    ],
+  },
+  {
+    id: "buying-from-us",
+    title: "Buying from us in person",
+    blocks: [
+      list(
+        ["We sell cards in person, at our table at shows and at arranged meetups. We never sell through this website, and nothing here can be ordered, reserved or paid for."],
+        ["Prices and the condition of a card are agreed face to face, when you can see the card. No price on any page of this site binds us, and the site lists no prices."],
+        ["A sale is complete when we have agreed it and you have paid. Please look at a card closely before you agree to buy it."],
+      ),
+    ],
+  },
+  {
     id: "schedule",
     title: "The vending schedule",
     blocks: [
@@ -130,6 +160,17 @@ export const termsSections: readonly ContentSection[] = [
         [
           "A date on the schedule is not a promise that we will be there, that we will have a particular card, or that we will buy the cards you bring.",
         ],
+      ),
+    ],
+  },
+  {
+    id: "guides",
+    title: "Guides and card information",
+    blocks: [
+      p(
+        "The ",
+        link("condition guide", "/condition-guide"),
+        ", the questions page and the rest of the site's guidance are general information to help you describe your cards. They are not an appraisal or a valuation, and they are not a grade from a grading company. We decide our own opinion of a card when we see it, and it can differ from yours or from someone else's.",
       ),
     ],
   },
@@ -152,7 +193,10 @@ export const termsSections: readonly ContentSection[] = [
     blocks: [
       p(facts.legalNotice),
       p(
-        `The ${facts.name} name and logo, the wording on this site and the card illustrations the site draws belong to ${facts.legalName}.`,
+        `The ${facts.name} name and logo, the wording on this site and the illustrations the site draws belong to ${facts.legalName}. Please ask us before you copy them.`,
+      ),
+      p(
+        "The photographs of real cards on the site are examples of the kinds of cards we like to buy. They are not for sale, and the cards in them are the property of their owners and of the companies named above.",
       ),
     ],
   },
@@ -177,6 +221,12 @@ export const termsSections: readonly ContentSection[] = [
         [
           "We are not responsible for losses that neither of us could reasonably have expected, such as the cost of travelling to a show whose date changed.",
         ],
+        [
+          "The site is provided as it is. To the extent the law allows, we are not liable for indirect losses that come from using it, and our responsibility for anything that goes wrong with the site itself is limited to the amount you paid to use it, which is nothing.",
+        ],
+        [
+          "This does not change what happens in a deal between us. If we agree to buy or sell a card in person, what we agreed at that moment is what counts.",
+        ],
       ),
       p(
         "Nothing in these terms limits or removes any right the law gives you that cannot legally be limited or removed.",
@@ -195,6 +245,19 @@ export const termsSections: readonly ContentSection[] = [
       p(
         "We may update these terms from time to time. The date at the top of the page shows when they last changed. The terms that apply to a form you send are the ones on this page on the day you send it.",
       ),
+    ],
+  },
+  {
+    id: "privacy",
+    title: "Your information",
+    blocks: [p("How we handle what you send us is set out in the ", link("privacy policy", "/privacy"), ".")],
+  },
+  {
+    id: "contact",
+    title: "Contact us",
+    blocks: [
+      p("Email ", emailLink(), ` with any question about these terms. We reply ${facts.responseTime}.`),
+      p(unclearLine),
     ],
   },
 ];

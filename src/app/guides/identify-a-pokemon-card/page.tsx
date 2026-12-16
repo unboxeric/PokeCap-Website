@@ -88,9 +88,11 @@ export default function IdentifyAPokemonCardGuide() {
           className="prose-measure mt-2"
           points={anatomyPoints.map((point) => ({ label: point.label, detail: point.where }))}
         />
-        <div className="sticker sticker-flat prose-measure mt-2 bg-foam p-5">
+        <div className="glass-stage glass-stage-cool prose-measure mt-2">
+        <div className={`p-5 ${glassClass("panel")}`}>
           <h3 className="display-sm">{whereToLook.oddNumbers.title}</h3>
           <Prose blocks={whereToLook.oddNumbers.blocks} className="mt-3" />
+        </div>
         </div>
       </ContentSection>
 
@@ -100,7 +102,7 @@ export default function IdentifyAPokemonCardGuide() {
       <GuideSections sections={[versions, languages]} />
 
       <ContentSection id={writeItDown.id} title={writeItDown.title} blocks={writeItDown.intro}>
-        <ul className="sticker sticker-flat flex flex-col gap-2 bg-cream p-5">
+        <ul className={`glass-stage-warm flex flex-col gap-2 p-5 sticker-cocoa ${glassClass("panel")}`}>
           {writeItDown.examples.map((example) => (
             <li key={example} className="font-semibold">
               {example}

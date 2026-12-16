@@ -4,7 +4,7 @@ import { link, list, p, pending, strong, type Block, type ContentSection, type L
 /**
  * The words on /privacy.
  *
- * DRAFT. This page describes what the site's code really does with personal
+ * This page describes what the site's code really does with personal
  * information: which outside services it uses and what each one receives.
  * If you add, remove or reconfigure a service, or change what a form asks
  * for, update this file to match.
@@ -12,11 +12,11 @@ import { link, list, p, pending, strong, type Block, type ContentSection, type L
  * Checked against the code on 2026-12-16: src/lib/forms (what is stored),
  * src/lib/security/rate-limit.ts (5 forms per 10 minutes per address),
  * src/lib/analytics (PostHog uses localStorage, no cookies, only after consent)
- * and src/lib/observability (Sentry reports are scrubbed).
+ * and src/lib/observability (Sentry reports are scrubbed), src/app/layout.tsx
+ * (Vercel Web Analytics), Resend notices and the /admin/data tool.
  *
- * TODO(owner): have this checked against the privacy law that applies to you,
- * then set `legal.draft` in src/config/site.ts to false. (The business address
- * is deliberately left off the site, and the retention period is set.)
+ * It has not been reviewed by a lawyer. (The business address is deliberately
+ * left off the site, and the retention period is set.)
  */
 
 export interface DataProcessor {
@@ -100,7 +100,7 @@ const retentionBlocks: Block[] = facts.submissionRetention
   ? [
       p(`We keep what you send us for ${facts.submissionRetention}.`),
       p(
-        "That covers what you send through the forms, the notes we add to it, and our email with you. When the time is up, we delete it from our database. The owner has a tool for clearing out anything older than this.",
+        "That covers what you send through the forms and the notes we add to it. When the time is up, we delete it from our database: the owner has a data page in the admin area that shows what is stored and clears out anything older than this. Emails in our mailbox are kept on the same timetable.",
       ),
     ]
   : [
@@ -136,7 +136,7 @@ export const privacyIntroSections: readonly ContentSection[] = [
           "Nothing is sold or paid for on this site, so it never collects card numbers, bank details or any other payment details.",
         ],
         [`Visitors do not have accounts. Only the people who run ${facts.name} sign in.`],
-        ["Analytics stays off unless you say yes."],
+        ["Optional analytics stay off unless you say yes. A simple, cookie-free page-view count from Vercel runs either way and never identifies you."],
         ["We do not sell your information or share it for anyone else's marketing."],
         ["We keep what you send us for up to two years after we last hear from you, unless you ask us to delete it sooner. You can ask at any time, by email."],
       ),
@@ -283,7 +283,7 @@ export const privacyDetailSections: readonly ContentSection[] = [
           strong("Have your details deleted. "),
           "Email us from the address you used on the form and we will remove your submission, apart from any record the law requires us to keep.",
         ],
-        [strong("Say no to analytics. "), "It stays off unless you turn it on."],
+        [strong("Say no to analytics. "), "The optional analytics stay off unless you turn them on. The visit counts from Vercel Web Analytics use no cookies and no personal identifiers, so there is nothing to switch off."],
       ),
       p("To use any of these, email ", emailLink(), `. We reply ${facts.responseTime}.`),
       p(

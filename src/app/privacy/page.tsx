@@ -101,6 +101,7 @@ export default function PrivacyPage() {
               emailLink(),
               ` with any question about this policy or about your information. We reply ${siteConfig.contact.responseTime}.`,
             ),
+            p("If anything here is unclear, email us and we will explain it."),
           ]}
         />
       </ContentSection>

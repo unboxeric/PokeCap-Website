@@ -916,6 +916,260 @@
   .lost-binder:hover .lost-peek {
     translate: 8px -12px;
   }
+
+  /* ------------------------------------------------------------------------
+   * Liquid Glass variants. Each one goes WITH .glass (the Glass component adds
+   * it for you), never on its own:
+   *
+   *   <Glass variant="panel">  .glass-panel  a surface for text: page headers, boxes, form frames
+   *   <Glass variant="tile">   .glass-tile   a panel that lifts under the pointer or keyboard focus
+   *   <Glass variant="chip">   .glass-chip   a small pill label (with .chip)
+   *   .cap-glass                             a see-through cap button (with .cap; see below)
+   *   .glass-strong                          a more frosted pane, over dark or busy backdrops
+   *   .glass-stage                           NOT glass: soft colour drawn behind a group of glass,
+   *                                          so the panes have something to show
+   *
+   * Speed rules: the blur never goes above the base 10px, nothing behind a
+   * pane animates, there is no glass on full-screen layers, and glass never
+   * sits inside glass (the inner pane would blur an already blurred copy).
+   * Contrast: text on every pane is text-ink (or ink-soft for quiet lines);
+   * the tints below keep ink at least 4.5:1 over the darkest colour a stage
+   * or the footer puts behind them.
+   * --------------------------------------------------------------------- */
+
+  /* The specular highlight: light catching the top-left curve of the pane and
+     a thin bright line along its top edge. Painted under the content. */
+  .glass-panel::after,
+  .glass-tile::after,
+  .glass-chip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 6%, rgb(255 255 255 / 0.95) 22%, rgb(255 255 255 / 0.7) 58%, transparent 90%)
+        top / 100% 2px no-repeat,
+      radial-gradient(70% 90% at 0% 0%, rgb(255 255 255 / 0.55), transparent 62%) 0 0 / 100% 100% no-repeat;
+  }
+  .glass-panel {
+    --glass-tint: rgb(255 255 255 / 0.58);
+  }
+
+  /* Tiles: the pane lifts like a sticker being peeled, and the highlight
+     glides across. Transform and background-position only. */
+  .glass-tile {
+    --glass-tint: rgb(255 255 255 / 0.56);
+    transition:
+      transform 0.35s var(--ease-pop),
+      box-shadow 0.35s var(--ease-pop);
+  }
+  .glass-tile::after {
+    background:
+      linear-gradient(90deg, transparent 6%, rgb(255 255 255 / 0.95) 22%, rgb(255 255 255 / 0.7) 58%, transparent 90%)
+        top / 100% 2px no-repeat,
+      linear-gradient(
+          115deg,
+          transparent 35%,
+          rgb(255 255 255 / 0.5) 45%,
+          rgb(255 255 255 / 0.15) 52%,
+          transparent 60%
+        )
+        0 0 / 250% 100% no-repeat,
+      radial-gradient(70% 90% at 0% 0%, rgb(255 255 255 / 0.5), transparent 62%) 0 0 / 100% 100% no-repeat;
+    background-position:
+      top,
+      100% 0,
+      0 0;
+    transition: background-position 0.8s var(--ease-settle);
+  }
+  @media (hover: hover) {
+    .glass-tile:hover {
+      transform: translate(-2px, -4px) rotate(-0.5deg);
+      box-shadow:
+        6px 8px 0 0 var(--color-pine),
+        var(--shadow-float);
+    }
+    .glass-tile:hover::after {
+      background-position:
+        top,
+        0 0,
+        0 0;
+    }
+  }
+  .glass-tile:focus-within {
+    transform: translate(-2px, -4px);
+    box-shadow:
+      6px 8px 0 0 var(--color-pine),
+      0 0 0 6px color-mix(in oklab, var(--color-bluebell) 55%, transparent);
+  }
+  .glass-tile:focus-within::after {
+    background-position:
+      top,
+      0 0,
+      0 0;
+  }
+  /* Flat tiles (with .sticker-flat) keep no shadow at rest but still lift. */
+  .glass-tile.sticker-cocoa:hover,
+  .glass-tile.sticker-cocoa:focus-within {
+    box-shadow:
+      6px 8px 0 0 var(--color-cocoa),
+      var(--shadow-float);
+  }
+
+  /* Small pill labels. A lighter blur: there is little behind a chip to smooth. */
+  .glass-chip {
+    --glass-tint: rgb(255 255 255 / 0.55);
+  }
+  .glass-chip::before {
+    -webkit-backdrop-filter: blur(6px) saturate(1.6);
+    backdrop-filter: blur(6px) saturate(1.6);
+  }
+
+  /* A more frosted pane: the mobile menu sheet and the footer panels, where
+     what is behind is dark (the dimmed page, the ink footer). */
+  .glass-strong {
+    --glass-tint: rgb(255 255 255 / 0.8);
+  }
+
+  /*
+   * A see-through cap button, for a button that sits over colour but not on
+   * other glass. .cap draws its gloss streak with ::before, so this pane is
+   * the element's own background. It must not take the hover brightness
+   * filter of .cap (a filter stops the glass seeing the page).
+   */
+  .cap-glass {
+    --cap-fill: rgb(255 255 255 / 0.9);
+    box-shadow:
+      0 4px 0 0 var(--cap-edge),
+      inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.95),
+      inset 0 -8px 12px -8px rgb(1 151 150 / 0.22);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .cap-glass {
+      --cap-fill: rgb(255 255 255 / 0.55);
+      -webkit-backdrop-filter: blur(8px) saturate(1.6);
+      backdrop-filter: blur(8px) saturate(1.6);
+    }
+  }
+  .cap-glass:hover {
+    filter: none;
+    box-shadow:
+      0 5px 0 0 var(--cap-edge),
+      inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 1),
+      inset 0 -8px 12px -8px rgb(1 151 150 / 0.3);
+  }
+  .cap-glass:active,
+  .cap-glass[data-pressed="true"] {
+    box-shadow:
+      0 1px 0 0 var(--cap-edge),
+      inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.95);
+  }
+
+  /* Keyboard focus on glass: the ink ring, with a soft bluebell glow around it
+     so it reads on a see-through surface. */
+  .glass :focus-visible,
+  .cap-glass:focus-visible {
+    box-shadow:
+      0 0 0 9px color-mix(in oklab, var(--color-bluebell) 50%, transparent),
+      0 0 22px 8px color-mix(in oklab, var(--color-aqua) 55%, transparent);
+  }
+  .glass .cap:focus-visible {
+    box-shadow:
+      0 4px 0 0 var(--cap-edge),
+      0 0 0 9px color-mix(in oklab, var(--color-bluebell) 50%, transparent),
+      0 0 22px 8px color-mix(in oklab, var(--color-aqua) 55%, transparent);
+  }
+  /* The footer sets an aqua ring for its ink background; on its glass panels, ink reads better. */
+  .card-back-pattern .glass :focus-visible {
+    outline-color: var(--color-ink);
+  }
+
+  /*
+   * Soft colour behind a group of glass. Three blurred-looking blobs drawn as
+   * radial gradients (no filter, nothing animated), bleeding a little above
+   * and below the group but never sideways, so narrow screens get no
+   * sideways scrolling. Pick a mood with -warm or -cool.
+   */
+  .glass-stage {
+    --stage-a: var(--color-aqua);
+    --stage-b: var(--color-butter);
+    --stage-c: var(--color-bluebell);
+    position: relative;
+    isolation: isolate;
+  }
+  .glass-stage::before {
+    content: "";
+    position: absolute;
+    inset: -2.5rem 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--stage-a) 85%, transparent), transparent) -6% 8% /
+        min(26rem, 70%) min(20rem, 60%) no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--stage-b) 95%, transparent), transparent) 96% 28% /
+        min(30rem, 75%) min(22rem, 65%) no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--stage-c) 70%, transparent), transparent) 40% 100% /
+        min(28rem, 70%) min(18rem, 55%) no-repeat;
+  }
+  .glass-stage-warm {
+    --stage-a: var(--color-butter);
+    --stage-b: var(--color-caramel);
+    --stage-c: var(--color-aqua);
+  }
+  .glass-stage-cool {
+    --stage-a: var(--color-bluebell);
+    --stage-b: var(--color-aqua);
+    --stage-c: var(--color-lagoon);
+  }
+
+  /* Glass page details ---------------------------------------------------- */
+
+  /* "On this page": a little cap dot before each jump link fills in under the pointer. */
+  .toc-link::before {
+    content: "";
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.6rem;
+    border: 2px solid var(--color-pine);
+    border-radius: 999px;
+    background: var(--color-paper);
+    transition:
+      transform 0.3s var(--ease-pop),
+      background-color 0.2s linear;
+  }
+  .toc-link:hover::before,
+  .toc-link:focus-visible::before {
+    background: var(--color-lagoon);
+    transform: scale(1.3);
+  }
+
+  /* FAQ: the open question's row is a touch brighter, like light pooling in the pane. */
+  .faq-row[data-state="open"] {
+    background: linear-gradient(to right, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.3));
+  }
+
+  /* The footer's ink band glows with soft colour behind its glass panels.
+     It covers only the part with the panels, clear of the white legal lines. */
+  .footer-glow {
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--color-lagoon) 90%, transparent), transparent) 0% 100% /
+        min(40rem, 90%) 26rem no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--color-caramel) 80%, transparent), transparent) 100% 0% /
+        min(36rem, 80%) 22rem no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--color-aqua) 70%, transparent), transparent) 42% 10% /
+        min(30rem, 70%) 16rem no-repeat;
+  }
+
+  /* Under reduced motion the panes stay put; the glow still marks keyboard focus. */
+  @media (prefers-reduced-motion: reduce) {
+    .glass-tile:hover,
+    .glass-tile:focus-within {
+      transform: none;
+    }
+  }
 }
 
 @layer utilities {
@@ -971,6 +1225,19 @@ html {
     backdrop-filter: none;
     box-shadow: none;
   }
+  .glass-panel::after,
+  .glass-tile::after,
+  .glass-chip::after {
+    display: none;
+  }
+  .cap-glass {
+    --cap-fill: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .faq-row[data-state="open"] {
+    background: var(--color-foam);
+  }
 }
 
 /* Windows high-contrast: keep outlines meaningful. */
@@ -987,6 +1254,17 @@ html {
   .holo-glare,
   .glass::before {
     display: none;
+  }
+  .glass-panel::after,
+  .glass-tile::after,
+  .glass-chip::after,
+  .glass-stage::before,
+  .footer-glow {
+    display: none;
+  }
+  .cap-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 

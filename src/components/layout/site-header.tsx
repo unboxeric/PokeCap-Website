@@ -8,7 +8,7 @@ import { MobileNav } from "./mobile-nav";
 import { NavLinks, NavLinksStatic } from "./nav-links";
 
 /**
- * Sticky site header: a floating Liquid Glass bar with the logo, main nav and
+ * Sticky site header: a floating Liquid Glass bar (with the panel highlight) with the logo, main nav and
  * the thing most visitors come to do. Once the page scrolls, the bar tucks in
  * slightly and floats higher (see `.site-header` in globals.css).
  */
@@ -19,7 +19,7 @@ export function SiteHeader() {
       <HeaderScrollWatch targetId="site-header" />
       <header id="site-header" className="site-header sticky top-0 z-40 pt-3">
         <div className="shell">
-          <div className="site-header-bar sticker glass flex h-[3.75rem] items-center justify-between gap-2 rounded-full pr-2.5 pl-4 text-ink [--glass-tint:rgb(255_255_255/0.66)] sm:gap-3 sm:pl-5">
+          <div className="site-header-bar sticker glass glass-panel flex h-[3.75rem] items-center justify-between gap-2 rounded-full pr-2.5 pl-4 text-ink [--glass-tint:rgb(255_255_255/0.66)] sm:gap-3 sm:pl-5">
             <Link href="/" aria-label="PokeCap home" className="site-header-logo shrink-0 rounded-full">
               <Logo width={124} priority />
             </Link>

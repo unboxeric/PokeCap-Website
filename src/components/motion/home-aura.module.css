@@ -1,0 +1,121 @@
+/*
+ * The soft, slowly drifting colour behind each chapter of the home page.
+ *
+ * Cheap by design:
+ * - The colour is plain CSS gradients, painted once. Only `transform` is
+ *   animated, which the browser hands to the graphics chip.
+ * - One animated layer per chapter, and it only runs while the chapter is on
+ *   (or nearly on) screen: home-aura.tsx sets data-active. Off screen there is
+ *   no animation at all, not even a paused one.
+ * - No blur filter: the gradients are soft already.
+ * - The top and bottom fade out (a still mask on the outer box), so a chapter's
+ *   colour melts into the next instead of ending in a straight line.
+ *
+ * Reduced motion: the colour is there, it just does not move.
+ */
+.aura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+
+.blobs {
+  position: absolute;
+  inset: -18% -14%;
+  background: var(--aura);
+}
+
+.aura[data-active="true"] .blobs {
+  animation: aura-drift 26s ease-in-out infinite alternate;
+}
+
+.still[data-active="true"] .blobs {
+  animation: none;
+}
+
+@keyframes aura-drift {
+  0% {
+    transform: translate3d(-3%, 2%, 0) rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -2.5%, 0) rotate(2deg) scale(1.06);
+  }
+  100% {
+    transform: translate3d(3.5%, 2.5%, 0) rotate(5deg) scale(0.98);
+  }
+}
+
+/*
+ * A whisper of paper grain over the colour, so the backdrop reads as a
+ * surface rather than a flat screen fill. A tiny SVG noise tile, drawn once.
+ */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .23 0 0 0 0 .23 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Palettes. Each blob is an ellipse of one token colour that fades to nothing. */
+.dawn {
+  --aura:
+    radial-gradient(34% 40% at 78% 26%, color-mix(in oklab, var(--color-aqua) 85%, transparent), transparent 72%),
+    radial-gradient(30% 36% at 60% 70%, color-mix(in oklab, var(--color-bluebell) 50%, transparent), transparent 70%),
+    radial-gradient(36% 38% at 16% 78%, color-mix(in oklab, var(--color-butter) 95%, transparent), transparent 72%),
+    radial-gradient(22% 26% at 92% 82%, color-mix(in oklab, var(--color-caramel) 34%, transparent), transparent 70%);
+}
+
+.mint {
+  --aura:
+    radial-gradient(30% 34% at 22% 30%, color-mix(in oklab, var(--color-aqua) 70%, transparent), transparent 72%),
+    radial-gradient(28% 30% at 80% 58%, color-mix(in oklab, var(--color-bluebell) 46%, transparent), transparent 70%),
+    radial-gradient(26% 28% at 40% 86%, color-mix(in oklab, var(--color-butter) 85%, transparent), transparent 72%);
+}
+
+.lagoon {
+  --aura:
+    radial-gradient(40% 44% at 24% 46%, color-mix(in oklab, var(--color-lagoon) 46%, transparent), transparent 72%),
+    radial-gradient(34% 40% at 76% 36%, color-mix(in oklab, var(--color-aqua) 90%, transparent), transparent 72%),
+    radial-gradient(30% 34% at 64% 78%, color-mix(in oklab, var(--color-bluebell) 60%, transparent), transparent 70%),
+    radial-gradient(26% 30% at 10% 84%, color-mix(in oklab, var(--color-butter) 90%, transparent), transparent 70%);
+}
+
+.butter {
+  --aura:
+    radial-gradient(34% 38% at 80% 30%, color-mix(in oklab, var(--color-butter) 100%, transparent), transparent 72%),
+    radial-gradient(28% 32% at 20% 64%, color-mix(in oklab, var(--color-aqua) 72%, transparent), transparent 72%),
+    radial-gradient(22% 26% at 56% 86%, color-mix(in oklab, var(--color-caramel) 30%, transparent), transparent 70%);
+}
+
+.bluebell {
+  --aura:
+    radial-gradient(32% 36% at 16% 34%, color-mix(in oklab, var(--color-bluebell) 52%, transparent), transparent 72%),
+    radial-gradient(30% 34% at 84% 58%, color-mix(in oklab, var(--color-butter) 95%, transparent), transparent 72%),
+    radial-gradient(24% 28% at 50% 82%, color-mix(in oklab, var(--color-aqua) 70%, transparent), transparent 70%);
+}
+
+/* Inside the cream sheet: warm, and quieter so the cream stays cream. */
+.cream {
+  --aura:
+    radial-gradient(30% 34% at 84% 22%, color-mix(in oklab, var(--color-caramel) 26%, transparent), transparent 72%),
+    radial-gradient(30% 32% at 12% 56%, color-mix(in oklab, var(--color-aqua) 44%, transparent), transparent 72%),
+    radial-gradient(26% 28% at 70% 84%, color-mix(in oklab, var(--color-bluebell) 30%, transparent), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura[data-active="true"] .blobs {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .aura {
+    display: none;
+  }
+}

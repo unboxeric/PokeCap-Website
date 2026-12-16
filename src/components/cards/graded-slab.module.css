@@ -1,0 +1,182 @@
+/*
+ * A drawn graded card case ("slab"): clear acrylic with bevelled edges, a
+ * label across the top and an inner frame holding the card.
+ *
+ * Everything is sized from the slab's own width (container query units), so
+ * the same slab works small in a home page tile and large in a guide.
+ */
+.slab {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 63 / 106;
+  border: var(--outline-width) solid var(--color-pine);
+  border-radius: 6.5cqi;
+  padding: 5.5cqi 5.5cqi 6.5cqi;
+  display: flex;
+  flex-direction: column;
+  gap: 4cqi;
+  /* Clear acrylic: mostly see-through, a little milky, lit from the top left. */
+  background:
+    linear-gradient(160deg, color-mix(in oklab, var(--color-paper) 70%, transparent), color-mix(in oklab, var(--color-paper) 28%, transparent) 40%, color-mix(in oklab, var(--color-paper) 40%, transparent) 70%, color-mix(in oklab, var(--color-paper) 62%, transparent)),
+    color-mix(in oklab, var(--color-aqua) 18%, transparent);
+  /* The bevel: a bright inner edge, a faint second edge, and the sticker shadow. */
+  box-shadow:
+    inset 0 0 0 1.4cqi color-mix(in oklab, var(--color-paper) 55%, transparent),
+    inset 0 0 0 2.2cqi color-mix(in oklab, var(--color-pine) 14%, transparent),
+    inset 2cqi 2.4cqi 0 2.4cqi color-mix(in oklab, var(--color-paper) 35%, transparent),
+    var(--shadow-sticker-sm),
+    var(--shadow-float);
+  color: var(--color-ink);
+  isolation: isolate;
+}
+
+.label {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 3cqi;
+  align-items: start;
+  padding: 3.4cqi 4cqi 3cqi;
+  border-radius: 2.4cqi;
+  background: var(--color-paper);
+  border: 0.8cqi solid var(--slab-tint, var(--color-teal));
+  box-shadow: 0 0.8cqi 0 color-mix(in oklab, var(--color-pine) 18%, transparent);
+  font-family: var(--font-sans);
+  line-height: 1.15;
+  text-transform: none;
+}
+
+.title {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2cqi;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 5.6cqi;
+  padding-bottom: 1.6cqi;
+  margin-bottom: 1.8cqi;
+  border-bottom: 0.5cqi solid color-mix(in oklab, var(--color-ink) 22%, transparent);
+}
+
+.example {
+  font-family: var(--font-sans);
+  font-size: 4.2cqi;
+  font-weight: 700;
+  padding: 0.4cqi 2cqi;
+  border-radius: 999px;
+  background: var(--color-butter);
+  border: 0.4cqi solid var(--color-cocoa);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqi;
+  font-size: 4.6cqi;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.lines span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grade {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.gradeWord {
+  font-size: 4.4cqi;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.gradeNumber {
+  font-family: var(--font-display);
+  font-size: 15cqi;
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.barcode {
+  grid-column: 1 / -1;
+  height: 3cqi;
+  margin-top: 2cqi;
+  width: 46%;
+  justify-self: end;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-ink) 0 0.5cqi,
+    transparent 0.5cqi 1.1cqi,
+    var(--color-ink) 1.1cqi 1.4cqi,
+    transparent 1.4cqi 2.3cqi
+  );
+  opacity: 0.75;
+}
+
+/* The well the card sits in, with its own inner frame. */
+.window {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 3cqi;
+  padding: 4cqi;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 35%, transparent), color-mix(in oklab, var(--color-paper) 12%, transparent));
+  box-shadow:
+    inset 0 0 0 0.6cqi color-mix(in oklab, var(--color-pine) 30%, transparent),
+    inset 0.8cqi 1cqi 0 0.6cqi color-mix(in oklab, var(--color-paper) 55%, transparent),
+    inset -0.8cqi -1cqi 0 0.6cqi color-mix(in oklab, var(--color-pine) 12%, transparent);
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: 0 0.8cqi 2cqi color-mix(in oklab, var(--color-ink) 35%, transparent);
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Reflections on the acrylic, above everything. */
+.glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(118deg, transparent 18%, color-mix(in oklab, var(--color-paper) 50%, transparent) 24%, transparent 31%),
+    linear-gradient(118deg, transparent 58%, color-mix(in oklab, var(--color-paper) 28%, transparent) 61%, transparent 66%);
+  transform: translateX(-6%);
+  transition: transform 0.9s var(--ease-settle);
+}
+
+.slab:hover .glare,
+:global(.group):hover .glare {
+  transform: translateX(8%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glare,
+  .slab:hover .glare,
+  :global(.group):hover .glare {
+    transform: none;
+    transition: none;
+  }
+}

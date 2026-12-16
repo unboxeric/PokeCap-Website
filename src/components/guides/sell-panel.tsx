@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
+import { glassClass } from "@/components/ui/glass";
 import { cn } from "@/lib/utils";
 
 /**
@@ -25,10 +26,12 @@ const DEFAULT_BODY =
 export function SellPanel({ heading = "Thinking of selling?", body, id = "sell-panel", className }: SellPanelProps) {
   const headingId = `${id}-heading`;
   return (
+    // A warm Liquid Glass panel over a wash of butter and caramel (the stage is the wrapper).
+    <div className={cn("glass-stage glass-stage-warm prose-measure", className)}>
     <section
       id={id}
       aria-labelledby={headingId}
-      className={cn("sticker sticker-cocoa prose-measure scroll-mt-28 bg-cream p-6 sm:p-7", className)}
+      className={cn("sticker-cocoa scroll-mt-28 p-6 sm:p-7", glassClass("panel"))}
     >
       <h2 id={headingId} className="display-md">
         {heading}
@@ -45,5 +48,6 @@ export function SellPanel({ heading = "Thinking of selling?", body, id = "sell-p
         </ButtonLink>
       </div>
     </section>
+    </div>
   );
 }
