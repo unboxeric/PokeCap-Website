@@ -39,12 +39,12 @@ const NUMBER_WORDS: Record<string, number> = {
 };
 const WORDS_BY_NUMBER = new Map(Object.entries(NUMBER_WORDS).map(([word, number]) => [number, word]));
 
-const PERIOD = /\b(\d{1,3}|[a-z]+(?:-[a-z]+)?)\s+(year|month)s?\b/i;
+const PERIOD = /\b(\d{1,3}|[a-z]+(?:-[a-z]+)?)\s+(year|month)s?\b/gi;
 
 /** Longest period this will accept (ten years), so a typo cannot turn into "keep for ever". */
 const MAX_MONTHS = 120;
 
-/** "2 years" from 24, "one year" from 12, "18 months" from 18. */
+/** "two years" from 24, "one year" from 12, "18 months" from 18. */
 export function describeMonths(months: number): string {
   const [amount, unit] = months % 12 === 0 ? [months / 12, "year"] : [months, "month"];
   const word = amount <= 12 ? (WORDS_BY_NUMBER.get(amount) ?? String(amount)) : String(amount);
@@ -53,18 +53,18 @@ export function describeMonths(months: number): string {
 
 /**
  * The period named in the retention sentence, or null when there is no
- * sentence or it names no period the code can read (then nothing is ever
- * deleted automatically: the owner decides by hand).
+ * sentence or it names no period the code can read (then the admin area
+ * does not offer to delete old submissions at all).
  */
 export function retentionPeriodFrom(sentence: string | null | undefined): RetentionPeriod | null {
-  const match = PERIOD.exec(sentence ?? "");
-  if (!match) return null;
-  const [, rawAmount, unit] = match;
-  const amount = /^\d+$/.test(rawAmount!) ? Number(rawAmount) : NUMBER_WORDS[rawAmount!.toLowerCase()];
-  if (!amount || amount < 1) return null;
-  const months = unit!.toLowerCase() === "year" ? amount * 12 : amount;
-  if (months > MAX_MONTHS) return null;
-  return { months, label: describeMonths(months) };
+  // The first "<number> years" or "<number> months" in the sentence; words like "many years" are skipped.
+  for (const [, rawAmount, unit] of (sentence ?? "").matchAll(PERIOD)) {
+    const amount = /^\d+$/.test(rawAmount!) ? Number(rawAmount) : NUMBER_WORDS[rawAmount!.toLowerCase()];
+    if (!amount) continue;
+    const months = unit!.toLowerCase() === "year" ? amount * 12 : amount;
+    return months <= MAX_MONTHS ? { months, label: describeMonths(months) } : null;
+  }
+  return null;
 }
 
 /**
