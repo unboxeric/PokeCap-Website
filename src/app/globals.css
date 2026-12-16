@@ -1466,9 +1466,9 @@ html {
   );
   -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 0%, rgb(0 0 0 / 0.5) 38%, transparent 72%);
   mask-image: radial-gradient(circle at 100% 0%, #000 0%, rgb(0 0 0 / 0.5) 38%, transparent 72%);
-  opacity: 0.55;
-  will-change: transform;
-  animation: sun-sway 26s ease-in-out infinite alternate;
+  /* Soft, still light: real sunlight barely shows its rays, and a still layer costs nothing while scrolling. */
+  opacity: 0.22;
+  filter: blur(18px);
 }
 @keyframes sun-sway {
   from {

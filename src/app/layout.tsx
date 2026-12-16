@@ -7,7 +7,6 @@ import { AppProviders } from "@/components/providers/app-providers";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AmbientLight } from "@/components/motion/ambient-light";
-import { InteractiveBackground } from "@/components/motion/interactive-background";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
 import "./globals.css";
 
@@ -74,7 +73,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter />
-          <InteractiveBackground />
           <AmbientLight />
         </AppProviders>
         {/* Vercel Web Analytics: page-view counts without cookies or personal data (see the privacy page). */}

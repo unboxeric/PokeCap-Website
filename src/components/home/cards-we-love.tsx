@@ -1,4 +1,5 @@
 import { CardShowcase } from "@/components/motion/card-showcase";
+import { ScrollTilt } from "@/components/motion/home-scroll";
 import { ButtonLink } from "@/components/ui/button";
 import { allCardExamples } from "@/data/card-examples";
 
@@ -7,6 +8,9 @@ import { allCardExamples } from "@/data/card-examples";
  * (the owner's five, then the extra variety) in a row, each with its name,
  * set and a small label for its language or kind. A click, a tap or Enter opens a card
  * large with its number and year.
+ *
+ * As the section scrolls up, the row slides in from the right and levels out,
+ * like a hand of cards being spread across a table (ScrollTilt).
  *
  * These are examples of the kind of card PokeCap buys. They are not for
  * sale and carry no prices; the sentence under the heading says so, and so
@@ -23,7 +27,9 @@ export function CardsWeLove() {
         They are examples of what we buy, not cards for sale.
       </p>
 
-      <CardShowcase cards={allCardExamples} layout="row" className="-mx-4 mt-6" />
+      <ScrollTilt from={{ x: 180, rotate: 3, rotateY: -14 }} settle={0.7}>
+        <CardShowcase cards={allCardExamples} layout="row" className="-mx-4 mt-6" />
+      </ScrollTilt>
 
       <p className="mt-6">
         <ButtonLink href="/sell" tone="caramel">
