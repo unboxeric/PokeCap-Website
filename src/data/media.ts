@@ -157,7 +157,35 @@ export const photos: readonly Photo[] = [
   },
 ];
 
-export const videos: readonly VideoClip[] = [];
+/**
+ * Ambient clips. These two are slow camera drifts rendered from the CC0 photos
+ * above with ffmpeg, because stock footage could not be downloaded. They carry
+ * the photo's own credit. Replace them with real footage whenever you like.
+ */
+export const videos: readonly VideoClip[] = [
+  {
+    id: "waves-drift",
+    poster: "/media/videos/waves-drift-poster.webp",
+    width: 3840,
+    height: 2160,
+    seconds: 12,
+    sources: { hd: "/media/videos/waves-drift-1080.mp4", uhd: "/media/videos/waves-drift-2160.mp4" },
+    alt: "A slow drift over waves rolling onto a sandy beach.",
+    credit: photo("tropical-beach-waves").credit,
+    tags: ["ocean", "beach", "island"],
+  },
+  {
+    id: "waterfall-drift",
+    poster: "/media/videos/waterfall-drift-poster.webp",
+    width: 3840,
+    height: 2160,
+    seconds: 12,
+    sources: { hd: "/media/videos/waterfall-drift-1080.mp4", uhd: "/media/videos/waterfall-drift-2160.mp4" },
+    alt: "A slow drift across a small waterfall among mossy branches.",
+    credit: photo("forest-waterfall").credit,
+    tags: ["waterfall", "forest"],
+  },
+];
 
 /** Look a photo up by id. Throws on an unknown id, so a typo fails the build. */
 export function photo(id: string): Photo {
