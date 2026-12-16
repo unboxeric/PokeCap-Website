@@ -108,16 +108,23 @@ export default function GradedPokemonCardsGuide() {
   );
 }
 
-/** Real photos of graded cards in their cases, each with its photographer's credit. */
+/**
+ * Real photos of graded cards in their PSA cases, supplied by the owner as
+ * examples (no credit line: see src/data/product-examples.ts).
+ */
 function GradedPhotos() {
   return (
-    <ul role="list" aria-label="Photos of graded cards" className="flex flex-wrap gap-x-8 gap-y-6">
+    <ul
+      role="list"
+      aria-label="Examples of graded cards"
+      className="grid grid-cols-2 gap-x-4 gap-y-7 min-[36rem]:grid-cols-3 lg:grid-cols-5"
+    >
       {gradedPhotos.map((example) => (
-        <li key={example.id} className="max-w-[34rem]">
+        <li key={example.id}>
           <ProductPhoto
             example={example}
-            sizes="(min-width: 640px) 13rem, 45vw"
-            className="grid grid-cols-1 items-start gap-y-3 min-[30rem]:grid-cols-[minmax(0,11rem)_minmax(0,1fr)] min-[30rem]:gap-x-5 sm:grid-cols-[13rem_minmax(0,1fr)] [&>div]:max-w-[13rem] min-[30rem]:[&>figcaption]:mt-0"
+            aspect="aspect-[3/5]"
+            sizes="(min-width: 1024px) 10rem, (min-width: 576px) 30vw, 45vw"
           />
         </li>
       ))}

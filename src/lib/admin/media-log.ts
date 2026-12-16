@@ -43,6 +43,13 @@ export const KIND_LABELS: Record<MediaKind, string> = {
 /** What the card photos are shown under. CLAUDE.md allows them as the one piece of official Pokémon material. */
 export const CARD_LICENCE = "Card image © its makers, shown as an example";
 
+/**
+ * What product photos the owner supplied are shown under (credit `{ kind: "owner" }`
+ * in src/data/product-examples.ts, such as the graded case photos). Like card
+ * photos, they have no source page to link to.
+ */
+export const SUPPLIED_LICENCE = "Supplied by PokeCap, shown as an example";
+
 /** One file an entry points to, as written in the data (a path under public/). */
 export interface MediaFileRef {
   /** What this file is for: "Image", "Poster", "Video, 1080p" and so on. */
@@ -68,6 +75,8 @@ export interface RawMediaEntry {
   files: MediaFileRef[];
   /** The data file it is listed in, from the project folder. Defaults to the usual one for its kind. */
   dataFile?: string;
+  /** A photo the owner supplied: no source link is expected, as with card photos. */
+  supplied?: boolean;
 }
 
 export interface CheckedFile extends MediaFileRef {
@@ -113,7 +122,7 @@ export interface MediaLog {
     flagged: number;
     missingFiles: number;
     badLicences: number;
-    /** Entries (other than card photos) with no https source link. */
+    /** Entries (other than card photos and photos the owner supplied) with no https source link. */
     badSourceLinks: number;
   };
   /** False when there was nothing to check the files against (so no file was called missing). */
@@ -144,7 +153,8 @@ const CC_BY_SA = /^cc[ -]by-sa( \d\.\d| \d)?$/;
 /**
  * Whether a licence is one CLAUDE.md allows for this kind of picture.
  *  - Nature photos and videos: public domain, CC0, or the owner's own.
- *  - Product photos: those, plus CC BY and CC BY-SA (credited).
+ *  - Product photos: those, plus CC BY and CC BY-SA (credited), and photos
+ *    the owner supplied (SUPPLIED_LICENCE).
  *  - Card photos: the card rule (the owner's chosen examples), and nothing else.
  * Anything "NC" (non-commercial) or "ND" (no changes) is never allowed.
  */
@@ -152,7 +162,7 @@ export function isLicenceAllowed(kind: MediaKind, licence: string): boolean {
   const value = normalise(licence);
   if (kind === "card") return licence === CARD_LICENCE;
   const free = PUBLIC_DOMAIN.test(value) || CC0.test(value) || OWN.test(value);
-  if (kind === "product") return free || CC_BY.test(value) || CC_BY_SA.test(value);
+  if (kind === "product") return free || licence === SUPPLIED_LICENCE || CC_BY.test(value) || CC_BY_SA.test(value);
   return free;
 }
 
@@ -237,8 +247,8 @@ export function buildMediaLog(raw: readonly RawMediaEntry[], lookups: MediaLogLo
     }
 
     const sourceUrl = safeHttpsUrl(item.sourceUrl);
-    // Card photos carry no source page; everything else must link to where it came from.
-    if (item.kind !== "card" && !sourceUrl) {
+    // Card photos and photos the owner supplied carry no source page; everything else must link to where it came from.
+    if (item.kind !== "card" && !item.supplied && !sourceUrl) {
       problems.push(
         item.sourceUrl ? "The source link is not an https address, so it is not shown." : "No source link is recorded.",
       );
@@ -416,7 +426,9 @@ export function showcaseEntries(module: Loose = showcaseModule as unknown as Loo
 /**
  * Product photos from src/data/product-examples.ts, whatever its shape: any
  * exported list whose items have a picture (`src`, or `image.src` /
- * `photo.src`). Items without one are drawn in code and only counted.
+ * `photo.src`). Items without one are drawn in code and only counted. An
+ * item whose credit is `{ kind: "owner" }` was supplied by the owner: it is
+ * logged under SUPPLIED_LICENCE, with no source link expected.
  */
 export function productEntries(module: Loose = productModule as unknown as Loose): {
   entries: RawMediaEntry[];
@@ -439,6 +451,7 @@ export function productEntries(module: Loose = productModule as unknown as Loose
         (candidate) => isObject(candidate) && (text(candidate.licence) || text(candidate.license)),
       );
       const creditObject: Loose = isObject(credit) ? credit : {};
+      const supplied = isObject(item.credit) && item.credit.kind === "owner";
       const id = text(item.id) ?? (picture.src as string);
       if (seen.has(id)) continue;
       seen.add(id);
@@ -449,10 +462,15 @@ export function productEntries(module: Loose = productModule as unknown as Loose
         title: text(item.title) ?? text(item.name) ?? text(creditObject.title) ?? id,
         width: count(picture.width) ?? count(item.width),
         height: count(picture.height) ?? count(item.height),
-        licence: text(creditObject.licence) ?? text(creditObject.license) ?? "",
-        author: text(creditObject.author) ?? text(creditObject.photographer) ?? "Not recorded",
-        sourceUrl: text(creditObject.sourceUrl) ?? text(creditObject.url) ?? text(creditObject.source),
+        licence: supplied ? SUPPLIED_LICENCE : (text(creditObject.licence) ?? text(creditObject.license) ?? ""),
+        author: supplied
+          ? "Supplied by PokeCap"
+          : (text(creditObject.author) ?? text(creditObject.photographer) ?? "Not recorded"),
+        sourceUrl: supplied
+          ? null
+          : (text(creditObject.sourceUrl) ?? text(creditObject.url) ?? text(creditObject.source)),
         files: [{ role: "Image", path: picture.src as string }],
+        ...(supplied ? { supplied: true } : {}),
       });
     }
   }

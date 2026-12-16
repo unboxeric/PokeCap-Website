@@ -69,7 +69,7 @@ The owner should replace these scans with their own photos of cards they have ha
 The photos of sealed packs and boxes and of a graded card in its case, in `public/products/`, come from [Wikimedia Commons](https://commons.wikimedia.org). Each one's photographer, licence and Commons page is recorded in `src/data/product-examples.ts`, shown in a credit line next to the photo, and listed on `/credits`.
 
 - The four sealed product examples are cropped from one photo, "Pokemon cards and sets.jpg" by Fernando Martello, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). The credits say they were cropped, as that licence asks.
-- The graded card example is "1909 T206 Honus Wagner Baseball Card with PSA grade EX 5-MC.jpg", which Commons lists as public domain.
+- The graded card examples are photos of graded slabs supplied by the owner (`public/cards/graded/`); no third-party licence applies.
 
 The graded cases drawn around the owner's card photos (`src/components/cards/graded-slab.tsx`) are our own drawings and copy no grading company's design.
 

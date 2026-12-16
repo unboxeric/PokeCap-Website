@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@/config/site";
 import { allCardExamples, cardAlt } from "@/data/card-examples";
 import { photos, videos, type MediaCredit } from "@/data/media";
-import { productExamples, type ProductExample } from "@/data/product-examples";
+import { isCommonsCredit, productExamples, type CommonsCredit, type ProductExample } from "@/data/product-examples";
 import { showcaseCards } from "@/data/showcase-cards";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
@@ -44,13 +44,25 @@ const mediaCredits: readonly { id: string; kind: "Photo" | "Video"; credit: Medi
   ...videos.map((item) => ({ id: item.id, kind: "Video" as const, credit: item.credit })),
 ];
 
+/** A product photo from Wikimedia Commons, with its credit narrowed so it can be listed. */
+type CommonsExample = ProductExample & { credit: CommonsCredit };
+
 /**
- * The product photos grouped by the Commons file they come from, because
- * several examples can be cropped from one photo.
+ * The Commons product photos grouped by the file they come from, because
+ * several examples can be cropped from one photo. Photos the owner supplied
+ * are not Commons files, so they are left out here and get one line instead.
  */
-const productSources: readonly { credit: ProductExample["credit"]; examples: readonly ProductExample[] }[] = [
-  ...Map.groupBy(productExamples, (example) => example.credit.sourceUrl).values(),
+const productSources: readonly { credit: CommonsCredit; examples: readonly CommonsExample[] }[] = [
+  ...Map.groupBy(
+    productExamples.filter((example): example is CommonsExample => isCommonsCredit(example.credit)),
+    (example) => example.credit.sourceUrl,
+  ).values(),
 ].map((examples) => ({ credit: examples[0]!.credit, examples }));
+
+/** True when some graded examples are photos the owner supplied. */
+const hasSuppliedGradedPhotos = productExamples.some(
+  (example) => example.kind === "graded" && example.credit.kind === "owner",
+);
 
 /** The single cards drawn on the site that use a real card photo. */
 const showcaseCardPhotos = showcaseCards.filter((card) => card.category === "singles" && card.photo);
@@ -101,8 +113,8 @@ export default function CreditsPage() {
 
       <ContentSection id="products" title="Sealed product and graded cards">
         <p>
-          The photos of sealed boxes, packs and graded cards come from Wikimedia Commons, shared under the licences
-          below. They are examples of the kinds of thing we buy, not our stock: nothing in them is for sale here.
+          The photos of sealed boxes and packs come from Wikimedia Commons, shared under the licences below. They are
+          examples of the kinds of thing we buy, not our stock: nothing in them is for sale here.
         </p>
         <ul className="flex flex-col gap-3">
           {productSources.map(({ credit, examples }) => {
@@ -141,6 +153,12 @@ export default function CreditsPage() {
             );
           })}
         </ul>
+        {hasSuppliedGradedPhotos ? (
+          <p>
+            The photos of graded cards in their cases were supplied by {siteConfig.name}. They show cards as examples,
+            not stock.
+          </p>
+        ) : null}
       </ContentSection>
 
       <ContentSection id="cards" title="Card photos">

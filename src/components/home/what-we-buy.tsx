@@ -61,6 +61,15 @@ const sealedFan = ["booster-display-box", "booster-bundles", "build-and-battle-b
   .map((id) => sealedPhotos.find((example) => example.id === id))
   .filter((example): example is ProductExample => Boolean(example));
 
+/** The graded photos for the small pocket: Shining Charizard in front, a Japanese promo either side. */
+const gradedFan = [
+  "shining-charizard-neo-destiny-psa-8",
+  "squirtle-mcdonalds-japanese-psa-10",
+  "ditto-phantom-gate-promo-japanese-psa-9",
+]
+  .map((id) => gradedPhotos.find((example) => example.id === id))
+  .filter((example): example is ProductExample => Boolean(example));
+
 const firstGraded = gradedExamples[0];
 
 /** The drawn case, used only while there is no real photo of a graded card. */
@@ -86,12 +95,12 @@ const pockets: Record<BuyingId, { art: ReactNode; width: string; rest: string; p
       ? { art: <ProductFan examples={sealedFan} />, width: "w-[86%]", rest: "", photos: sealedFan }
       : { art: <CardArt product={showcase("sealed", 0)} />, width: "w-[56%]", rest: "-rotate-1" },
   graded:
-    gradedPhotos.length > 0
+    gradedFan.length > 0
       ? {
-          art: <ProductFan examples={gradedPhotos} aspect="aspect-[3/5]" />,
-          width: "w-[62%]",
-          rest: "rotate-2",
-          photos: gradedPhotos,
+          art: <ProductFan examples={gradedFan} aspect="aspect-[3/5]" />,
+          width: "w-[78%]",
+          rest: "",
+          photos: gradedFan,
         }
       : { art: gradedFallback, width: "w-[50%]", rest: "rotate-2" },
   collections: { art: <Pile />, width: "w-[52%]", rest: "rotate-1" },
@@ -100,7 +109,8 @@ const pockets: Record<BuyingId, { art: ReactNode; width: string; rest: string; p
 /**
  * What PokeCap buys, laid out like a page from a card binder: four pockets,
  * one kind of thing in each. Below it, a shelf of examples: real photos of
- * sealed product and graded cards, each with its photographer's credit.
+ * sealed product (with the photographer's credit) and of graded cards (photos
+ * the owner supplied, which need no credit line).
  *
  * The pictures are examples (not stock, not links, never priced); the words
  * carry the meaning.
@@ -167,13 +177,12 @@ export function WhatWeBuy() {
 }
 
 /**
- * Real photos of sealed product and graded cards, side by side on wide
- * screens. One glass panel for the whole shelf (CLAUDE.md: one glass layer
- * per section).
+ * Real photos of sealed product, then of graded cards, one row each. One glass
+ * panel for the whole shelf (CLAUDE.md: one glass layer per section).
  */
 function ExampleShelf() {
   return (
-    <Glass className="mt-8 grid grid-cols-1 gap-x-8 gap-y-10 p-5 sm:p-8 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+    <Glass className="mt-8 grid grid-cols-1 gap-y-10 p-5 sm:p-8">
       <div>
         <h3 id="sealed-examples" className="display-sm">
           Sealed product, for example
@@ -196,21 +205,25 @@ function ExampleShelf() {
         <ProductCredits examples={sealedPhotos} className="mt-3" />
       </div>
 
-      <div className="lg:border-l-2 lg:border-dashed lg:border-pine/30 lg:pl-8">
+      <div className="border-t-2 border-dashed border-pine/30 pt-8">
         <h3 id="graded-examples" className="display-sm">
-          Graded cards, for example
+          Examples of graded cards
         </h3>
         <p className="mt-1.5 max-w-[60ch]">
           Cards a grading company has already checked, graded and sealed in a clear case with a label.
         </p>
         {gradedPhotos.length > 0 ? (
-          <ul role="list" aria-labelledby="graded-examples" className="mt-6 grid grid-cols-1 gap-6">
+          <ul
+            role="list"
+            aria-labelledby="graded-examples"
+            className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 min-[36rem]:grid-cols-3 lg:grid-cols-5"
+          >
             {gradedPhotos.map((example) => (
               <li key={example.id}>
                 <ProductPhoto
                   example={example}
-                  sizes="(min-width: 1024px) 12rem, 50vw"
-                  className="grid grid-cols-1 items-start gap-y-3 min-[30rem]:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] min-[30rem]:gap-x-5 [&>div]:max-w-[12rem] min-[30rem]:[&>figcaption]:mt-0"
+                  aspect="aspect-[3/5]"
+                  sizes="(min-width: 1024px) 12rem, (min-width: 576px) 30vw, 45vw"
                 />
               </li>
             ))}
@@ -220,9 +233,7 @@ function ExampleShelf() {
         )}
       </div>
 
-      <p className="text-[0.95rem] lg:col-span-2">
-        Examples of what we buy. Nothing here is for sale, and none of it has a price.
-      </p>
+      <p className="text-[0.95rem]">Examples of what we buy. Nothing here is for sale, and none of it has a price.</p>
     </Glass>
   );
 }

@@ -1,22 +1,28 @@
 /**
  * Real photos of sealed product and graded cards, shown on the home page
- * ("What we buy"), on the graded cards guide, and credited on /credits.
+ * ("Examples of what we buy"), on the graded cards guide, and on /credits.
  *
  * Nothing here is stock. These are examples of the kinds of thing PokeCap
  * buys, never items for sale, and none of them carries a price.
  *
- * Every photo comes from Wikimedia Commons under a free licence (public
- * domain, CC0, CC BY or CC BY-SA). The credit must stay with the photo:
- * the photographer, the licence, and a link to the file's page. To add one,
- * put a WebP (at most 1280 pixels wide) in public/products/ and add an entry
- * below with its credit.
+ * Two kinds of photo, told apart by `credit.kind`:
+ *  - "commons": from Wikimedia Commons under a free licence (public domain,
+ *    CC0, CC BY or CC BY-SA). The credit must stay with the photo: the
+ *    photographer, the licence, and a link to the file's page. Put a WebP (at
+ *    most 1280 pixels wide) in public/products/ and add an entry with its credit.
+ *  - "owner": photos the owner supplied, like the card photos in public/cards.
+ *    There is no photographer, licence or link to record, so none is invented:
+ *    they show no credit line, and /credits says in one line that PokeCap
+ *    supplied them. The graded examples live in public/cards/graded/.
  *
  * Several sealed examples are cropped from the same photo of a shelf of
  * boxes and packs; `cropped: true` marks them, because a CC BY-SA licence
  * asks us to say when a photo was changed.
  */
 
-export interface ProductCredit {
+/** A photo from Wikimedia Commons, credited as its licence asks. */
+export interface CommonsCredit {
+  kind: "commons";
   /** The photographer, as named on the file's page. */
   author: string;
   /** The licence's short name, for example "CC BY-SA 4.0" or "Public domain". */
@@ -31,6 +37,13 @@ export interface ProductCredit {
   cropped?: boolean;
 }
 
+/** A photo the owner supplied ("supplied by PokeCap"). Nothing else is recorded, on purpose. */
+export interface OwnerCredit {
+  kind: "owner";
+}
+
+export type ProductCredit = CommonsCredit | OwnerCredit;
+
 export interface ProductExample {
   /** A short id, also used as the React key and the file name. */
   id: string;
@@ -43,19 +56,25 @@ export interface ProductExample {
   height: number;
   /** One plain sentence saying what is in the photo. */
   alt: string;
-  /** A short extra line shown with the photo where there is room. */
-  note?: string;
   credit: ProductCredit;
+}
+
+/** True for a Commons photo, which must be shown with its credit. */
+export function isCommonsCredit(credit: ProductCredit): credit is CommonsCredit {
+  return credit.kind === "commons";
 }
 
 /** "Pokemon cards and sets.jpg" by Fernando Martello: a shop shelf of sealed boxes and packs. */
 const shelfCredit = {
+  kind: "commons",
   author: "Fernando Martello",
   licence: "CC BY-SA 4.0",
   licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
   sourceUrl: "https://commons.wikimedia.org/wiki/File:Pokemon_cards_and_sets.jpg",
   fileTitle: "Pokemon cards and sets.jpg",
-} as const satisfies ProductCredit;
+} as const satisfies CommonsCredit;
+
+const suppliedByPokeCap = { kind: "owner" } as const satisfies OwnerCredit;
 
 export const productExamples: readonly ProductExample[] = [
   {
@@ -66,7 +85,6 @@ export const productExamples: readonly ProductExample[] = [
     width: 440,
     height: 270,
     alt: "Three sealed Pokémon booster packs standing side by side, printed in Spanish.",
-    note: "Single packs, English or another language, never opened.",
     credit: { ...shelfCredit, cropped: true },
   },
   {
@@ -77,7 +95,6 @@ export const productExamples: readonly ProductExample[] = [
     width: 380,
     height: 390,
     alt: "Two sealed Pokémon booster bundle boxes, one in English and one in Spanish, each holding six packs.",
-    note: "Boxes of packs, still in their factory wrap.",
     credit: { ...shelfCredit, cropped: true },
   },
   {
@@ -88,7 +105,6 @@ export const productExamples: readonly ProductExample[] = [
     width: 406,
     height: 305,
     alt: "Two sealed Pokémon Build & Battle boxes side by side.",
-    note: "Boxed sets with packs inside, unopened.",
     credit: { ...shelfCredit, cropped: true },
   },
   {
@@ -99,26 +115,59 @@ export const productExamples: readonly ProductExample[] = [
     width: 380,
     height: 445,
     alt: "An open shop display box full of sealed Pokémon booster packs.",
-    note: "Full boxes of packs, as they come from the maker.",
     credit: { ...shelfCredit, cropped: true },
   },
+  // Graded cards in PSA cases, from photos the owner supplied. The alt text
+  // reads the label as printed: year, card, number, and the grade.
   {
-    id: "graded-psa-baseball-card",
+    id: "shining-charizard-neo-destiny-psa-8",
     kind: "graded",
-    title: "A graded card in its case",
-    src: "/products/graded-psa-baseball-card.webp",
-    width: 448,
-    height: 744,
-    alt: "An old baseball card sealed in a clear plastic grading case, with the grading company's label across the top.",
-    note: "This one is a 1909 baseball card. Graded Pokémon cards come back in the same kind of clear, sealed case.",
-    credit: {
-      // As named on the file's page. The card is from 1909, and Commons lists the file as public domain.
-      author: "Uncredited baseball card artist",
-      licence: "Public domain",
-      sourceUrl:
-        "https://commons.wikimedia.org/wiki/File:1909_T206_Honus_Wagner_Baseball_Card_with_PSA_grade_EX_5-MC.jpg",
-      fileTitle: "1909 T206 Honus Wagner Baseball Card with PSA grade EX 5-MC.jpg",
-    },
+    title: "Shining Charizard, Neo Destiny, PSA 8",
+    src: "/cards/graded/shining-charizard-neo-destiny-psa-8.webp",
+    width: 800,
+    height: 1375,
+    alt: "A 2002 English Shining Charizard card from Neo Destiny, number 107, in a PSA case whose label reads NM-MT 8.",
+    credit: suppliedByPokeCap,
+  },
+  {
+    id: "squirtle-mcdonalds-japanese-psa-10",
+    kind: "graded",
+    title: "Squirtle, Japanese McDonald's promo, PSA 10",
+    src: "/cards/graded/squirtle-mcdonalds-japanese-psa-10.webp",
+    width: 800,
+    height: 1326,
+    alt: "A 2002 Japanese McDonald's Squirtle holo card, number 007, in a PSA case whose label reads GEM MT 10.",
+    credit: suppliedByPokeCap,
+  },
+  {
+    id: "ditto-phantom-gate-promo-japanese-psa-9",
+    kind: "graded",
+    title: "Ditto, Japanese Phantom Gate promo, PSA 9",
+    src: "/cards/graded/ditto-phantom-gate-promo-japanese-psa-9.webp",
+    width: 800,
+    height: 1350,
+    alt: "A 2014 Japanese Ditto holo card, an XY promo for Phantom Gate, number 77, in a PSA case whose label reads MINT 9.",
+    credit: suppliedByPokeCap,
+  },
+  {
+    id: "raichu-bulbasaur-deck-japanese-psa-10",
+    kind: "graded",
+    title: "Raichu, Japanese Bulbasaur deck, PSA 10",
+    src: "/cards/graded/raichu-bulbasaur-deck-japanese-psa-10.webp",
+    width: 800,
+    height: 1360,
+    alt: "A 1999 Japanese Raichu card from the Bulbasaur deck, number 3, in a PSA case whose label reads GEM MT 10.",
+    credit: suppliedByPokeCap,
+  },
+  {
+    id: "bulbasaur-bulbasaur-deck-japanese-psa-10",
+    kind: "graded",
+    title: "Bulbasaur, Japanese Bulbasaur deck, PSA 10",
+    src: "/cards/graded/bulbasaur-bulbasaur-deck-japanese-psa-10.webp",
+    width: 800,
+    height: 1299,
+    alt: "A 1999 Japanese Bulbasaur card from the Bulbasaur deck, number 18, in a PSA case whose label reads GEM MT 10.",
+    credit: suppliedByPokeCap,
   },
 ] as const;
 

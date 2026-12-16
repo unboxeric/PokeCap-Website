@@ -52,6 +52,31 @@
       "width": 734,
       "height": 1024
     },
+    "/cards/graded/bulbasaur-bulbasaur-deck-japanese-psa-10.webp": {
+      "bytes": 92232,
+      "width": 800,
+      "height": 1299
+    },
+    "/cards/graded/ditto-phantom-gate-promo-japanese-psa-9.webp": {
+      "bytes": 89232,
+      "width": 800,
+      "height": 1350
+    },
+    "/cards/graded/raichu-bulbasaur-deck-japanese-psa-10.webp": {
+      "bytes": 96060,
+      "width": 800,
+      "height": 1360
+    },
+    "/cards/graded/shining-charizard-neo-destiny-psa-8.webp": {
+      "bytes": 219790,
+      "width": 800,
+      "height": 1375
+    },
+    "/cards/graded/squirtle-mcdonalds-japanese-psa-10.webp": {
+      "bytes": 184442,
+      "width": 800,
+      "height": 1326
+    },
     "/cards/jirachi-promo-nintendo.webp": {
       "bytes": 104794,
       "width": 600,
@@ -283,11 +308,6 @@
       "bytes": 31076,
       "width": 406,
       "height": 305
-    },
-    "/products/graded-psa-baseball-card.webp": {
-      "bytes": 46942,
-      "width": 448,
-      "height": 744
     }
   },
   "usage": {
@@ -314,7 +334,7 @@
         "/schedule",
         "/sell"
       ],
-      "src/data/product-examples.ts": ["/credits", "/guides/graded-pokemon-cards"],
+      "src/data/product-examples.ts": ["/", "/credits", "/guides/graded-pokemon-cards"],
       "src/data/showcase-cards.ts": ["/", "/credits"]
     },
     "named": {
@@ -426,8 +446,8 @@
         "/guides/where-to-sell-pokemon-cards"
       ],
       "condition-guide": ["/condition-guide"],
-      "credit": ["/credits"],
       "darkness": ["/", "/condition-guide", "/faq"],
+      "ditto-phantom-gate-promo-japanese-psa-9": ["/"],
       "dragonite-promo-wizards": [
         "/condition-guide",
         "/faq",
@@ -448,6 +468,7 @@
         "/",
         "/condition-guide",
         "/contact",
+        "/credits",
         "/faq",
         "/guides/card-show-tips",
         "/guides/graded-pokemon-cards",
@@ -591,6 +612,7 @@
         "/sell",
         "/terms"
       ],
+      "owner": ["/credits"],
       "psychic": [
         "/",
         "/condition-guide",
@@ -647,6 +669,7 @@
         "/sell",
         "/terms"
       ],
+      "shining-charizard-neo-destiny-psa-8": ["/"],
       "singles": [
         "/",
         "/condition-guide",
@@ -689,6 +712,7 @@
         "/sell",
         "/terms"
       ],
+      "squirtle-mcdonalds-japanese-psa-10": ["/"],
       "store-and-ship-pokemon-cards": [
         "/",
         "/about",

@@ -1,32 +1,36 @@
 import Image from "next/image";
 import { safeSourceUrl } from "@/components/motion/media-source";
-import type { ProductCredit as Credit, ProductExample } from "@/data/product-examples";
+import { isCommonsCredit, type CommonsCredit, type ProductExample } from "@/data/product-examples";
 import { cn } from "@/lib/utils";
 
 /**
- * Real photos of sealed product and graded cards, taken from Wikimedia
- * Commons and listed (with their credit) in src/data/product-examples.ts.
+ * Real photos of sealed product and graded cards, listed (with their credit)
+ * in src/data/product-examples.ts.
  *
  * They are examples of what PokeCap buys: never stock, never priced. Every
- * photo is shown with a visible credit line, because the licences (CC BY and
- * CC BY-SA) ask for one.
+ * Wikimedia Commons photo is shown with a visible credit line, because the
+ * licences (CC BY and CC BY-SA) ask for one. Photos the owner supplied have
+ * no credit to show, so they get none.
  */
 
 /** "Photo: Jane Doe, CC BY-SA 4.0", plus "(cropped)" when we cut it out of a larger photo. */
-export function productCreditText(credit: Credit): string {
+export function productCreditText(credit: CommonsCredit): string {
   return `Photo: ${credit.author}, ${credit.licence}${credit.cropped ? " (cropped)" : ""}`;
 }
 
 /**
  * The credits for a group of photos, one line per source photo (several
  * examples can be cropped from the same photo). Each line links to the file's
- * page on Commons, which also has the full licence.
+ * page on Commons, which also has the full licence. Photos the owner
+ * supplied are skipped; when nothing is left, nothing is rendered.
  */
 export function ProductCredits({ examples, className }: { examples: readonly ProductExample[]; className?: string }) {
   const seen = new Set<string>();
   const credits = examples
     .map((example) => example.credit)
+    .filter(isCommonsCredit)
     .filter((credit) => !seen.has(credit.sourceUrl) && seen.add(credit.sourceUrl));
+  if (credits.length === 0) return null;
   return (
     <ul role="list" className={cn("text-[0.9rem] leading-snug text-ink-soft", className)}>
       {credits.map((credit) => {
@@ -64,7 +68,7 @@ interface ProductPhotoProps {
   sizes?: string;
   /** Crop the photo to this shape (a Tailwind aspect class). Leave it out to show the whole photo. */
   aspect?: string;
-  /** Show the title (and note) under the photo. */
+  /** Show the title under the photo. */
   showTitle?: boolean;
   /** Show the credit line under the photo. Turn it off when the group's credits are shown together. */
   showCredit?: boolean;
@@ -72,7 +76,7 @@ interface ProductPhotoProps {
 }
 
 /**
- * One photo in a sticker frame, with its title and credit. It leans back a
+ * One photo in a sticker frame, with its title and (for a Commons photo) its credit. It leans back a
  * little when the pointer is over it (put `group` on it or a parent), and
  * stays still under reduced motion.
  */
@@ -84,6 +88,7 @@ export function ProductPhoto({
   showCredit = true,
   className,
 }: ProductPhotoProps) {
+  const credited = showCredit && isCommonsCredit(example.credit);
   return (
     <figure className={cn("group", className)}>
       <div
@@ -102,15 +107,12 @@ export function ProductPhoto({
           className={cn("h-auto w-full", aspect && cn(aspect, "object-cover"))}
         />
       </div>
-      {showTitle || showCredit ? (
+      {showTitle || credited ? (
         <figcaption className="mt-2.5">
           {showTitle ? (
-            <>
-              <span className="block font-display text-[1.02rem] leading-tight">{example.title}</span>
-              {example.note ? <span className="mt-0.5 block text-[0.95rem]">{example.note}</span> : null}
-            </>
+            <span className="block font-display text-[1.02rem] leading-tight">{example.title}</span>
           ) : null}
-          {showCredit ? <ProductCredits examples={[example]} /> : null}
+          {credited ? <ProductCredits examples={[example]} /> : null}
         </figcaption>
       ) : null}
     </figure>

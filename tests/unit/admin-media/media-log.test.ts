@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CARD_LICENCE,
+  SUPPLIED_LICENCE,
   buildMediaLog,
   cardEntries,
   combinePages,
@@ -242,6 +243,42 @@ describe("reading the data files", () => {
     expect(drawn).toBe(1);
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({ kind: "product", title: "Box", width: 800, licence: "CC BY-SA 4.0" });
+  });
+
+  it("logs a photo the owner supplied without a source link, and does not flag it", () => {
+    const { entries } = productEntries({
+      productExamples: [
+        {
+          id: "slab",
+          title: "Slab",
+          src: "/cards/graded/slab.webp",
+          width: 800,
+          height: 1300,
+          credit: { kind: "owner" },
+        },
+      ],
+    });
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ licence: SUPPLIED_LICENCE, sourceUrl: null, supplied: true });
+    const log = buildMediaLog(entries, { fileSize: present({ "/cards/graded/slab.webp": 1024 }) });
+    expect(log.entries[0]!.problems).toEqual([]);
+    expect(log.totals.flagged).toBe(0);
+  });
+
+  it("still flags a Commons product photo with no source link", () => {
+    const { entries } = productEntries({
+      productExamples: [
+        { id: "box", title: "Box", src: "/products/box.webp", credit: { kind: "commons", licence: "CC BY-SA 4.0" } },
+      ],
+    });
+    expect(buildMediaLog(entries).entries[0]!.problemKinds).toEqual(["source-link"]);
+  });
+
+  it("flags no licence or source link in the real data", () => {
+    const real = [...mediaEntries(), ...cardEntries(), ...showcaseEntries(), ...productEntries().entries];
+    const log = buildMediaLog(real);
+    expect(log.totals.badLicences).toBe(0);
+    expect(log.totals.badSourceLinks).toBe(0);
   });
 
   it("every entry in the real data passes its licence check", () => {
