@@ -1302,7 +1302,9 @@
    * faint caps and the glows below, which are already soft), so a live
    * backdrop blur would only redraw the same picture on every scrolled frame,
    * and over two large panels that was most of the footer's cost. The tint
-   * over that still background looks the same; the rim and highlight stay.
+   * over that still background gives nearly the same pane; the rim and
+   * highlight stay. The colour the live filter used to add comes from the
+   * glow below instead.
    */
   .footer-panel.glass::before {
     -webkit-backdrop-filter: none;
@@ -1310,8 +1312,12 @@
   }
 
   /* The footer's ink band glows with soft colour behind its glass panels.
-     It covers only the part with the panels, clear of the white legal lines. */
+     It covers only the part with the panels, clear of the white legal lines.
+     The glow is richer than it looks around the panels would need: the glass
+     used to saturate what was behind it, and without that the panels turned
+     grey. A still filter on a still element is drawn once, not every frame. */
   .footer-glow {
+    filter: saturate(1.6);
     background:
       radial-gradient(closest-side, color-mix(in oklab, var(--color-lagoon) 90%, transparent), transparent) 0% 100% /
         min(40rem, 90%) 26rem no-repeat,

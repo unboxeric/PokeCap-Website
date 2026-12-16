@@ -12,6 +12,7 @@
 //
 // No dependencies beyond Node itself. The rules for "Used on" live here, once:
 // the admin page uses these same functions under `next dev` to check live.
+import { realpathSync } from "node:fs";
 import { open, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -451,8 +452,20 @@ async function main() {
   console.log(`Wrote ${MANIFEST_PATH} (${count} media files).`);
 }
 
+/** True when Node was started with this file, also when it was reached through a symlinked folder. */
+function isRunDirectly() {
+  if (!process.argv[1]) return false;
+  try {
+    // Node gives this module its real path, so compare real paths: otherwise a symlinked
+    // checkout would skip main() and `--check` would quietly pass.
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
 // Only when run as `node scripts/media/manifest.mjs`, never when imported (by a test or the admin page).
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isRunDirectly()) {
   main().catch((error) => {
     console.error(error);
     process.exitCode = 1;

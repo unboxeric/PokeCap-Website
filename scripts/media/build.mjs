@@ -1,26 +1,39 @@
-// Builds the nature photos and video clips in public/media/ and the list the
-// site reads them from (src/data/media.ts).
+// Prepares nature photos and video clips for public/media/, and checks that
+// the three places that describe them agree. See scripts/media/README.md for
+// the plain-words guide.
 //
-//   node scripts/media/build.mjs                 encode anything new, then rewrite the list
-//   node scripts/media/build.mjs --only <id>     encode just one photo or clip
-//   node scripts/media/build.mjs --force         encode everything again
-//   node scripts/media/build.mjs --originals <folder>
+//   node scripts/media/build.mjs check
+//       Checks src/data/media.ts, scripts/media/sources.json and the files in
+//       public/media/ against each other. Changes nothing. Run it after every
+//       change to any of the three.
 //
-// What to encode is described in scripts/media/sources.json. The originals
-// themselves are large and are NOT kept in the repository: put them in
-// scripts/media/originals/ (git ignores that folder). An entry whose original
-// is missing is left alone as long as its encoded files are already in
-// public/media/, so the list can always be rebuilt without the originals.
+//   node scripts/media/build.mjs photo <id> [original] [--out <folder>]
+//       Makes public/media/photos/<id>.webp from an original, then prints the
+//       entry to paste into the `photos` list in src/data/media.ts.
+//
+//   node scripts/media/build.mjs video <id> <original> --seconds 10 [--start 12] [--loop crossfade|cut] [--out <folder>]
+//       Makes the four files of a clip in public/media/videos/, then prints
+//       the entry to paste into the `videos` list in src/data/media.ts.
+//
+// The id must already have a record in scripts/media/sources.json (its
+// credit: where it came from, who made it, its licence). Without [original],
+// the photo is looked for in scripts/media/originals/ as <id>.jpg (or .jpeg,
+// .png, .tif, .tiff, .webp). --out writes the files somewhere else, to look
+// at them before they go on the site.
+//
+// This script never writes src/data/media.ts: that file is kept by hand (it
+// also says which photo each page shows), so the script prints the entry and
+// a person pastes it in and writes its description.
 //
 // Photos need nothing but this repository (sharp). Videos also need ffmpeg and
-// ffprobe on the PATH. See scripts/media/README.md for the plain-words guide.
+// ffprobe on the PATH.
 import sharp from "sharp";
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
@@ -28,163 +41,334 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const PUBLIC = path.join(ROOT, "public");
 const LIST = path.join(ROOT, "src/data/media.ts");
+const SOURCES = path.join(HERE, "sources.json");
+const ORIGINALS = path.join(HERE, "originals");
 
-// The licences the site accepts. The first two are the only ones allowed for
-// files that came from somewhere else. To use this script for the owner's own
-// photos, add a wording here (for example "Own photo") and the generated type
-// in src/data/media.ts follows; the component that shows credits must then be
-// taught how to word it.
+// The licences the site accepts. These two are the only ones allowed for
+// files that came from somewhere else. A photo the owner took needs its own
+// wording added here, in the MediaCredit type in src/data/media.ts, and in
+// the credits on /credits.
 const LICENCES = ["Public domain", "CC0"];
 const TAGS = ["ocean", "beach", "island", "forest", "waterfall", "mountain", "lake", "sky", "river", "autumn", "sunrise", "mist", "tall-ok"];
 
 const PHOTO_WIDTH = 3840;
 const PHOTO_MAX_BYTES = 1.6 * 1024 * 1024;
+const MEDIA_MAX_BYTES = 80 * 1024 * 1024;
 const UHD = { width: 3840, height: 2160, maxBytes: 14 * 1024 * 1024, crf: 24, crfLimit: 34 };
 const HD = { width: 1920, height: 1080, maxBytes: 4 * 1024 * 1024, crf: 23, crfLimit: 34 };
 const WEBM = { width: 1920, height: 1080, maxBytes: 3 * 1024 * 1024, crf: 33, crfLimit: 45 };
 const MAX_FPS = 30;
+const ORIGINAL_EXTENSIONS = [".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"];
 
 // ---------------------------------------------------------------- arguments
-const args = process.argv.slice(2);
-const flag = (name) => args.includes(name);
-const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
-const FORCE = flag("--force");
-const ONLY = option("--only");
-const ORIGINALS = path.resolve(option("--originals") ?? path.join(HERE, "originals"));
-
-const sources = JSON.parse(await readFile(path.join(HERE, "sources.json"), "utf8"));
-checkSources(sources);
-
-await mkdir(path.join(PUBLIC, "media/photos"), { recursive: true });
-await mkdir(path.join(PUBLIC, "media/videos"), { recursive: true });
-
-const photoEntries = [];
-for (const source of sources.photos) {
-  const out = path.join(PUBLIC, "media/photos", `${source.id}.webp`);
-  if (wanted(source, [out])) await encodePhoto(source, out);
-  if (!existsSync(out)) {
-    console.warn(`! ${source.id}: no original and no encoded file, left out of the list`);
-    continue;
-  }
-  photoEntries.push(await describePhoto(source, out));
+const [command, ...rest] = process.argv.slice(2);
+const options = {};
+const positional = [];
+for (let i = 0; i < rest.length; i += 1) {
+  if (rest[i].startsWith("--")) options[rest[i].slice(2)] = rest[(i += 1)];
+  else positional.push(rest[i]);
 }
 
-const videoEntries = [];
-for (const source of sources.videos) {
-  const base = path.join(PUBLIC, "media/videos", source.id);
-  const files = {
-    uhd: `${base}-2160.mp4`,
-    hd: `${base}-1080.mp4`,
-    webm: `${base}-1080.webm`,
-    poster: `${base}-poster.webp`,
-  };
-  if (wanted(source, [files.uhd, files.hd, files.poster])) await encodeVideo(source, files);
-  if (![files.uhd, files.hd, files.poster].every((file) => existsSync(file))) {
-    console.warn(`! ${source.id}: no original and no encoded files, left out of the list`);
-    continue;
-  }
-  videoEntries.push(await describeVideo(source, files));
+if (command === "check") await check();
+else if (command === "photo") await makePhoto(positional[0], positional[1]);
+else if (command === "video") await makeVideo(positional[0], positional[1]);
+else {
+  console.error("Usage: node scripts/media/build.mjs check | photo <id> [original] | video <id> <original> --seconds <n>");
+  console.error("See scripts/media/README.md.");
+  process.exit(1);
 }
 
-await writeFile(LIST, renderList(photoEntries, videoEntries));
-console.log(`\nWrote ${path.relative(ROOT, LIST)}: ${photoEntries.length} photos, ${videoEntries.length} videos`);
+// ------------------------------------------------------------------ records
 
-// ------------------------------------------------------------------ helpers
-
-/** Should this entry be encoded on this run? */
-function wanted(source, outputs) {
-  if (ONLY && ONLY !== source.id) return false;
-  const original = path.join(ORIGINALS, source.file);
-  if (!existsSync(original)) return false;
-  return FORCE || ONLY === source.id || !outputs.every((file) => existsSync(file));
+async function readSources() {
+  return JSON.parse(await readFile(SOURCES, "utf8"));
 }
 
-function checkSources({ photos, videos }) {
-  const seen = new Set();
+/** Problems with one record in sources.json, as sentences. Every record has the same shape. */
+function recordProblems(record, kind) {
+  const where = `${kind} "${record.id}" in sources.json`;
   const problems = [];
-  for (const [kind, list] of [
-    ["photo", photos],
-    ["video", videos],
-  ]) {
-    for (const s of list) {
-      const where = `${kind} "${s.id}"`;
-      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.id ?? "")) problems.push(`${where}: id must be lower-case words joined by dashes`);
-      if (seen.has(`${kind}:${s.id}`)) problems.push(`${where}: id is used twice`);
-      seen.add(`${kind}:${s.id}`);
-      for (const field of ["file", "title", "author", "sourceUrl", "alt"]) {
-        if (typeof s[field] !== "string" || s[field].trim() === "") problems.push(`${where}: "${field}" is missing`);
-      }
-      if (!LICENCES.includes(s.licence)) problems.push(`${where}: licence must be one of ${LICENCES.join(", ")}`);
-      if (!/^https:\/\//.test(s.sourceUrl ?? "")) problems.push(`${where}: sourceUrl must start with https://`);
-      for (const tag of s.tags ?? []) if (!TAGS.includes(tag)) problems.push(`${where}: unknown tag "${tag}"`);
-      if (kind === "video" && !(s.seconds >= 4 && s.seconds <= 20)) problems.push(`${where}: "seconds" should be between 4 and 20`);
-    }
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(record.id ?? "")) problems.push(`${where}: id must be lower-case words joined by dashes`);
+  for (const field of ["commonsTitle", "sourceUrl", "author"]) {
+    if (typeof record[field] !== "string" || record[field].trim() === "") problems.push(`${where}: "${field}" is missing`);
   }
-  if (problems.length > 0) {
-    console.error("scripts/media/sources.json needs fixing:\n- " + problems.join("\n- "));
+  if (!/^File:/.test(record.commonsTitle ?? "")) problems.push(`${where}: commonsTitle must start with "File:", as on Commons`);
+  if (!/^https:\/\//.test(record.sourceUrl ?? "")) problems.push(`${where}: sourceUrl must start with https://`);
+  if (!LICENCES.includes(record.licence)) problems.push(`${where}: licence must be one of ${LICENCES.join(", ")}`);
+  for (const field of ["originalWidth", "originalHeight"]) {
+    if (!(Number.isInteger(record[field]) && record[field] > 0)) problems.push(`${where}: "${field}" must be the original's size in pixels`);
+  }
+  return problems;
+}
+
+async function findRecord(id, kind) {
+  const sources = await readSources();
+  const record = sources[`${kind}s`].find((item) => item.id === id);
+  if (!record) {
+    console.error(`x There is no ${kind} "${id}" in scripts/media/sources.json. Add its record first (see the README).`);
     process.exit(1);
   }
+  const problems = recordProblems(record, kind);
+  if (problems.length > 0) {
+    console.error(problems.map((problem) => `x ${problem}`).join("\n"));
+    process.exit(1);
+  }
+  return record;
+}
+
+/** The credit as media.ts writes it. The title is the Commons file name without "File:" and the extension. */
+function creditOf(record) {
+  return {
+    title: record.commonsTitle.replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, ""),
+    author: record.author,
+    sourceUrl: record.sourceUrl,
+    licence: record.licence,
+  };
+}
+
+/** A path from the project folder when it is inside it, the full path otherwise. */
+function shortName(file) {
+  const relative = path.relative(ROOT, file);
+  return relative.startsWith("..") ? file : relative;
 }
 
 function megabytes(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
+/** Writes `value` the way the entries in media.ts are written (unquoted keys, trailing commas). */
+function asCode(value, indent = "  ") {
+  const inner = indent + "  ";
+  if (Array.isArray(value)) return `[${value.map((item) => asCode(item, indent)).join(", ")}]`;
+  if (value && typeof value === "object") {
+    const lines = Object.entries(value).map(([key, item]) => {
+      const name = /^[a-z][a-zA-Z0-9]*$/.test(key) ? key : JSON.stringify(key);
+      return `${inner}${name}: ${asCode(item, inner)},`;
+    });
+    return `{\n${lines.join("\n")}\n${indent}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function printEntry(listName, entry) {
+  console.log(`\nPaste this into the \`${listName}\` list in src/data/media.ts, then write its alt text and tags:\n`);
+  console.log(`  ${asCode(entry)},\n`);
+  console.log("Then run: node scripts/media/build.mjs check");
+}
+
+// -------------------------------------------------------------------- check
+
+async function check() {
+  const problems = [];
+  const warnings = [];
+  const sources = await readSources();
+  const media = await loadMediaList();
+
+  for (const kind of ["photo", "video"]) {
+    const seen = new Set();
+    for (const record of sources[`${kind}s`] ?? []) {
+      problems.push(...recordProblems(record, kind));
+      if (seen.has(record.id)) problems.push(`${kind} "${record.id}" is in sources.json twice`);
+      seen.add(record.id);
+    }
+  }
+
+  const records = new Map(sources.photos.map((record) => [record.id, record]));
+  const listed = new Set();
+  for (const photo of media.photos) {
+    const where = `photo "${photo.id}" in media.ts`;
+    if (listed.has(photo.id)) problems.push(`${where} is listed twice`);
+    listed.add(photo.id);
+    const record = records.get(photo.id);
+    if (!record) problems.push(`${where} has no record in sources.json`);
+    else {
+      const expected = creditOf(record);
+      for (const field of Object.keys(expected)) {
+        if (photo.credit[field] !== expected[field]) {
+          problems.push(`${where}: credit.${field} is ${JSON.stringify(photo.credit[field])}, sources.json says ${JSON.stringify(expected[field])}`);
+        }
+      }
+    }
+    if (!photo.alt?.trim() || /TODO/.test(photo.alt)) problems.push(`${where} needs its alt text`);
+    for (const tag of photo.tags) if (!TAGS.includes(tag)) problems.push(`${where}: unknown tag "${tag}"`);
+    if (photo.src !== `/media/photos/${photo.id}.webp`) problems.push(`${where}: src should be /media/photos/${photo.id}.webp`);
+    const file = path.join(PUBLIC, photo.src);
+    if (!existsSync(file)) {
+      problems.push(`${where}: ${photo.src} is not in public/`);
+      continue;
+    }
+    const { width, height } = await sharp(file).metadata();
+    if (width !== photo.width || height !== photo.height) {
+      problems.push(`${where} says ${photo.width}x${photo.height}, the file is ${width}x${height}`);
+    }
+    const { size } = await stat(file);
+    if (size > PHOTO_MAX_BYTES) warnings.push(`${photo.src} is ${megabytes(size)}, over the ${megabytes(PHOTO_MAX_BYTES)} aim`);
+  }
+  for (const id of records.keys()) if (!listed.has(id)) problems.push(`photo "${id}" is in sources.json but not in media.ts`);
+  for (const name of await visibleFiles(path.join(PUBLIC, "media/photos"))) {
+    if (!listed.has(name.replace(/\.webp$/, ""))) problems.push(`public/media/photos/${name} is not listed in media.ts`);
+  }
+
+  // A clip is credited either by its own record, or (like the two drifts made
+  // from photos) with the credit of the photo it was made from.
+  const videoRecords = new Map((sources.videos ?? []).map((record) => [record.id, record]));
+  const photoCredits = media.photos.map((photo) => JSON.stringify(photo.credit));
+  const clipFiles = new Set();
+  for (const clip of media.videos) {
+    const where = `video "${clip.id}" in media.ts`;
+    const record = videoRecords.get(clip.id);
+    const credited = record
+      ? JSON.stringify(clip.credit) === JSON.stringify(creditOf(record))
+      : photoCredits.includes(JSON.stringify(clip.credit));
+    if (!credited) problems.push(`${where}: its credit matches neither a video record nor a photo in sources.json`);
+    if (!clip.alt?.trim() || /TODO/.test(clip.alt)) problems.push(`${where} needs its alt text`);
+    for (const tag of clip.tags) if (!TAGS.includes(tag)) problems.push(`${where}: unknown tag "${tag}"`);
+    for (const url of [clip.poster, clip.sources.hd, clip.sources.uhd, clip.sources.webm]) {
+      if (!url) continue;
+      clipFiles.add(path.posix.basename(url));
+      if (!existsSync(path.join(PUBLIC, url))) problems.push(`${where}: ${url} is not in public/`);
+    }
+  }
+  for (const name of await visibleFiles(path.join(PUBLIC, "media/videos"))) {
+    if (!clipFiles.has(name)) problems.push(`public/media/videos/${name} is not used by any clip in media.ts`);
+  }
+
+  for (const [page, id] of Object.entries(media.pagePhotos ?? {})) {
+    if (!listed.has(id)) problems.push(`pagePhotos.${page} asks for "${id}", which is not in the photos list`);
+  }
+
+  const total = await folderSize(path.join(PUBLIC, "media"));
+  if (total > MEDIA_MAX_BYTES) warnings.push(`public/media is ${megabytes(total)}, over the ${megabytes(MEDIA_MAX_BYTES)} limit`);
+
+  for (const warning of warnings) console.warn(`! ${warning}`);
+  if (problems.length > 0) {
+    console.error(problems.map((problem) => `x ${problem}`).join("\n"));
+    process.exit(1);
+  }
+  console.log(`All in order: ${media.photos.length} photos, ${media.videos.length} clips, public/media is ${megabytes(total)}.`);
+}
+
+/**
+ * Loads src/data/media.ts as it is. Node strips the TypeScript types itself
+ * (Node 22.18 or newer). The file imports nothing, so a copy with the .mts
+ * ending loads the same, without Node's "module type" warning.
+ */
+async function loadMediaList() {
+  const work = await mkdtemp(path.join(tmpdir(), "pokecap-media-"));
+  try {
+    const copy = path.join(work, "media.mts");
+    await writeFile(copy, await readFile(LIST, "utf8"));
+    return await import(pathToFileURL(copy).href);
+  } catch (error) {
+    // Node before 22.18 cannot read TypeScript files, and its error does not
+    // say that a newer Node is the fix.
+    if (error.code === "ERR_UNKNOWN_FILE_EXTENSION") {
+      console.error(`x Node ${process.versions.node} could not read src/data/media.ts, which is TypeScript. Node 22.18 or newer reads it as it is: install the current LTS from https://nodejs.org.`);
+      console.error(`  (${error.message})`);
+      await rm(work, { recursive: true, force: true });
+      process.exit(1);
+    }
+    throw error;
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+}
+
+/**
+ * The files in a folder, leaving out hidden ones such as the .DS_Store that a
+ * Mac adds to any folder opened in Finder.
+ */
+async function visibleFiles(folder) {
+  if (!existsSync(folder)) return [];
+  return (await readdir(folder, { withFileTypes: true }))
+    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+    .map((entry) => entry.name);
+}
+
+async function folderSize(folder) {
+  let total = 0;
+  for (const entry of await readdir(folder, { withFileTypes: true })) {
+    const full = path.join(folder, entry.name);
+    total += entry.isDirectory() ? await folderSize(full) : (await stat(full)).size;
+  }
+  return total;
+}
+
 // ------------------------------------------------------------------- photos
 
-async function encodePhoto(source, out) {
-  const original = path.join(ORIGINALS, source.file);
+async function makePhoto(id, given) {
+  if (!id) {
+    console.error("Usage: node scripts/media/build.mjs photo <id> [original]");
+    process.exit(1);
+  }
+  const record = await findRecord(id, "photo");
+  const original = given
+    ? path.resolve(given)
+    : ORIGINAL_EXTENSIONS.map((extension) => path.join(ORIGINALS, id + extension)).find((file) => existsSync(file));
+  if (!original || !existsSync(original)) {
+    console.error(`x No original found. Put it in scripts/media/originals/ as ${id}.jpg, or give its path after the id.`);
+    process.exit(1);
+  }
+  const folder = path.resolve(options.out ?? path.join(PUBLIC, "media/photos"));
+  await mkdir(folder, { recursive: true });
+  const out = path.join(folder, `${id}.webp`);
+
   // rotate() with no argument applies the camera's orientation tag. sharp
   // converts to sRGB and drops all metadata (location, camera) by default.
-  let image = sharp(original, { limitInputPixels: false }).rotate();
-  if (source.crop) image = image.extract(source.crop);
-  const prepared = await image
+  const source = sharp(original, { limitInputPixels: false });
+  // A quick guard against encoding the wrong file. A phone photo may be
+  // stored on its side (orientation 5 to 8), so either way round counts.
+  const { width: w, height: h } = await sharp(original, { limitInputPixels: false }).metadata();
+  const sameSize = (a, b) => a === record.originalWidth && b === record.originalHeight;
+  if (!sameSize(w, h) && !sameSize(h, w)) {
+    console.warn(`! sources.json says the original is ${record.originalWidth}x${record.originalHeight}; this file is ${w}x${h}. Is it the right file?`);
+  }
+  const prepared = await source
+    .rotate()
     .resize({ width: PHOTO_WIDTH, withoutEnlargement: true, kernel: "lanczos3" })
     .png({ compressionLevel: 1 })
     .toBuffer({ resolveWithObject: true });
   if (prepared.info.width < PHOTO_WIDTH) {
-    console.warn(`! ${source.id}: the original is only ${prepared.info.width} pixels wide, so this is not a 4K photo`);
+    console.warn(`! the original is only ${prepared.info.width} pixels wide, so this is not a 4K photo`);
   }
-  // Start at quality 82 and step down until the file fits the size budget.
+  // Start at quality 82 and step down (to 61 at the lowest) until the file
+  // fits the size aim.
   let buffer;
-  let quality = 82;
-  for (; quality >= 60; quality -= 3) {
+  let used = 82;
+  for (let quality = 82; quality >= 60; quality -= 3) {
     buffer = await sharp(prepared.data).webp({ quality, effort: 6, smartSubsample: true }).toBuffer();
+    used = quality;
     if (buffer.length <= PHOTO_MAX_BYTES) break;
   }
   await writeFile(out, buffer);
-  console.log(`photo ${source.id}: ${prepared.info.width}x${prepared.info.height}, quality ${Math.max(quality, 60)}, ${megabytes(buffer.length)}`);
-}
+  console.log(`Wrote ${shortName(out)}: ${prepared.info.width}x${prepared.info.height}, quality ${used}, ${megabytes(buffer.length)}`);
+  if (buffer.length > PHOTO_MAX_BYTES) {
+    console.warn(`! still over the ${megabytes(PHOTO_MAX_BYTES)} aim at the lowest quality. A calmer photo (less fine detail such as leaves or grass) will be smaller.`);
+  }
 
-async function describePhoto(source, out) {
-  const { width, height } = await sharp(out).metadata();
-  return {
-    id: source.id,
-    src: `/media/photos/${source.id}.webp`,
-    width,
-    height,
-    alt: source.alt,
+  printEntry("photos", {
+    id,
+    src: `/media/photos/${id}.webp`,
+    width: prepared.info.width,
+    height: prepared.info.height,
+    alt: "TODO: one plain sentence saying what is in the picture.",
     blurDataURL: await blurDataURL(out),
-    credit: creditOf(source),
-    tags: source.tags ?? [],
+    credit: creditOf(record),
+    tags: [],
     colour: await averageColour(out),
-  };
+  });
 }
 
 /** A 16-pixel-wide copy as a data URI, shown blurred while the real photo loads. */
 async function blurDataURL(file) {
-  const tiny = await sharp(file).resize({ width: 16 }).webp({ quality: 50 }).toBuffer();
+  const tiny = await sharp(file).resize({ width: 16 }).webp({ quality: 40 }).toBuffer();
   return `data:image/webp;base64,${tiny.toString("base64")}`;
 }
 
 async function averageColour(file) {
   const { channels } = await sharp(file).removeAlpha().stats();
   const [r, g, b] = channels.map((channel) => Math.round(channel.mean));
-  return `rgb(${r}, ${g}, ${b})`;
-}
-
-function creditOf(source) {
-  return { title: source.title, author: source.author, sourceUrl: source.sourceUrl, licence: source.licence };
+  return `rgb(${r} ${g} ${b})`;
 }
 
 // ------------------------------------------------------------------- videos
@@ -219,23 +403,38 @@ async function probe(file) {
   };
 }
 
-async function encodeVideo(source, files) {
-  const original = path.join(ORIGINALS, source.file);
+async function makeVideo(id, given) {
+  const seconds = Number(options.seconds);
+  const start = Number(options.start ?? 0);
+  const loop = options.loop ?? "crossfade";
+  if (!id || !given || !(seconds >= 4 && seconds <= 20) || !(start >= 0) || !["crossfade", "cut"].includes(loop)) {
+    console.error("Usage: node scripts/media/build.mjs video <id> <original> --seconds <4 to 20> [--start <seconds>] [--loop crossfade|cut]");
+    process.exit(1);
+  }
+  const record = await findRecord(id, "video");
+  const original = path.resolve(given);
+  if (!existsSync(original)) {
+    console.error(`x ${given} was not found`);
+    process.exit(1);
+  }
+  const folder = path.resolve(options.out ?? path.join(PUBLIC, "media/videos"));
+  await mkdir(folder, { recursive: true });
+  const base = path.join(folder, id);
+  const files = { uhd: `${base}-2160.mp4`, hd: `${base}-1080.mp4`, webm: `${base}-1080.webm`, poster: `${base}-poster.webp` };
+
   const info = await probe(original);
   if (info.width < UHD.width || info.height < UHD.height) {
     // Never stretch smaller footage and call it 4K.
-    console.error(`x ${source.id}: the original is ${info.width}x${info.height}; a clip must be at least ${UHD.width}x${UHD.height}`);
+    console.error(`x the original is ${info.width}x${info.height}; a clip must be at least ${UHD.width}x${UHD.height}`);
     process.exit(1);
   }
   if (["smpte2084", "arib-std-b67"].includes(info.transfer)) {
-    console.error(`x ${source.id}: this is HDR footage, which would look washed out. Export it as standard (SDR, Rec. 709) first.`);
+    console.error("x this is HDR footage, which would look washed out. Export it as standard (SDR, Rec. 709) first.");
     process.exit(1);
   }
-  const start = source.start ?? 0;
-  const seconds = source.seconds;
-  const fade = source.loop === "crossfade" ? 1 : 0;
+  const fade = loop === "crossfade" ? 1 : 0;
   if (start + seconds + fade > info.seconds + 0.05) {
-    console.error(`x ${source.id}: start + seconds runs past the end of the original (${info.seconds.toFixed(1)} s)`);
+    console.error(`x start + seconds runs past the end of the original (${info.seconds.toFixed(1)} s)`);
     process.exit(1);
   }
   const fps = Math.min(MAX_FPS, Math.round(info.fps * 1000) / 1000);
@@ -288,14 +487,28 @@ async function encodeVideo(source, files) {
         "-deadline", "good", "-cpu-used", "2", ...colour, out,
       ]);
     const made = {
-      uhd: await fitToBudget(`${source.id} 2160p mp4`, UHD, h264(UHD), files.uhd),
-      hd: await fitToBudget(`${source.id} 1080p mp4`, HD, h264(HD), files.hd),
-      webm: await fitToBudget(`${source.id} 1080p webm`, WEBM, vp9, files.webm),
+      uhd: await fitToBudget(`${id} 2160p mp4`, UHD, h264(UHD), files.uhd),
+      hd: await fitToBudget(`${id} 1080p mp4`, HD, h264(HD), files.hd),
+      webm: await fitToBudget(`${id} 1080p webm`, WEBM, vp9, files.webm),
     };
-    console.log(`video ${source.id}: ${seconds} s at ${fps} fps, ${fade ? "seamless loop" : "plain cut"}, poster ${megabytes(poster.length)}`, made);
+    console.log(`Made ${id}: ${seconds} s at ${fps} fps, ${fade ? "seamless loop" : "plain cut"}, poster ${megabytes(poster.length)}`, made);
   } finally {
     await rm(work, { recursive: true, force: true });
   }
+
+  const made = await probe(files.uhd);
+  const url = (file) => `/media/videos/${path.basename(file)}`;
+  printEntry("videos", {
+    id,
+    poster: url(files.poster),
+    width: made.width,
+    height: made.height,
+    seconds: Math.round(made.seconds * 10) / 10,
+    sources: { hd: url(files.hd), uhd: url(files.uhd), webm: url(files.webm) },
+    alt: "TODO: one plain sentence saying what the clip shows.",
+    credit: creditOf(record),
+    tags: [],
+  });
 }
 
 /** Raise the compression one step at a time until the file fits its budget. */
@@ -307,104 +520,4 @@ async function fitToBudget(label, target, encode, out) {
   }
   console.error(`x ${label}: still over ${megabytes(target.maxBytes)} at the strongest setting. Pick a shorter or calmer stretch.`);
   process.exit(1);
-}
-
-async function describeVideo(source, files) {
-  const info = await probe(files.uhd);
-  const url = (file) => "/" + path.relative(PUBLIC, file).split(path.sep).join("/");
-  return {
-    id: source.id,
-    poster: url(files.poster),
-    width: info.width,
-    height: info.height,
-    seconds: Math.round(info.seconds * 10) / 10,
-    sources: {
-      hd: url(files.hd),
-      uhd: url(files.uhd),
-      ...(existsSync(files.webm) ? { webm: url(files.webm) } : {}),
-    },
-    alt: source.alt,
-    credit: creditOf(source),
-    tags: source.tags ?? [],
-  };
-}
-
-// ----------------------------------------------------------------- the list
-
-function renderList(photos, videos) {
-  const licenceType = LICENCES.map((licence) => JSON.stringify(licence)).join(" | ");
-  const data = (value) => JSON.stringify(value, null, 2);
-  return `// GENERATED FILE. Do not edit by hand: change scripts/media/sources.json and run
-//   node scripts/media/build.mjs
-// (see scripts/media/README.md).
-
-/**
- * The nature photos and short video clips in public/media/.
- *
- * Every file here is public domain or CC0 (or, later, the owner's own), and
- * each entry records where it came from. They are scenery: nothing in them is
- * PokeCap's stock, staff, premises or events, so never caption them as such.
- */
-
-export interface MediaCredit {
-  /** The work's title where it was published. */
-  title: string;
-  /** The photographer or agency. */
-  author: string;
-  /** The page it came from. Always https. */
-  sourceUrl: string;
-  licence: ${licenceType};
-}
-
-export interface Photo {
-  id: string;
-  /** Path under public/. ${PHOTO_WIDTH} pixels wide (4K). */
-  src: string;
-  width: number;
-  height: number;
-  /** One plain sentence saying what is in the picture. */
-  alt: string;
-  /** A 16-pixel-wide copy as a data URI, for a blurred placeholder. */
-  blurDataURL: string;
-  credit: MediaCredit;
-  tags: readonly string[];
-  /** average colour as a token-free rgb() string, for a placeholder */
-  colour: string;
-}
-
-export interface VideoClip {
-  id: string;
-  /** The clip's first frame as a still, 3840 pixels wide. Path under public/. */
-  poster: string;
-  /** Size of the largest version (sources.uhd). */
-  width: number;
-  height: number;
-  /** Length of the clip. The clips have no sound track. */
-  seconds: number;
-  /** hd is 1920x1080 MP4, uhd is 3840x2160 MP4, webm is 1920x1080 VP9. */
-  sources: { hd: string; uhd: string; webm?: string };
-  /** One plain sentence saying what the clip shows. */
-  alt: string;
-  credit: MediaCredit;
-  tags: readonly string[];
-}
-
-export const photos: readonly Photo[] = ${data(photos)};
-
-export const videos: readonly VideoClip[] = ${data(videos)};
-
-/** Look a photo up by id. Throws on an unknown id, so a typo fails the build. */
-export function photo(id: string): Photo {
-  const found = photos.find((item) => item.id === id);
-  if (!found) throw new Error(\`Unknown photo "\${id}". See src/data/media.ts for the list.\`);
-  return found;
-}
-
-/** Look a video clip up by id. Throws on an unknown id, so a typo fails the build. */
-export function video(id: string): VideoClip {
-  const found = videos.find((item) => item.id === id);
-  if (!found) throw new Error(\`Unknown video "\${id}". See src/data/media.ts for the list.\`);
-  return found;
-}
-`;
 }

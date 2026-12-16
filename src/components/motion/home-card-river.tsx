@@ -14,7 +14,7 @@
  *   a little, with the far row slightly smaller than the near one. It used
  *   to be a real 3D tilt with perspective, which looked the same but made
  *   the browser draw the whole river through a 3D pass on every scrolled
- *   frame, about a third of the river's drawing time.
+ *   frame, which cost more than the flat version for the same picture.
  * - Only the two rows move, by `transform`, written by motion without React
  *   re-rendering.
  * - The photos load lazily at thumbnail size.

@@ -1,6 +1,8 @@
 # Third-party notices
 
-The PokeCap website includes some pieces adapted from other people's open-source work, and shows images of Pokémon cards. This page lists each one, where it came from, its licence, and where it lives in this project. Every adapted file also keeps its own licence note at the top.
+The PokeCap website includes some pieces adapted from other people's open-source work, photos shared by other people under free licences, and images of Pokémon cards. This page lists each one, where it came from, its licence, and where it lives in this project. Every adapted file also keeps its own licence note at the top.
+
+Visitors see the credits for every photo, clip, card photo and font on the site's photo credits page, `/credits` (`src/app/credits/page.tsx`). That page is built from the data files named below, so it stays right when a photo is added or removed.
 
 Packages installed through npm (Next.js, React, Motion and so on) carry their own licences inside `node_modules/` and are not repeated here. The Claude Code skills and agents vendored under `.claude/` are listed separately in [.claude/THIRD_PARTY.md](.claude/THIRD_PARTY.md).
 
@@ -60,11 +62,29 @@ The card images in `public/cards/` (the ones listed in `src/data/card-examples.t
 
 They are shown only as examples of the kinds of cards PokeCap likes to buy. They are not stock for sale and carry no price. PokeCap is not affiliated with, sponsored or endorsed by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company, and the site's footer says so.
 
-The owner should replace these scans with their own photos of cards they have handled when possible.
+The owner should replace these scans with their own photos of cards they have handled when possible. The note about them is on `/credits`.
+
+## Sealed product and graded card photos
+
+The photos of sealed packs and boxes and of a graded card in its case, in `public/products/`, come from [Wikimedia Commons](https://commons.wikimedia.org). Each one's photographer, licence and Commons page is recorded in `src/data/product-examples.ts`, shown in a credit line next to the photo, and listed on `/credits`.
+
+- The four sealed product examples are cropped from one photo, "Pokemon cards and sets.jpg" by Fernando Martello, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). The credits say they were cropped, as that licence asks.
+- The graded card example is "1909 T206 Honus Wagner Baseball Card with PSA grade EX 5-MC.jpg", which Commons lists as public domain.
+
+The graded cases drawn around the owner's card photos (`src/components/cards/graded-slab.tsx`) are our own drawings and copy no grading company's design.
 
 ## Scenery photos and videos
 
-The nature photos and video clips in `public/media/` are public domain or CC0. Each one's title, author, source page and licence is recorded in `src/data/media.ts` (and `scripts/media/sources.json`), and credited on the About page.
+The nature photos and video clips in `public/media/` are public domain or CC0, all from Wikimedia Commons. Each one's title, author, source page and licence is recorded in `src/data/media.ts` (and, with the original file's details, in `scripts/media/sources.json`), and credited on `/credits`. The two clips are slow camera drifts made from two of those photos, and carry the photo's credit. How to add or remove one: `scripts/media/README.md`.
+
+## Fonts
+
+| Font | Used for | Licence |
+|---|---|---|
+| DynaPuff | headings and buttons | SIL Open Font License 1.1 |
+| Atkinson Hyperlegible Next | everything else | SIL Open Font License 1.1 |
+
+The pages load both from Google Fonts through `next/font` (`src/app/layout.tsx`). Copies of one weight of each are kept in `src/lib/seo/fonts/` to draw the share images; that folder's README records where they came from. The licence text: https://openfontlicense.org. Both are listed on `/credits`.
 
 ## Licence texts
 

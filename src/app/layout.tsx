@@ -76,7 +76,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AmbientLight />
         </AppProviders>
         {/* Vercel Web Analytics: page-view counts without cookies or personal data (see the privacy page). */}
-        <Analytics />
+        {/* Only on Vercel: elsewhere (next dev, local builds) there is nothing to count, and the debug script would load from a third-party host. */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

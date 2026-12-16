@@ -40,9 +40,24 @@ describe("with no Sentry address (DSN) configured", () => {
     const instrumentation = await import("@/instrumentation");
     return { ...report, ...options, instrumentation };
   }
+  /**
+   * For the "nothing happens" checks: give any stray asynchronous work a few
+   * turns of the event loop to show itself. (With no DSN, reportError returns
+   * before it schedules anything, so there is nothing to wait for.)
+   */
   const settle = async () => {
     for (let turn = 0; turn < 5; turn += 1) await new Promise((resolve) => setTimeout(resolve, 0));
   };
+  /**
+   * For the "it was reported" checks: wait for the report itself. reportError
+   * loads Sentry with a dynamic import (in this browser-like test setup,
+   * ./sentry-client, which loads the Sentry mock and sentry-options), and after
+   * vi.resetModules() Vitest has to load and run those modules afresh. On a
+   * busy machine that takes longer than any fixed number of event-loop turns,
+   * which is what made this file fail now and then. Waiting for the call also
+   * means no report can arrive late and land in the next test.
+   */
+  const reported = () => vi.waitFor(() => expect(captureException).toHaveBeenCalled(), { timeout: 5000 });
 
   afterEach(() => {
     vi.resetModules();
@@ -83,6 +98,7 @@ describe("with no Sentry address (DSN) configured", () => {
     expect(sentryDsn).toBe("https://key@o1.ingest.sentry.io/42");
     const error = new Error("boom");
     reportError(error, { boundary: "route", digest: "1234567890" });
+    await reported();
     await settle();
     expect(captureException).toHaveBeenCalledTimes(1);
     expect(captureException).toHaveBeenCalledWith(error, { tags: { boundary: "route", digest: "1234567890" } });
@@ -91,7 +107,7 @@ describe("with no Sentry address (DSN) configured", () => {
   it("with a DSN, leaves out labels that were not given", async () => {
     const { reportError } = await load("https://key@o1.ingest.sentry.io/42");
     reportError("just text");
-    await settle();
+    await reported();
     expect(captureException).toHaveBeenCalledWith("just text", { tags: {} });
   });
 
@@ -101,6 +117,9 @@ describe("with no Sentry address (DSN) configured", () => {
       throw new Error("sentry is down");
     });
     expect(() => reportError(new Error("boom"))).not.toThrow();
+    // The failure happens later, inside the dynamic import's promise: wait for
+    // it, so it happens while this test is still running, not during a later one.
+    await reported();
     await settle();
   });
 

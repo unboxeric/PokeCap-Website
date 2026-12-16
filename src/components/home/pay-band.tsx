@@ -14,7 +14,7 @@
  * What moves, all of it tied to the scroll and written straight to
  * `transform` (React does not re-render while you scroll):
  * - the two rows of cards slide in opposite directions;
- * - the glass panel rises and levels out as it comes up the screen;
+ * - the glass panel rises into place as it comes up the screen;
  * - a streak of light crosses the glass;
  * - the two big lines drift a little sideways, in opposite directions.
  * Under reduced motion all of it stays still.
@@ -69,7 +69,8 @@ export function PayBand() {
       <HomeCardRiver cards={allCardExamples} className="absolute inset-x-0 inset-y-0" />
 
       <div className="shell relative">
-        <ScrollTilt from={{ y: 90, rotateX: 16 }} settle={0.72}>
+        {/* Rise only, no 3D tilt: tilting a live-blur glass panel over moving cards was the costliest paint on the page. */}
+        <ScrollTilt from={{ y: 90 }} settle={0.72}>
           <Glass className={`${styles.panel} max-w-5xl overflow-clip p-6 sm:p-10 lg:p-14`}>
             <HomeSheen />
             <h2 id="pay-heading">

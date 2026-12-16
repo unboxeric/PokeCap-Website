@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -84,6 +84,32 @@ describe("the committed media manifest", () => {
       cwd: ROOT,
     });
     expect(stdout).toContain("up to date");
+  });
+});
+
+describe("running the script", () => {
+  it("is part of every npm build, so Vercel makes a fresh manifest", async () => {
+    const pkg = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8")) as {
+      scripts: Record<string, string>;
+    };
+    expect(pkg.scripts.prebuild).toContain("scripts/media/manifest.mjs");
+  });
+
+  it("still runs when the project is reached through a symlinked folder", async () => {
+    // Node gives the module its real path; a plain path comparison would skip main() here,
+    // write nothing, and let `--check` pass without checking.
+    const dir = await mkdtemp(path.join(tmpdir(), "pokecap-link-"));
+    const link = path.join(dir, "project");
+    try {
+      await symlink(ROOT, link, "dir");
+      const result = await promisify(execFile)(process.execPath, [
+        path.join(link, "scripts/media/manifest.mjs"),
+        "--check",
+      ]).catch((error: { stdout?: string }) => ({ stdout: error.stdout ?? "" }));
+      expect(result.stdout).toMatch(/is (up to|out of) date/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
 

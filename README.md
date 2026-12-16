@@ -110,15 +110,11 @@ The schedule editor needs the Supabase secret key (setup step 1).
 
 ## Your own photos and videos
 
-**Scenery photos and video clips** live in `public/media/`, and the list the site reads is `src/data/media.ts`. Today the list has six nature photos from Wikimedia Commons (all CC0) and no video clips: stock footage could not be downloaded when the site was built. The home page and the About page add their photo or video sections by themselves when suitable entries exist, and the About page lists the credit for each one.
+**Scenery photos and video clips** live in `public/media/`, and the list the site reads is `src/data/media.ts`. It holds public-domain and CC0 nature photos from Wikimedia Commons and two short clips, and `pagePhotos` in that file gives each page its own photo. Every credit is shown on the photo credits page, `/credits`.
 
-To add your own:
+To add your own, follow `scripts/media/README.md`: it walks through every step in plain words (`node scripts/media/build.mjs photo <id>` makes the web version and prints the entry to paste into `src/data/media.ts`; `node scripts/media/build.mjs check` checks everything agrees). Then run `node scripts/media/manifest.mjs` so the admin area's Media page knows about the new file (the build also does this).
 
-1. Read `scripts/media/README.md`. It walks through every step in plain words.
-2. Put the original file in `scripts/media/originals/` and describe it in `scripts/media/sources.json`.
-3. Run `node scripts/media/build.mjs`. It makes web-sized copies in `public/media/` and rewrites `src/data/media.ts` for you.
-
-Two rules: every photo needs a one-sentence description (`alt`) for people who cannot see it, and only public-domain, CC0 or your own files may be used. A photo you took yourself needs a small code change the first time (a new licence wording such as "Own photo"); the media guide explains where.
+Two rules: every photo needs a one-sentence description (`alt`) for people who cannot see it, and only public-domain, CC0 or your own files may be used.
 
 **Card photos** live in `public/cards/` and are listed in `src/data/card-examples.ts`. They are shown on the home page as examples of cards PokeCap likes to buy, never as stock for sale and never with a price. The ones there now are scans of real cards; please replace them with your own photos of cards you have handled when you can. To add one:
 
