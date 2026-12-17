@@ -78,7 +78,7 @@ async function Messages({ searchParams }: { searchParams: SearchParams }) {
                 rowHeader: true,
                 className: "min-w-[11rem]",
                 cell: (message) => (
-                  <Link href={`${PATH}/${message.id}`} className="link">
+                  <Link href={`${PATH}/${message.id}`} className="link inline-flex min-h-11 items-center">
                     {message.name}
                   </Link>
                 ),

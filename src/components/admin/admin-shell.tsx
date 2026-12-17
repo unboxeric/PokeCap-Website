@@ -31,7 +31,12 @@ export function AdminShell({ preview, signOut, children }: AdminShellProps) {
         </p>
       ) : null}
 
-      {/* Calm Liquid Glass panels over a soft wash of colour, like the public site. */}
+      {/*
+        Calm Liquid Glass panels over a soft wash of colour, like the public site.
+        Text that sits straight on the wash, outside any panel (page descriptions, the
+        line under a section heading, "1 to 20 of 30"), is text-ink: over the lagoon
+        part of the wash, text-ink-soft can fall below 4.5:1. Inside a panel, ink-soft is fine.
+      */}
       <div className="glass-stage glass-stage-cool grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
         <div className={`p-4 lg:sticky lg:top-24 lg:self-start ${glassClass("panel")} sticker-flat`}>
           <p className="font-display text-[1.15rem] leading-tight font-semibold">PokeCap admin</p>

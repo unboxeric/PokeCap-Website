@@ -43,8 +43,7 @@ export function NextShows({ events, today }: NextShowsProps) {
       {shown.length > 0 ? (
         <>
           <p className="lede mt-4">
-            The shows and markets where we have a table. Come and say hello, and bring any cards you would like an offer
-            on.
+            The card shows where we have a table. Come and say hello, and bring any cards you would like an offer on.
           </p>
           {/* The gaps leave room for the bottle caps and bubbles that peek out round each card. */}
           <ul role="list" className={cn("mt-12 grid grid-cols-1 items-start gap-x-8 gap-y-11", layouts[shown.length])}>

@@ -101,9 +101,15 @@ describe("the sitemap", () => {
 
   it("gives every page a real last-changed date, not in the future of its own content", () => {
     for (const page of STATIC_PAGES) {
-      expect(page.lastModified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(Number.isNaN(Date.parse(page.lastModified))).toBe(false);
+      // The schedule is the one page with no date: see the next test.
+      if (page.path === "/schedule") continue;
+      expect(page.lastModified, page.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Number.isNaN(Date.parse(page.lastModified ?? "")), page.path).toBe(false);
     }
+  });
+
+  it("gives the schedule no date, because its shows change in the admin area", () => {
+    expect(STATIC_PAGES.find((page) => page.path === "/schedule")?.lastModified).toBeUndefined();
   });
 
   it("includes the guides hub and every guide", () => {

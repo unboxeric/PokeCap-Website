@@ -1,7 +1,7 @@
 import { GlobeHemisphereWestIcon, HandCoinsIcon, MapPinIcon, StorefrontIcon } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
 import { siteConfig } from "@/config/site";
-import { facts, joinWithOr } from "@/content/facts";
+import { facts, payoutList } from "@/content/facts";
 
 /**
  * A few plain facts about PokeCap, every one read from src/config/site.ts.
@@ -15,10 +15,9 @@ interface Fact {
   detail: string;
 }
 
-/** "Cash", "e-Transfer", "Trade" -> "cash, e-Transfer or trade": reads as a sentence, keeps e-Transfer's spelling. */
+/** "Cash", "e-Transfer", "Trade" -> "Cash, e-Transfer or trade": the shared wording, with a capital to start. */
 function payoutSentence(methods: readonly string[]): string {
-  const lowered = methods.map((method) => (/^[A-Z][a-z]/.test(method) ? method.toLowerCase() : method));
-  const sentence = joinWithOr(lowered);
+  const sentence = payoutList(methods);
   return sentence.charAt(0).toUpperCase() + sentence.slice(1);
 }
 

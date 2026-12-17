@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { siteConfig } from "@/config/site";
+import { facts } from "@/content/facts";
 import { ArrowUpIcon, InstagramLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "@/components/brand/logo";
+import { PrivacyChoicesButton } from "@/components/consent/privacy-choices-button";
 import { Glass } from "@/components/ui/glass";
 
 const socialLabels: Record<keyof typeof siteConfig.social, string> = {
@@ -57,7 +59,11 @@ export async function SiteFooter() {
               <Logo width={170} />
               <p className="mt-4 text-[1.02rem] leading-relaxed">{siteConfig.description}</p>
               <p className="mt-4">
-                <a className="link [overflow-wrap:anywhere]" href={`mailto:${siteConfig.contact.email}`}>
+                {/* A 44px tall target, like the social links below it. */}
+                <a
+                  className="link inline-flex min-h-11 items-center [overflow-wrap:anywhere]"
+                  href={`mailto:${siteConfig.contact.email}`}
+                >
                   {siteConfig.contact.email}
                 </a>
               </p>
@@ -114,14 +120,17 @@ export async function SiteFooter() {
           <div className="shell relative flex flex-col gap-4 py-6 text-sm text-white/75 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
             <div className="flex flex-col gap-3">
               <p className="max-w-[80ch]">{siteConfig.legalNotice}</p>
-              {/* The same period as siteConfig.legal.submissionRetention; /privacy#retention explains it. */}
-              <p className="max-w-[80ch] text-[0.85rem] text-white/75">
-                We keep what you send us for up to two years after we last hear from you. See the{" "}
-                <Link href="/privacy#retention" className="link decoration-aqua hover:decoration-white">
-                  privacy policy
-                </Link>
-                .
-              </p>
+              {/* The period comes from siteConfig.legal.submissionRetention, in the same words as
+                  /privacy#retention, so the two never disagree. Left out while no period is set. */}
+              {facts.submissionRetention ? (
+                <p className="max-w-[80ch] text-[0.85rem] text-white/75">
+                  We keep what you send us for {facts.submissionRetention}. See the{" "}
+                  <Link href="/privacy#retention" className="link decoration-aqua hover:decoration-white">
+                    privacy policy
+                  </Link>
+                  .
+                </p>
+              ) : null}
               <p className="flex flex-wrap items-center gap-x-4">
                 <span>
                   © {year} {siteConfig.legalName}
@@ -129,6 +138,9 @@ export async function SiteFooter() {
                 <Link href="/credits" className="link inline-flex min-h-11 items-center decoration-aqua hover:decoration-white">
                   Photo credits
                 </Link>
+                {/* Reopens the analytics banner, as the banner and the privacy policy promise.
+                    It shows nothing while analytics (PostHog) is not switched on. */}
+                <PrivacyChoicesButton className="link decoration-aqua hover:decoration-white" />
               </p>
             </div>
             {/* Back to the skip-link target at the top of the page: a plain jump, no script. */}

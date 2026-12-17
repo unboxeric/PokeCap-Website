@@ -27,12 +27,13 @@ export function Pagination({ page, pageCount, total, noun, nounPlural, hrefFor }
       ? `${formatCount(first)} to ${formatCount(last)} of ${plural(total, noun, nounPlural)}`
       : plural(total, noun, nounPlural);
 
-  if (pageCount <= 1) return <p className="mt-3 text-[0.95rem] text-ink-soft">{summary}</p>;
+  // The summary is full ink, not ink-soft: it sits straight on the admin area's colour wash (see AdminShell).
+  if (pageCount <= 1) return <p className="mt-3 text-[0.95rem] text-ink">{summary}</p>;
 
   const disabledClass = "pointer-events-none";
   return (
     <nav aria-label="Pages" className="mt-4 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-[0.95rem] text-ink-soft">
+      <p className="text-[0.95rem] text-ink">
         {summary}
         <span className="visually-hidden">
           , page {page} of {pageCount}

@@ -27,7 +27,7 @@ describe("with analytics not configured", () => {
     );
 
     expect(screen.getByRole("heading", { name: "Sell us your cards" })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Can we count your visit?" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Allow extra analytics?" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Accept" })).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });

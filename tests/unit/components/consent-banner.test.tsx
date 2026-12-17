@@ -1,6 +1,6 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { stubResizeObserver } from "./helpers";
 
 /*
@@ -46,8 +46,14 @@ function Page() {
   );
 }
 
-const banner = () => screen.queryByRole("region", { name: "Can we count your visit?" });
+const banner = () => screen.queryByRole("region", { name: "Allow extra analytics?" });
 const stored = () => window.localStorage.getItem(CONSENT_STORAGE_KEY);
+
+/** What `element.focus()` was last given, read from a spy on every element's focus(). */
+function lastFocusOptions(focusCalls: MockInstance<HTMLElement["focus"]>, element: HTMLElement) {
+  const index = focusCalls.mock.contexts.lastIndexOf(element);
+  return index === -1 ? "never focused" : focusCalls.mock.calls[index][0];
+}
 
 beforeEach(() => {
   stubResizeObserver();
@@ -65,8 +71,13 @@ describe("the analytics banner on a first visit", () => {
 
     const region = banner();
     expect(region).toBeInTheDocument();
-    expect(region).toHaveTextContent("If you say yes, we see which pages get read");
-    expect(region).toHaveTextContent("never includes what you type into a form");
+    // It does not pretend the answer stops all counting: Vercel's cookie-free count runs either way.
+    expect(region).toHaveTextContent("A simple page-view count without cookies runs either way.");
+    // It names what a yes adds, including clicks, and who records it.
+    expect(region).toHaveTextContent(
+      "If you say yes, PostHog also records which pages you read and which links and buttons you click",
+    );
+    expect(region).toHaveTextContent("It never sees what you type into a form.");
     expect(within(region!).getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
   });
 
@@ -142,6 +153,47 @@ describe("the analytics banner on a first visit", () => {
 
     expect(stored()).toBe("denied");
     expect(banner()).not.toBeInTheDocument();
+  });
+
+  it("answered with the keyboard, hands focus to 'Privacy choices' and scrolls to it, rather than dropping it", async () => {
+    const user = userEvent.setup();
+    render(<Page />);
+    const focusCalls = vi.spyOn(HTMLElement.prototype, "focus");
+
+    screen.getByRole("button", { name: "No thanks" }).focus();
+    await user.keyboard("{Enter}");
+
+    expect(banner()).not.toBeInTheDocument();
+    const privacyChoices = screen.getByRole("button", { name: "Privacy choices" });
+    expect(privacyChoices).toHaveFocus();
+    // Brought into view, so someone using the keyboard can see where focus went.
+    expect(lastFocusOptions(focusCalls, privacyChoices)).toEqual({ preventScroll: false });
+  });
+
+  it("answered with a click, also hands focus to 'Privacy choices', but leaves the page where it is", async () => {
+    const user = userEvent.setup();
+    render(<Page />);
+    const focusCalls = vi.spyOn(HTMLElement.prototype, "focus");
+
+    await user.click(screen.getByRole("button", { name: "Accept" }));
+
+    expect(banner()).not.toBeInTheDocument();
+    const privacyChoices = screen.getByRole("button", { name: "Privacy choices" });
+    expect(privacyChoices).toHaveFocus();
+    expect(lastFocusOptions(focusCalls, privacyChoices)).toEqual({ preventScroll: true });
+  });
+
+  it("leaves focus where it was when it was not in the banner (a click that does not move focus, as in Safari)", () => {
+    render(<Page />);
+    const link = screen.getByRole("link", { name: "Sell us your cards" });
+    link.focus();
+
+    // A mouse click counts as 1; fireEvent does not move focus the way userEvent does.
+    fireEvent.click(screen.getByRole("button", { name: "No thanks" }), { detail: 1 });
+
+    expect(stored()).toBe("denied");
+    expect(banner()).not.toBeInTheDocument();
+    expect(link).toHaveFocus();
   });
 
   it("leaves room for itself at the bottom of the page while it is up, and gives it back afterwards", async () => {
@@ -267,5 +319,43 @@ describe("'Privacy choices'", () => {
   it("takes the words it is given", () => {
     render(<PrivacyChoicesButton label="Change analytics choice" />);
     expect(screen.getByRole("button", { name: "Change analytics choice" })).toBeInTheDocument();
+  });
+});
+
+describe("keeping focus in sight while the banner is up", () => {
+  // jsdom has no layout and no scrollIntoView. These stand in for both: an element is put far down a long
+  // page (well below the banner) and every scrollIntoView call is recorded.
+  const scrollIntoView = vi.fn();
+  const farDownThePage = (element: HTMLElement) =>
+    vi.spyOn(element, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 5000, 120, 44));
+
+  beforeEach(() => {
+    scrollIntoView.mockClear();
+    Object.defineProperty(Element.prototype, "scrollIntoView", { value: scrollIntoView, configurable: true });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  it("brings a link that would sit behind the banner into view when someone tabs to it", () => {
+    render(<Page />);
+    const link = screen.getByRole("link", { name: "Sell us your cards" });
+    farDownThePage(link);
+
+    link.focus();
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+  });
+
+  it("does not pull the page down to the footer when a click answer hands focus to 'Privacy choices'", async () => {
+    const user = userEvent.setup();
+    render(<Page />);
+    const privacyChoices = screen.getByRole("button", { name: "Privacy choices" });
+    farDownThePage(privacyChoices);
+
+    await user.click(screen.getByRole("button", { name: "No thanks" }));
+
+    expect(privacyChoices).toHaveFocus();
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });

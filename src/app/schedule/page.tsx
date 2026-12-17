@@ -63,7 +63,7 @@ const betweenShows = [
 
 export default async function SchedulePage() {
   const { today, events } = await getSchedule();
-  /** TODO(owner): fill in `selling.inPerson` in src/config/site.ts and it appears in the note below. */
+  /** selling.inPerson from src/config/site.ts; the note below leaves it out when it is empty. */
   const inPerson: string | null = siteConfig.selling.inPerson;
 
   return (
@@ -131,7 +131,13 @@ export default async function SchedulePage() {
               </Link>{" "}
               while you are there.
             </p>
-            {inPerson ? <p>{inPerson}</p> : null}
+            {/* The same lead-in as the FAQ, so the config's phrase reads as a sentence here too. */}
+            {inPerson ? (
+              <p>
+                <strong>Where we meet people: </strong>
+                {inPerson}
+              </p>
+            ) : null}
             <p>
               Our condition guide explains how we describe the state a card is in, which helps when you are sorting what
               to bring.

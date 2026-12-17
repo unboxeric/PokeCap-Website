@@ -85,8 +85,11 @@ export function WhatWeLookAt() {
               backDescription="Showing the back of the card: the four places wear shows."
               className="w-[min(17rem,74vw)]"
               // Scroll margin as tall as the card (88/63 of its width) plus the gap, so that tabbing
-              // to the button brings the card into view too, clear of the sticky header.
-              buttonClassName="scroll-mt-[calc(min(17rem,74vw)*88/63+3rem)]"
+              // to the button brings the card into view too, clear of the sticky header. It is capped
+              // at the screen height less the header and the button (10rem), and less the consent
+              // banner while that is open, so on a short screen (a phone on its side, 200% zoom) the
+              // button itself always stays in view.
+              buttonClassName="scroll-mt-[min(calc(min(17rem,74vw)*88/63+3rem),calc(100svh-10rem-var(--consent-banner-height,0px)))]"
               faceClassName="border-[length:var(--outline-width)] border-pine"
               front={
                 <CardArt

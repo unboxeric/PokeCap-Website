@@ -1,6 +1,7 @@
 import "server-only";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser, type User } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 import { ADMIN_HOME, SIGN_IN_PATH, safeReturnPath } from "./paths";
 import { isDevPreview, serverEnv, serverFeatures } from "@/lib/env.server";
 
@@ -35,7 +36,12 @@ export type AdminSession = Session & { userId: string; isAuthenticated: true; is
 
 const SIGNED_OUT: Session = { userId: null, isAuthenticated: false, role: null, isAdmin: false };
 
-export async function getSession(): Promise<Session> {
+/**
+ * Wrapped in React's cache(), so the admin layout and the page inside it share
+ * one answer per page view. (In Server Actions and Route Handlers cache() does
+ * nothing, so every call there reads the session afresh.)
+ */
+export const getSession = cache(async (): Promise<Session> => {
   if (!serverFeatures.clerk) return SIGNED_OUT;
 
   const state = await auth();
@@ -44,27 +50,65 @@ export async function getSession(): Promise<Session> {
   const claimed = state.sessionClaims?.metadata?.role;
   const role: Role | null = claimed === "admin" || claimed === "staff" ? claimed : null;
 
+  // Cheapest checks first: the email check may have to ask Clerk's servers.
   const isAdmin =
-    role === "admin" || serverEnv.adminUserIds.includes(state.userId) || (await hasAdminEmail());
+    role === "admin" || serverEnv.adminUserIds.includes(state.userId) || (await hasAdminEmail(state.userId));
 
   return { userId: state.userId, isAuthenticated: true, role, isAdmin };
-}
+});
+
+/**
+ * Looking up an account's email is a call to Clerk's servers, and Clerk allows
+ * only so many of those a minute. Asking on every request would let anyone who
+ * signs up use them all by reloading /admin, and the owner would then be
+ * turned away too (the check below says no whenever Clerk cannot be asked).
+ * So each account's answer is remembered for a few minutes, for a limited
+ * number of accounts, on each server.
+ *
+ * The price: a change made in Clerk (a new primary email, say) can take up to
+ * five minutes to count. A change to ADMIN_EMAILS needs a redeploy, which
+ * starts with nothing remembered.
+ */
+const EMAIL_CHECK_REMEMBER_MS = 5 * 60_000;
+const EMAIL_CHECK_MAX_ACCOUNTS = 2_000;
+const emailChecks = new Map<string, { isAdmin: boolean; until: number }>();
 
 /**
  * Is the signed-in account's primary email on the ADMIN_EMAILS list?
  *
  * Only a VERIFIED address counts: otherwise anyone could sign up claiming the
- * owner's address. If Clerk cannot be asked, the answer is no.
+ * owner's address. If Clerk cannot be asked, the answer is no, and it is not
+ * remembered, so the next request asks again.
  */
-async function hasAdminEmail(): Promise<boolean> {
+async function hasAdminEmail(userId: string): Promise<boolean> {
   if (serverEnv.adminEmails.length === 0) return false;
+
+  // Reading the clock is fine here: auth() has already read the request.
+  const now = Date.now();
+  const remembered = emailChecks.get(userId);
+  if (remembered && remembered.until > now) return remembered.isAdmin;
+
+  let user: User | null;
   try {
-    const email = (await currentUser())?.primaryEmailAddress;
-    if (!email || email.verification?.status !== "verified") return false;
-    return serverEnv.adminEmails.includes(email.emailAddress.trim().toLowerCase());
+    user = await currentUser();
   } catch {
-    return false;
+    return false; // Clerk could not be asked: no for now, and not remembered.
   }
+  if (!user) return false;
+
+  const email = user.primaryEmailAddress;
+  const isAdmin =
+    email?.verification?.status === "verified" &&
+    serverEnv.adminEmails.includes(email.emailAddress.trim().toLowerCase());
+
+  // Re-insert so the Map keeps the most recently checked accounts last, then trim the oldest.
+  emailChecks.delete(userId);
+  emailChecks.set(userId, { isAdmin, until: now + EMAIL_CHECK_REMEMBER_MS });
+  if (emailChecks.size > EMAIL_CHECK_MAX_ACCOUNTS) {
+    const oldest = emailChecks.keys().next().value;
+    if (oldest !== undefined) emailChecks.delete(oldest);
+  }
+  return isAdmin;
 }
 
 /** True only in the local development preview described in src/lib/env.server.ts. */

@@ -16,9 +16,11 @@ export interface StaticPage {
   /**
    * YYYY-MM-DD: the day the page's words last really changed. Search engines
    * use it to decide when to look again, so change it when you edit a page,
-   * and not otherwise.
+   * and not otherwise. Left out for a page whose content comes from the
+   * database (the schedule): no date written here could stay true, and a page
+   * without one is simply listed with no date.
    */
-  lastModified: string;
+  lastModified?: string;
 }
 
 /** The day these pages went up. A page that has changed since gets its own date below. */
@@ -39,7 +41,8 @@ export const STATIC_PAGES: readonly StaticPage[] = [
   { path: "/", changeFrequency: "weekly", priority: 1, lastModified: LAUNCHED },
   { path: "/sell", changeFrequency: "monthly", priority: 0.9, lastModified: LAUNCHED },
   { path: "/buy", changeFrequency: "monthly", priority: 0.8, lastModified: LAUNCHED },
-  { path: "/schedule", changeFrequency: "weekly", priority: 0.9, lastModified: LAUNCHED },
+  // No date: the owner changes the shows in the admin area, and past shows drop off by themselves.
+  { path: "/schedule", changeFrequency: "weekly", priority: 0.9 },
   { path: "/guides", changeFrequency: "monthly", priority: 0.7, lastModified: guidesUpdated },
   ...guides.map(
     (entry): StaticPage => ({
@@ -51,9 +54,9 @@ export const STATIC_PAGES: readonly StaticPage[] = [
   ),
   { path: "/condition-guide", changeFrequency: "monthly", priority: 0.6, lastModified: LAUNCHED },
   { path: "/faq", changeFrequency: "monthly", priority: 0.6, lastModified: LAUNCHED },
-  { path: "/about", changeFrequency: "monthly", priority: 0.5, lastModified: "2026-12-16" },
+  { path: "/about", changeFrequency: "monthly", priority: 0.5, lastModified: "2026-12-17" },
   { path: "/contact", changeFrequency: "yearly", priority: 0.5, lastModified: LAUNCHED },
-  { path: "/credits", changeFrequency: "yearly", priority: 0.2, lastModified: "2026-12-16" },
+  { path: "/credits", changeFrequency: "yearly", priority: 0.2, lastModified: "2026-12-17" },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2, lastModified: policyDate },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2, lastModified: policyDate },
 ];

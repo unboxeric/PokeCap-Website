@@ -19,11 +19,16 @@ export interface FormOption {
   label: string;
 }
 
-/** Stored in contact_messages.topic. */
+/**
+ * Stored in contact_messages.topic. The order follows what /contact invites
+ * people to ask about: selling to us, buying from us, a show, a meetup.
+ */
 export const CONTACT_TOPICS = [
   { value: "general", label: "A general question" },
   { value: "selling", label: "Selling cards to PokeCap" },
+  { value: "buying", label: "Buying cards from us" },
   { value: "show", label: "An upcoming show" },
+  { value: "meetup", label: "Arranging a meetup" },
   { value: "other", label: "Something else" },
 ] as const satisfies readonly FormOption[];
 

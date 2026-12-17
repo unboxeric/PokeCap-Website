@@ -12,13 +12,25 @@ export type DollarsResult = { ok: true; cents: number | null } | { ok: false; me
 
 const AMOUNT_MESSAGE = "Enter an amount in dollars, like 250 or 249.50.";
 
+/** Commas that group thousands: "1,250" or "1,000,000.50". */
+const THOUSANDS = /^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/;
+
 /**
  * "1,250", "1250.5", "$1,250.50" and " 1 250 " all become cents. An empty
  * answer means "no offer recorded" and becomes null.
+ *
+ * A comma only ever groups thousands. "249,50" (a decimal comma, as written
+ * in French) is refused rather than read as 24,950 dollars.
  */
 export function dollarsToCents(input: string): DollarsResult {
-  const text = input.trim().replace(/^\$/, "").replace(/[\s,]/g, "");
+  let text = input.trim().replace(/^\$/, "").replace(/\s/g, "");
   if (text === "") return { ok: true, cents: null };
+
+  if (text.includes(",")) {
+    if (/,\d{1,2}$/.test(text)) return { ok: false, message: "Use a point for the cents, like 249.50." };
+    if (!THOUSANDS.test(text)) return { ok: false, message: AMOUNT_MESSAGE };
+    text = text.replace(/,/g, "");
+  }
 
   const match = /^(\d{1,9})(?:\.(\d{1,2}))?$/.exec(text);
   if (!match) return { ok: false, message: AMOUNT_MESSAGE };

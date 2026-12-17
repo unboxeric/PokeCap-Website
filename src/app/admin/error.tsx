@@ -3,16 +3,20 @@
 import { useEffect } from "react";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { errorDigest } from "@/lib/observability/report";
 
 /**
  * Shown when an admin page could not load, usually because the database
  * could not be reached. The details stay in the server log; nothing about
  * the failure is shown here.
+ *
+ * "Try again" calls `retry`, which asks the server for the page again.
+ * (`reset` would only redraw what the browser already has: the same failure.)
  */
-export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function AdminError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     // The digest is an opaque reference that matches the entry in the server log. It carries no data.
-    console.error("[admin] page failed to load", error.digest ?? "");
+    console.error("[admin] page failed to load", errorDigest(error) ?? "");
   }, [error]);
 
   return (
@@ -26,7 +30,7 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
             the Setup page.
           </p>
           <div className="mt-4">
-            <Button tone="paper" onClick={reset}>
+            <Button tone="paper" onClick={() => retry()}>
               Try again
             </Button>
           </div>

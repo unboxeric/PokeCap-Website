@@ -18,7 +18,7 @@ There is no shop on the site: no card listings, no prices, no cart, no checkout,
 |---|---|---|
 | The website | Vercel, project `pokecap` | Live at https://pokecap.ca. |
 | The domain's DNS | Cloudflare | Two records point the domain at Vercel: `A` for `@` to `216.198.79.1`, and `CNAME` for `www` to Vercel. Both must stay **DNS only** (grey cloud, not orange). |
-| Database | Supabase, project `pokecap` | Saves form messages and the schedule. Needs one key from you (step 1 below). |
+| Database | Supabase, project `pokecap` | Saves form messages and the schedule. Connected (step 1 below is done). |
 | Sign-in for the admin area | Clerk | Connected, but with development keys (step 2 below). |
 | Error reports | Sentry | Switched on in Vercel. |
 
@@ -50,16 +50,16 @@ Every key goes into Vercel: **project `pokecap` → Settings → Environment Var
 
 Never paste a secret key into a chat (including a chat with an AI assistant), an email or the code. After adding or changing keys, redeploy: Deployments → the latest one → Redeploy.
 
-### 1. Supabase secret key (needed for the forms and the schedule editor)
+### 1. Supabase secret key (done)
 
-Until this key is added, the forms tell visitors they are not connected yet and offer your email address instead, and the schedule editor cannot save.
+This is done: the key is in Vercel, so the forms save what people send and the schedule editor saves your dates. For the record, and in case the key ever needs replacing:
 
 1. Open the Supabase dashboard → project `pokecap` → Settings → API keys.
 2. Create (or copy) a **secret key**. It starts with `sb_secret_`.
 3. In Vercel, add it as `SUPABASE_SECRET_KEY`.
 4. Redeploy.
 
-This key can read and change everything in the database, so it only ever lives in Vercel. `NEXT_PUBLIC_SUPABASE_URL` is not secret and is already set.
+Without this key, the forms tell visitors they are not connected yet and offer your email address instead, and the schedule editor cannot save. The key can read and change everything in the database, so it only ever lives in Vercel. `NEXT_PUBLIC_SUPABASE_URL` is not secret and is already set.
 
 ### 2. Clerk (sign-in for the admin area)
 
@@ -76,6 +76,8 @@ Clerk is connected, but with **development** keys (they start with `pk_test_` an
 - they have the role `admin` in their Clerk public metadata.
 
 To add a helper, put their email address in `ADMIN_EMAILS` too, separated by a comma, and redeploy.
+
+**Recommended: add your own user ID as well.** To check an email, the site has to ask Clerk's servers, and Clerk answers only so many of those questions a minute (fewer on development keys). The site remembers each answer for five minutes so it rarely has to ask, but while Clerk is not answering, someone who gets in by email alone sees "page not found" at `/admin`. A user ID in `ADMIN_USER_IDS` is checked first, without asking Clerk anything. To add yours: Clerk dashboard → Users → your account → copy the user ID (it starts with `user_`). In Vercel, add it as `ADMIN_USER_IDS` for Production and Preview, then redeploy. Keep your email in `ADMIN_EMAILS` too.
 
 ### 3. Optional services
 
@@ -106,7 +108,7 @@ Published dates appear on the public schedule straight away. After the last day 
 
 To change a date, press **Edit** next to it. **Move to drafts** hides a published date; **Publish** shows a draft. To remove one for good, open it with **Edit** and use **Delete this entry** at the bottom.
 
-The schedule editor needs the Supabase secret key (setup step 1).
+The schedule editor saves with the Supabase secret key, which is already set up (setup step 1, done).
 
 ## Your own photos and videos
 

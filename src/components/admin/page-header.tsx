@@ -26,7 +26,8 @@ export function PageHeader({ title, description, back, actions }: PageHeaderProp
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <h1 className="display-md [overflow-wrap:anywhere]">{title}</h1>
-          {description ? <p className="mt-2 max-w-[62ch] text-ink-soft">{description}</p> : null}
+          {/* Full ink, not ink-soft: the header sits straight on the admin area's colour wash (see AdminShell). */}
+          {description ? <p className="mt-2 max-w-[62ch] text-ink">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2.5">{actions}</div> : null}
       </div>

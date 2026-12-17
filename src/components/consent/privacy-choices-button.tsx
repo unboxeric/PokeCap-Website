@@ -12,7 +12,8 @@ type PrivacyChoicesButtonProps = Omit<ComponentProps<"button">, "type" | "onClic
 
 /**
  * Reopens the analytics banner so a visitor can change their answer later.
- * Meant for the footer, next to the Privacy and Terms links.
+ * SiteFooter shows it in its bottom row, next to "Photo credits": the banner
+ * and the privacy policy send visitors to "the bottom of the page" for it.
  *
  * It renders nothing while PostHog is not configured: with no analytics there
  * is no choice to make. It looks like a text link and takes the colour of the

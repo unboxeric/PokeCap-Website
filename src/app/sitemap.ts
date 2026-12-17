@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: absoluteUrl(page.path, base),
     changeFrequency: page.changeFrequency,
     priority: page.priority,
+    // A page with no date (the schedule) is listed without a <lastmod> line.
     lastModified: page.lastModified,
   }));
 }

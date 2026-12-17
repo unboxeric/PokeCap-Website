@@ -32,6 +32,8 @@ const CONFIRMATION: Record<ConsentChoice, string> = {
 export function ConsentBanner() {
   const { bannerOpen, choice, reopened } = useConsent();
   const panelRef = useRef<HTMLDivElement>(null);
+  // True only while an answer hands focus on to "Privacy choices" (see choose()).
+  const handingFocusOn = useRef(false);
   const [confirmation, setConfirmation] = useState("");
 
   // Opened from "Privacy choices": take the keyboard to the banner. On a first
@@ -61,6 +63,8 @@ export function ConsentBanner() {
     // nudge it into the clear space above (scrollIntoView respects the
     // scroll-padding set above).
     const keepFocusClear = (event: FocusEvent) => {
+      // An answer is closing the banner, so it hides nothing: leave the scrolling to choose().
+      if (handingFocusOn.current) return;
       const target = event.target;
       if (!(target instanceof HTMLElement) || panel.contains(target)) return;
       // Menus and other overlays sit above the banner and look after their own scrolling.
@@ -79,12 +83,20 @@ export function ConsentBanner() {
     };
   }, [bannerOpen]);
 
-  function choose(answer: ConsentChoice) {
-    const opener = reopened ? document.querySelector<HTMLElement>("[data-privacy-choices]") : null;
+  /** `fromKeyboard`: the answer was given with Enter or Space rather than a mouse or a tap. */
+  function choose(answer: ConsentChoice, fromKeyboard: boolean) {
+    // "Privacy choices" in the footer, where the answer can be changed later.
+    const privacyChoices = document.querySelector<HTMLElement>("[data-privacy-choices]");
+    const focusWasInBanner = panelRef.current?.contains(document.activeElement) ?? false;
     saveConsent(answer);
     setConfirmation(CONFIRMATION[answer]);
-    // Hand focus back to the button that opened the banner, so it is not lost when the banner goes.
-    opener?.focus();
+    // The banner is about to disappear. Hand focus to "Privacy choices" so it is not lost to the top of the page.
+    // Reopened: that is the button the visitor came from. First visit: only when focus was in the banner, and
+    // a mouse or tap answer leaves the page where it is (someone using the keyboard needs to see where focus went).
+    handingFocusOn.current = true;
+    if (reopened) privacyChoices?.focus();
+    else if (focusWasInBanner) privacyChoices?.focus({ preventScroll: !fromKeyboard });
+    handingFocusOn.current = false;
   }
 
   return (
@@ -114,11 +126,13 @@ export function ConsentBanner() {
               />
               <div className="min-w-0">
                 <p id="consent-banner-title" className="font-display text-lg leading-tight font-semibold text-ink">
-                  Can we count your visit?
+                  Allow extra analytics?
                 </p>
+                {/* Vercel's cookie-free count runs whatever the answer (see the privacy policy); only PostHog asks. */}
                 <p className="mt-1 text-[0.95rem] leading-snug text-ink-soft">
-                  If you say yes, we see which pages get read, so we can improve the site. It keeps a random ID in this
-                  browser and never includes what you type into a form.{" "}
+                  A simple page-view count without cookies runs either way. If you say yes, PostHog also records which
+                  pages you read and which links and buttons you click, with a random ID kept in this browser. It never
+                  sees what you type into a form.{" "}
                   <Link href="/privacy" className="link text-ink">
                     Privacy policy
                   </Link>
@@ -131,12 +145,13 @@ export function ConsentBanner() {
               </div>
             </div>
 
-            {/* Same size, same colour: neither answer is pushed. */}
+            {/* Same size, same colour: neither answer is pushed. A click made with Enter or Space has a
+                `detail` of 0; a mouse click or a tap counts its clicks, so it is 1 or more. */}
             <div className="grid shrink-0 grid-cols-2 gap-3">
-              <Button tone="paper" onClick={() => choose("denied")}>
+              <Button tone="paper" onClick={(event) => choose("denied", event.detail === 0)}>
                 No thanks
               </Button>
-              <Button tone="paper" onClick={() => choose("granted")}>
+              <Button tone="paper" onClick={(event) => choose("granted", event.detail === 0)}>
                 Accept
               </Button>
             </div>

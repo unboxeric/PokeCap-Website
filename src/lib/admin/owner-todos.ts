@@ -9,7 +9,7 @@ import type { SiteConfig } from "@/config/site";
  */
 
 export interface OwnerTodo {
-  /** Where the value lives in src/config/site.ts, for example "selling.offerTime". */
+  /** Where the value lives in src/config/site.ts, for example "legal.governingLaw". */
   path: string;
   /** What it is, in plain words. */
   label: string;
@@ -36,21 +36,11 @@ export function ownerTodos(config: SiteConfig): OwnerTodo[] {
     label: "How you pay people for their cards",
     meanwhile: "The sell form asks only whether they would rather be paid from home or in person.",
   });
-  add(!selling.offerTime, {
-    path: "selling.offerTime",
-    label: "How long an offer usually takes you",
-    meanwhile: "The site does not promise a time.",
-  });
-  add(!selling.postagePaidBy, {
-    path: "selling.postagePaidBy",
-    label: "Who pays postage when cards are mailed to you",
-    meanwhile: "The site says this is agreed by email.",
-  });
-  add(!selling.minimumCollection, {
-    path: "selling.minimumCollection",
-    label: "The smallest collection you will look at",
-    meanwhile: "The site does not mention a minimum.",
-  });
+  // Not listed: selling.offerTime, selling.postagePaidBy, selling.minimumCollection and
+  // legal.businessAddress. For these four, an empty value (null) is an answer the owner gave,
+  // as the comments in src/config/site.ts say: the time an offer takes depends on the
+  // collection and is confirmed by email, postage is agreed by email, there is no minimum,
+  // and the postal address stays off the site. There is nothing left to fill in.
   add(!selling.inPerson, {
     path: "selling.inPerson",
     label: "Whether people can bring cards to you in person, and where",
@@ -58,11 +48,6 @@ export function ownerTodos(config: SiteConfig): OwnerTodo[] {
   });
 
   const legal = config.legal;
-  add(!legal.businessAddress, {
-    path: "legal.businessAddress",
-    label: "The postal address of the business",
-    meanwhile: "The privacy and terms pages leave the address out.",
-  });
   add(!legal.governingLaw, {
     path: "legal.governingLaw",
     label: "The law that governs your dealings",

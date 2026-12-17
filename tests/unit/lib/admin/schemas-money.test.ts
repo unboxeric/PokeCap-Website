@@ -220,17 +220,39 @@ describe("the offer amount: dollars typed, cents stored", () => {
     }
   });
 
-  // BUG: a comma used as the decimal mark ("249,50", common in Canadian French) is read as a thousands
-  // separator, so $249.50 is silently recorded as $24,950.00. It should be refused or read as 24950 cents.
-  it.fails("does not turn a comma decimal into an amount a hundred times larger", () => {
+  // A comma used as the decimal mark ("249,50", common in Canadian French) used to be read as a thousands
+  // separator, so $249.50 was silently recorded as $24,950.00. It is refused instead.
+  it("does not turn a comma decimal into an amount a hundred times larger", () => {
     const result = dollarsToCents("249,50");
     expect(result.ok && result.cents === 2495000).toBe(false);
   });
 
-  // The same slip, one digit after the comma: "1,5" is saved as $15.00.
-  it.fails("does not read '1,5' as fifteen dollars", () => {
+  // The same slip, one digit after the comma: "1,5" used to be saved as $15.00.
+  it("does not read '1,5' as fifteen dollars", () => {
     const result = dollarsToCents("1,5");
     expect(result.ok && result.cents === 1500).toBe(false);
+  });
+
+  it.each(["249,50", "1,5", "$249,50", "1 250,50", "1.250,50", "12,345,67", ",50"])(
+    "refuses the decimal comma in %j and says to use a point",
+    (typed) => {
+      expect(dollarsToCents(typed)).toEqual({ ok: false, message: "Use a point for the cents, like 249.50." });
+    },
+  );
+
+  it.each(["1,2345", "12,34,567", "1,,250", "250,", ",250", "1,250,5000"])(
+    "refuses commas that do not group thousands, as in %j",
+    (typed) => {
+      expect(dollarsToCents(typed)).toEqual({ ok: false, message: "Enter an amount in dollars, like 250 or 249.50." });
+    },
+  );
+
+  it.each([
+    ["1,000.5", 100050],
+    ["$12,345.67", 1234567],
+    ["1, 250", 125000],
+  ])("still reads %j, where the commas group thousands, as %d cents", (typed, cents) => {
+    expect(dollarsToCents(typed)).toEqual(ok(cents));
   });
 });
 

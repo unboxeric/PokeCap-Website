@@ -11,6 +11,7 @@ import {
   type TocEntry,
 } from "@/components/content/content-page";
 import { Prose } from "@/components/content/prose";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 import { siteConfig } from "@/config/site";
 import { emailLink } from "@/content/facts";
 import { dataProcessors, privacyDetailSections, privacyIntroSections } from "@/content/privacy";
@@ -106,6 +107,8 @@ export default function PrivacyPage() {
           ]}
         />
       </ContentSection>
+
+      <PagePhoto page="privacy" />
     </ContentPage>
   );
 }

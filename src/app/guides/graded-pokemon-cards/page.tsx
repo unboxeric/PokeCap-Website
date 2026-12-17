@@ -47,17 +47,12 @@ export default function GradedPokemonCardsGuide() {
       ]}
       sell={{ id: sell.id, heading: sell.heading, body: <Prose blocks={sell.blocks} /> }}
       art={
+        // A real loose card in front (the kind people think of grading); the real graded
+        // cases are the owner's photos, shown under "What grading is".
         <GuideArt
           cards={[
             { name: "Raw card", category: "singles", element: "water" },
-            {
-              name: "Graded card",
-              category: "graded",
-              element: "fire",
-              setName: "Sealed in its case",
-              gradingCompany: "Grade",
-              grade: 9,
-            },
+            { name: "Chansey", category: "singles", element: "colorless", photo: "/cards/chansey-base-set.webp" },
           ]}
         />
       }

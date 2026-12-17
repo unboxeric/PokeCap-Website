@@ -1,5 +1,5 @@
 import { siteConfig } from "@/config/site";
-import { emailLink, facts, joinWithOr, socialProfiles } from "./facts";
+import { emailLink, facts, payoutList, socialProfiles } from "./facts";
 import { link, list, p, pending, type Block, type ContentSection } from "./rich-text";
 
 /**
@@ -17,13 +17,13 @@ import { link, list, p, pending, type Block, type ContentSection } from "./rich-
 
 const unclearLine = "If anything here is unclear, email us and we will explain it.";
 
-const addressBlock: Block[] = facts.businessAddress
-  ? [p(`Our postal address is ${facts.businessAddress}.`)]
-  : [pending("the postal address of the business.")];
+/** The owner chose to leave the address off the site, so nothing is shown while legal.businessAddress is empty. */
+const addressBlocks: Block[] = facts.businessAddress ? [p(`Our postal address is ${facts.businessAddress}.`)] : [];
 
 const governingLawBlock: Block = facts.governingLaw
   ? p(
-      `These terms are governed by the law of ${facts.governingLaw}. If you are dealing with us as a consumer, you also keep any protection the law of the place you live gives you.`,
+      // legal.governingLaw is a whole phrase ("the laws of ..."), so it follows "governed by" directly.
+      `These terms are governed by ${facts.governingLaw}. If you are dealing with us as a consumer, you also keep any protection the law of the place you live gives you.`,
     )
   : pending("which country's or province's law governs these terms.");
 
@@ -36,7 +36,7 @@ export const termsSections: readonly ContentSection[] = [
         `These are the terms on which ${facts.legalName} ("we", "us") lets you use this website. By using the site or sending us a form, you agree to them.`,
       ),
       p("Questions about anything here? Email ", emailLink(), ` and we will reply ${facts.responseTime}.`),
-      ...addressBlock,
+      ...addressBlocks,
     ],
   },
   {
@@ -48,7 +48,9 @@ export const termsSections: readonly ContentSection[] = [
       ),
       list(
         ["Nothing is listed for sale here, and nothing can be bought or paid for through the site."],
-        ["The cards, sealed products and graded slabs shown on the pages are examples. They are drawings or photographs of other people's items, not our stock, and they carry no price."],
+        [
+          "The cards, sealed products and graded slabs shown on the pages are examples: drawings, or photographs of the kind of item we mean. They are not our stock, and they carry no price.",
+        ],
         ["Visitors do not have accounts. The sign-in page is only for the people who run the site."],
       ),
     ],
@@ -91,7 +93,7 @@ export const termsSections: readonly ContentSection[] = [
         ],
         [
           facts.payoutMethods
-            ? `We pay by ${joinWithOr(facts.payoutMethods.map((method) => method.toLowerCase()))}, whichever you and we agree on.`
+            ? `We pay by ${payoutList(facts.payoutMethods)}, whichever you and we agree on.`
             : "How you are paid is agreed with you at the same time as the offer.",
         ],
         [
@@ -198,10 +200,11 @@ export const termsSections: readonly ContentSection[] = [
       p(
         "The photographs of real cards on the site are examples of the kinds of cards we like to buy. They are not for sale, and the cards in them are the property of their owners and of the companies named above.",
       ),
+      // Keep this in step with src/data/product-examples.ts and the /credits page.
       p(
-        "Photographs of sealed products and graded cards come from people who share them under a free licence. Each one is credited, with its licence, on the ",
-        link("about page", "/about"),
-        ". They show the kind of item we mean, not an item we have for sale.",
+        "Photographs of sealed products come from Wikimedia Commons, where people share them under a free licence. Each one is credited, with its licence, next to the photo and on the ",
+        link("photo credits page", "/credits"),
+        `. Photographs of graded cards were supplied by ${facts.name}. All of them show the kind of item we mean, not an item we have for sale.`,
       ),
     ],
   },

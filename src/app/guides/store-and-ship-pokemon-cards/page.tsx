@@ -29,7 +29,7 @@ export default function StoreAndShipGuide() {
         <GuideArt
           cards={[
             { name: "Sleeved and stacked", category: "accessories", element: "water" },
-            { name: "Sealed pack", category: "sealed", element: "lightning" },
+            { name: "Toploaders", category: "accessories", element: "lightning" },
           ]}
         />
       }

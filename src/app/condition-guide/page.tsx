@@ -23,6 +23,7 @@ import {
   slabFacts,
   type ConditionDetail,
 } from "@/content/condition-guide";
+import { guide, guidePath } from "@/content/guides/registry";
 import { cardAlt, cardExamples } from "@/data/card-examples";
 import type { CardCondition } from "@/lib/cards/types";
 import { PagePhoto } from "@/components/guides/figures/guide-photo";
@@ -43,10 +44,13 @@ const toc: readonly TocEntry[] = [
   { id: "sealed", title: "Sealed product" },
 ];
 
+/** The guide that goes further than the "How graded slabs differ" section below. */
+const gradedGuide = guide("graded-pokemon-cards");
+
 const related: readonly RelatedLink[] = [
   { href: "/sell", label: "Sell us your cards", detail: "Tell us what you have and we will reply by email." },
   { href: "/faq", label: "Questions", detail: "Quick answers about offers, photos and getting paid." },
-  { href: "/schedule", label: "Vending schedule", detail: "Find us at a show and bring your cards along." },
+  { href: guidePath(gradedGuide.slug), label: gradedGuide.heading, detail: gradedGuide.summary },
 ];
 
 /**
@@ -290,7 +294,11 @@ export default function ConditionGuidePage() {
           <p>
             A graded card has been examined by a card grading company, given a grade and sealed in a hard plastic case.
             Collectors call the case a slab. A slab does not get one of the five grades above. Instead, you describe it
-            by what is printed on its label: the company, the grade and the certification number.
+            by what is printed on its label: the company, the grade and the certification number.{" "}
+            <Link href={guidePath(gradedGuide.slug)} className="link">
+              {gradedGuide.heading}
+            </Link>{" "}
+            shows how to read a label.
           </p>
           <CardArt
             className="mx-auto w-40 sm:w-full"
@@ -318,7 +326,11 @@ export default function ConditionGuidePage() {
         <p>
           Sealed product, such as booster packs and boxes, has no condition grade, because there is no loose card to
           look at. Tell us instead whether the factory wrap is intact, and mention any tears in the wrap, dents or
-          crushed corners on the box.
+          crushed corners on the box. Our guide to{" "}
+          <Link href={guidePath("sealed-pokemon-product")} className="link">
+            sealed Pokémon product
+          </Link>{" "}
+          explains what counts as sealed and how to photograph it.
         </p>
         <p>
           Not sure how to describe something?{" "}

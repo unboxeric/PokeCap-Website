@@ -27,6 +27,7 @@ const CONTACT = "/contact";
 const CONDITION = "/condition-guide";
 const SHOW_TIPS = guidePath("card-show-tips");
 const GRADED = guidePath("graded-pokemon-cards");
+const FAKES = guidePath("spot-a-fake-pokemon-card");
 
 export const buyMeta = {
   title: `Where to buy Pokémon cards in ${location.city}`,
@@ -163,7 +164,9 @@ export const beforeYouBuy: readonly Line[] = [
   ],
   [
     strong("Be wary of a price that seems too good. "),
-    "Counterfeit cards exist. If you are unsure, compare the card with one you know is real, or ask someone who handles cards often.",
+    "Counterfeit cards exist. If you are unsure, compare the card with one you know is real, or ask someone who handles cards often. ",
+    link("How to spot a fake Pokémon card", FAKES),
+    " lists what to compare.",
   ],
   [
     strong("Know what the card has been selling for. "),

@@ -58,7 +58,7 @@ it("tracks nothing before 'Accept', starts only after it, and stops again after 
     </AnalyticsProvider>,
   );
   const sendMessage = screen.getByRole("button", { name: "Send message" });
-  expect(screen.getByRole("region", { name: "Can we count your visit?" })).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "Allow extra analytics?" })).toBeInTheDocument();
 
   // 1. No answer yet: the library is not even loaded, and an event goes nowhere.
   await user.click(sendMessage);

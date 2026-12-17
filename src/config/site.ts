@@ -166,10 +166,13 @@ export const siteConfig = {
      */
     draft: false as boolean,
     /** Date the policies were last changed, as YYYY-MM-DD. Update it whenever you edit them. */
-    lastUpdated: "2026-12-16",
+    lastUpdated: "2026-12-17",
     /** The postal address of the business. The owner chose to leave it off the site. */
     businessAddress: null as string | null,
-    /** The law that governs your dealings. PokeCap is based in Ottawa. */
+    /**
+     * The law that governs your dealings. PokeCap is based in Ottawa.
+     * Written to follow "These terms are governed by", so start it with "the laws of ...".
+     */
     governingLaw: "the laws of the Province of Ontario and the federal laws of Canada that apply there" as string | null,
     /**
      * TODO(owner): how long you keep what people send through the forms before

@@ -80,7 +80,7 @@ function columns(kind: "upcoming" | "draft" | "past"): Column<AdminVendingEvent>
       // entry, so it can be opened on a phone without scrolling the table sideways to the buttons.
       cell: (event) => (
         <>
-          <Link href={`/admin/schedule/${event.id}`} className="link">
+          <Link href={`/admin/schedule/${event.id}`} className="link inline-flex min-h-11 items-center">
             {event.title}
           </Link>
           <span className="block text-[0.92rem] font-normal text-ink-soft">
@@ -151,7 +151,7 @@ async function Schedule({ searchParams }: { searchParams: SearchParams }) {
           <h2 id="schedule-upcoming" className={SECTION_HEADING}>
             Coming up on the website
           </h2>
-          <p className="mt-1 mb-3 text-[0.95rem] text-ink-soft">
+          <p className="mt-1 mb-3 text-[0.95rem] text-ink">
             {schedule.upcoming.length > 0
               ? `Visitors see ${schedule.upcoming.length === 1 ? "this date" : `these ${schedule.upcoming.length} dates`} on the schedule page, soonest first.`
               : "Visitors are told that no dates have been announced yet."}
@@ -185,7 +185,7 @@ async function Schedule({ searchParams }: { searchParams: SearchParams }) {
         <h2 id="schedule-drafts" className={SECTION_HEADING}>
           Drafts
         </h2>
-        <p className="mt-1 mb-3 text-[0.95rem] text-ink-soft">Only you can see these. Publish one when it is ready.</p>
+        <p className="mt-1 mb-3 text-[0.95rem] text-ink">Only you can see these. Publish one when it is ready.</p>
         {schedule.drafts.length > 0 ? (
           <DataTable
             caption="Drafts, which are not on the website"
@@ -211,7 +211,7 @@ async function Schedule({ searchParams }: { searchParams: SearchParams }) {
             <summary className="link inline-flex min-h-11 cursor-pointer items-center">
               Show {plural(schedule.past.length, "past date")}
             </summary>
-            <p className="mt-1 mb-3 text-[0.95rem] text-ink-soft">
+            <p className="mt-1 mb-3 text-[0.95rem] text-ink">
               These have finished, so the website no longer shows them.
               {schedule.past.length > past.length ? ` The ${past.length} most recent are listed.` : ""}
             </p>
@@ -225,7 +225,7 @@ async function Schedule({ searchParams }: { searchParams: SearchParams }) {
             />
           </details>
         ) : (
-          <p className="mt-1 text-[0.95rem] text-ink-soft">
+          <p className="mt-1 text-[0.95rem] text-ink">
             None yet. A published date moves here by itself the day after it ends.
           </p>
         )}

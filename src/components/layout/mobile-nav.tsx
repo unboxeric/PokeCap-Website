@@ -66,6 +66,22 @@ export function MobileNav() {
               </Suspense>
             </nav>
 
+            {/* Instagram gets a button of its own right under the main links: on a phone the header has no room
+                for its Instagram icon. The words may wrap on the narrowest screens rather than spill out, and
+                shrink-0 keeps the button whole on a short screen (the panel scrolls instead). */}
+            {siteConfig.social.instagram ? (
+              <a
+                href={siteConfig.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={capClass({ tone: "lagoon" }, "shrink-0 self-start whitespace-normal")}
+              >
+                <InstagramLogoIcon size={20} weight="bold" aria-hidden="true" className="shrink-0" />
+                Follow us on Instagram
+                <span className="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            ) : null}
+
             <nav aria-label="More" className="border-t-2 border-pine/30 pt-5">
               <ul className="flex flex-col gap-1">
                 {secondary.map((item) => (
@@ -79,20 +95,6 @@ export function MobileNav() {
                     </Link>
                   </li>
                 ))}
-                {siteConfig.social.instagram ? (
-                  <li>
-                    <a
-                      href={siteConfig.social.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex min-h-11 items-center gap-2 rounded-full px-3 py-2 font-semibold hover:bg-white/70"
-                    >
-                      <InstagramLogoIcon size={20} weight="bold" aria-hidden="true" />
-                      Instagram
-                      <span className="visually-hidden"> (opens in a new tab)</span>
-                    </a>
-                  </li>
-                ) : null}
               </ul>
             </nav>
           </div>

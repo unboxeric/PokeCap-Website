@@ -53,6 +53,19 @@ describe("JSON-LD output", () => {
     expect(blocks.service.areaServed.length).toBeGreaterThan(0);
   });
 
+  // Search engines read one page at a time, and the full Organization block is only on the home page.
+  it("names PokeCap in full wherever another block points at the business", () => {
+    for (const who of [blocks.article.author, blocks.article.publisher, blocks.service.provider]) {
+      expect(who).toMatchObject({
+        "@type": "Organization",
+        "@id": `${SITE}/#organization`,
+        name: siteConfig.name,
+        url: `${SITE}/`,
+      });
+    }
+    expect(blocks.article.publisher).toMatchObject({ logo: `${SITE}/brand/icon-512.png` });
+  });
+
   it("numbers an item list from 1 with absolute addresses", () => {
     const list = itemListJsonLd(
       "Guides",

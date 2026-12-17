@@ -105,13 +105,14 @@ async function Overview() {
             {overview.nextEvents.map((event) => (
               <li
                 key={event.id}
-                className="grid grid-cols-1 gap-x-4 gap-y-0.5 py-2.5 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)]"
+                // Baseline: the date lines up with the name, whose link is 44px tall.
+                className="grid grid-cols-1 items-baseline gap-x-4 gap-y-0.5 py-2.5 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)]"
               >
                 <time dateTime={event.startsOn} className="font-bold">
                   {formatEventDatesShort(event)}
                 </time>
                 <span className="min-w-0 [overflow-wrap:anywhere]">
-                  <Link href={`/admin/schedule/${event.id}`} className="link">
+                  <Link href={`/admin/schedule/${event.id}`} className="link inline-flex min-h-11 items-center">
                     {event.title}
                   </Link>
                   {event.venue || event.city ? (
@@ -163,7 +164,10 @@ async function Overview() {
                   rowHeader: true,
                   className: "min-w-[11rem]",
                   cell: (request) => (
-                    <Link href={`/admin/sell-requests/${request.id}`} className="link">
+                    <Link
+                      href={`/admin/sell-requests/${request.id}`}
+                      className="link inline-flex min-h-11 items-center"
+                    >
                       {request.name}
                     </Link>
                   ),
@@ -216,7 +220,7 @@ async function Overview() {
                   rowHeader: true,
                   className: "min-w-[11rem]",
                   cell: (message) => (
-                    <Link href={`/admin/messages/${message.id}`} className="link">
+                    <Link href={`/admin/messages/${message.id}`} className="link inline-flex min-h-11 items-center">
                       {message.name}
                     </Link>
                   ),

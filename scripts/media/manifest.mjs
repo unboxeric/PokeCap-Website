@@ -36,8 +36,12 @@ const SOURCE_EXTENSIONS = [".ts", ".tsx", ".mts"];
 const IMPORT_PATTERN =
   /\b(?:import|export)\s+(type\s+)?(?:[^'";]*?\bfrom\s*)?["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
 
-/** A component that picks single items out of a list (by id) rather than showing all of it. */
-const LOOKUP_PATTERN = /\.find\(|ById\(|\b(?:photo|video)\(/;
+/**
+ * pagePhotos in src/data/media.ts gives each page one photo, so a page that
+ * reads it does not show the whole photo list. The admin page takes which page
+ * shows which photo from pagePhotos itself (pageMapFrom in src/lib/admin/media-log.ts).
+ */
+const PAGE_PHOTOS = "pagePhotos";
 
 const QUOTES = ['"', "'", "`"];
 
@@ -112,10 +116,64 @@ function quotedRuns(code) {
 }
 
 /**
+ * The values an import statement brings in, as [name in the module, name in
+ * this file]: `import { photos, photo as findPhoto, type Photo } from "..."`
+ * gives [["photos", "photos"], ["photo", "findPhoto"]]. null when the
+ * statement does not name them (`import * as media from "..."`, `import("...")`).
+ *
+ * @param {string} statement
+ * @returns {[string, string][] | null}
+ */
+function importedNames(statement) {
+  const braces = /^(?:import|export)\s*\{([^}]*)\}/.exec(statement);
+  if (!braces) return null;
+  return braces[1]
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part !== "" && !/^type\s/.test(part))
+    .map((part) => {
+      const [name, local = name] = part.split(/\s+as\s+/);
+      return [name, local];
+    });
+}
+
+/**
+ * What a data file exports that is not a list: its functions (photo(),
+ * cardAlt(), isCommonsCredit() and so on) and pagePhotos. Write a data file's
+ * helpers as `export function`, so they are told apart from its lists.
+ *
+ * @param {string} code the data file's code, without comments
+ * @returns {Set<string>}
+ */
+function notLists(code) {
+  const names = new Set([PAGE_PHOTOS]);
+  for (const match of code.matchAll(/\bexport\s+(?:async\s+)?function\s*\*?\s*([\w$]+)/g)) names.add(match[1]);
+  return names;
+}
+
+/** A name, ready to go inside a regular expression. */
+const literally = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * True when the code picks single items out of a list with `.find(`, on the
+ * list itself or on another name it gives the list (`cards = cardExamples`).
+ *
+ * @param {string} code code without comments
+ * @param {string} list the list's name in that code
+ */
+function picksFrom(code, list) {
+  const names = [list];
+  for (const match of code.matchAll(new RegExp(`([\\w$]+)\\s*=\\s*${literally(list)}(?![\\w$])`, "g"))) {
+    names.push(match[1]);
+  }
+  return names.some((name) => new RegExp(`(?<![\\w$.])${literally(name)}\\s*\\??\\.\\s*find\\(`).test(code));
+}
+
+/**
  * Works out which public page uses what from the source code itself.
  *
  * Two ways a page counts as using an item:
- *  - it (or a component it imports) shows the item's whole list;
+ *  - it (or a component it imports) shows the item's whole list (see `showsWholeList` below);
  *  - it (or a component it imports) names the item, by id or file path, in quotes.
  * The admin area, its helpers and the data files themselves never count.
  *
@@ -142,6 +200,12 @@ export function buildUsageIndex(srcDir, sources) {
 
   /** @type {Map<string, Set<string>>} */
   const importers = new Map();
+  /**
+   * What each file imports from each file, by name (see `importedNames`).
+   *
+   * @type {Map<string, Map<string, [string, string][] | null>>}
+   */
+  const importedFrom = new Map();
   /** @type {Map<string, string>} */
   const code = new Map();
   for (const [file, raw] of sources) {
@@ -153,6 +217,12 @@ export function buildUsageIndex(srcDir, sources) {
       if (!target) continue;
       if (!importers.has(target)) importers.set(target, new Set());
       importers.get(target).add(file);
+      // Two imports from the same file add up; one that does not name its values leaves them unknown (null).
+      if (!importedFrom.has(file)) importedFrom.set(file, new Map());
+      const byTarget = importedFrom.get(file);
+      const earlier = byTarget.has(target) ? byTarget.get(target) : [];
+      const names = importedNames(match[0]);
+      byTarget.set(target, earlier && names ? [...earlier, ...names] : null);
     }
   }
 
@@ -182,19 +252,41 @@ export function buildUsageIndex(srcDir, sources) {
   const runs = new Map();
   for (const [file, text] of code) if (!isSkipped(file)) runs.set(file, quotedRuns(text));
 
+  /** @type {Map<string, Set<string>>} */
+  const notListsOf = new Map();
+
   /**
-   * Pages that show the whole of a data file's lists. A file that picks items
-   * by id is followed only through the ids it is given (see `pagesNaming`).
+   * Whether a file shows the whole of a data file's lists. It does when it
+   * imports one of the lists and does not pick single items out of it with
+   * `.find(`: a file that picks items is followed only through the ids it
+   * names (see `pagesNaming`). So a file that imports only the data file's
+   * functions, or pagePhotos, shows no list by itself. An import that does not
+   * name what it takes (`import * as media`) counts as showing everything, to be safe.
+   *
+   * @param {string} file absolute path of the importing file
+   * @param {string} dataFile absolute path
+   */
+  const showsWholeList = (file, dataFile) => {
+    const names = importedFrom.get(file)?.get(dataFile);
+    if (!names) return true;
+    if (!notListsOf.has(dataFile)) notListsOf.set(dataFile, notLists(code.get(dataFile) ?? ""));
+    const skip = notListsOf.get(dataFile);
+    const text = code.get(file) ?? "";
+    return names.some(([name, local]) => !skip.has(name) && !picksFrom(text, local));
+  };
+
+  /**
+   * Pages that show the whole of a data file's lists.
    *
    * @param {string} dataFile absolute path
    * @returns {string[]}
    */
   const pagesShowingAll = (dataFile) => {
-    const direct = [...(importers.get(dataFile) ?? [])].filter(
-      (file) => !isSkipped(file) && !LOOKUP_PATTERN.test(code.get(file) ?? ""),
-    );
     const routes = new Set();
-    for (const file of direct) for (const route of routesFrom(file)) routes.add(route);
+    for (const file of importers.get(dataFile) ?? []) {
+      if (isSkipped(file) || !showsWholeList(file, dataFile)) continue;
+      for (const route of routesFrom(file)) routes.add(route);
+    }
     return sortRoutes([...routes]);
   };
 

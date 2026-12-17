@@ -9,7 +9,6 @@ import { ClosingBand } from "@/components/home/closing-band";
 import { CreamSheet } from "@/components/home/cream-sheet";
 import { GoodToKnow } from "@/components/home/good-to-know";
 import { Hero } from "@/components/home/hero";
-import { nextShowBadge } from "@/components/home/next-show-badge";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { InstagramPanel } from "@/components/home/instagram-panel";
 import { NatureBand } from "@/components/home/nature-band";
@@ -65,7 +64,7 @@ export default async function HomePage() {
       <JsonLd data={websiteJsonLd(publicEnv.siteUrl)} />
 
       <Chapter tone="dawn">
-        <Hero cards={cardExamples} nextShow={nextShowBadge(events, today, siteConfig.formatLocale)} />
+        <Hero cards={cardExamples} events={events} today={today} />
         <BuyTape />
       </Chapter>
       <Chapter tone="mint">

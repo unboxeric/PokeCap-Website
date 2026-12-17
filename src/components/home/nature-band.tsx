@@ -1,9 +1,7 @@
-import { MapPinIcon } from "@phosphor-icons/react/dist/ssr";
 import { ScrollTilt } from "@/components/motion/home-scroll";
 import { MediaImage } from "@/components/motion/media-image";
 import { Parallax } from "@/components/motion/parallax";
 import { ButtonLink } from "@/components/ui/button";
-import { Glass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { pagePhotos, photos, type Photo } from "@/data/media";
 
@@ -24,13 +22,13 @@ function pickPhotos(): [Photo, Photo] | null {
  * "Local, and in person": two scenery photos layered like stickers on a
  * page, each drifting at its own speed as you scroll (the big one also eases
  * out of a slight zoom), beside a few words about meeting PokeCap. The big
- * photo swings in from a slight 3D angle as it comes up the screen, and a
- * small Liquid Glass tag sits on its corner.
+ * photo swings in from a slight 3D angle as it comes up the screen.
  *
- * The photos are scenery from src/data/media.ts, credited on /credits. The
- * words never say they show PokeCap, its table or its events. Under reduced
- * motion the photos simply sit still. Renders nothing if the media list has
- * no suitable photos.
+ * The photos are scenery from src/data/media.ts, credited on /credits only.
+ * Nothing is written on them or under them (no caption, no tag), so a photo
+ * never reads as PokeCap's place, table or events; the words sit beside
+ * them. Under reduced motion the photos simply sit still. Renders nothing if
+ * the media list has no suitable photos.
  */
 export function NatureBand() {
   const picked = pickPhotos();
@@ -54,14 +52,6 @@ export function NatureBand() {
                   />
                 </Parallax>
               </div>
-              {/* The words are said in full beside the photos; this tag repeats them, so screen readers skip it. */}
-              <Glass
-                aria-hidden="true"
-                className="absolute top-4 left-4 flex items-center gap-2 rounded-full py-1.5 pr-4 pl-2 font-display text-[0.95rem] font-semibold shadow-sticker-sm [--glass-tint:rgb(255_255_255/0.8)] sm:top-6 sm:left-6"
-              >
-                <MapPinIcon weight="fill" className="size-5 text-teal-deep" />
-                In person, around {siteConfig.inPerson.meetupArea}
-              </Glass>
             </ScrollTilt>
 
             {/* Drifts the other way, so the two photos seem to sit at different depths. */}

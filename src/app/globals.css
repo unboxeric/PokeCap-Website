@@ -28,7 +28,8 @@
   /* Outlines and ink */
   --color-pine: #1f5c5c;
   --color-ink: #123b3b;
-  --color-ink-soft: #3a5f5e;
+  /* Dark enough for 4.5:1 on the dimmest spot of the page backdrop (about 5:1), not only on paper. */
+  --color-ink-soft: #2f5150;
   --color-cocoa: #7a4f3d;
 
   /* Surfaces */
@@ -871,15 +872,16 @@
    * stilled by the reduced-motion rule at the end of this file.
    * --------------------------------------------------------------------- */
 
-  /* Site header: tucks in and floats higher once the page scrolls.
-     HeaderScrollWatch sets data-scrolled; the bar keeps its size, so nothing shifts. */
+  /* Site header: floats a little higher, with a deeper shadow, once the page scrolls.
+     HeaderScrollWatch sets data-scrolled. The bar keeps its size (no scale), so nothing
+     shifts and every control in it stays 44px tall. */
   .site-header-bar {
     transition:
       transform 0.45s var(--ease-settle),
       box-shadow 0.45s var(--ease-settle);
   }
   .site-header[data-scrolled="true"] .site-header-bar {
-    transform: translateY(-4px) scale(0.99);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-sticker), var(--shadow-float);
   }
   .site-header-logo {

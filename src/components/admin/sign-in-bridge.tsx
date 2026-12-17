@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { capClass } from "@/components/ui/button";
 import { SIGN_IN_PATH } from "@/lib/auth/paths";
@@ -17,8 +17,10 @@ import { SIGN_IN_PATH } from "@/lib/auth/paths";
  */
 export function SignInBridge() {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const router = useRouter();
-  const href = `${SIGN_IN_PATH}?redirect_url=${encodeURIComponent(pathname)}`;
+  // The whole address, filters included (?status=new), so signing in lands on the same view.
+  const href = `${SIGN_IN_PATH}?redirect_url=${encodeURIComponent(search ? `${pathname}?${search}` : pathname)}`;
 
   useEffect(() => {
     router.replace(href);

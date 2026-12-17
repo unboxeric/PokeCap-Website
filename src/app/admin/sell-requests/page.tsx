@@ -81,7 +81,7 @@ async function SellRequests({ searchParams }: { searchParams: SearchParams }) {
                 rowHeader: true,
                 className: "min-w-[11rem]",
                 cell: (request) => (
-                  <Link href={`${PATH}/${request.id}`} className="link">
+                  <Link href={`${PATH}/${request.id}`} className="link inline-flex min-h-11 items-center">
                     {request.name}
                   </Link>
                 ),

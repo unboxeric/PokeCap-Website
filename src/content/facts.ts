@@ -34,6 +34,25 @@ export function joinWithOr(items: readonly string[], locale: string = siteConfig
   return new Intl.ListFormat(locale, { style: "long", type: "disjunction" }).format(items);
 }
 
+/**
+ * A word from the config as it reads in the middle of a sentence: "Cash" ->
+ * "cash". A name with a capital after its first letter, such as "e-Transfer"
+ * or "PayPal", is a brand and keeps its own spelling.
+ */
+function inSentence(word: string): string {
+  const rest = word.slice(1);
+  return rest === rest.toLowerCase() ? word.charAt(0).toLowerCase() + rest : word;
+}
+
+/**
+ * The ways PokeCap pays, for the middle of a sentence:
+ * ["Cash", "e-Transfer", "Trade"] -> "cash, e-Transfer or trade".
+ * Every page that lists them uses this, so they always read the same way.
+ */
+export function payoutList(methods: readonly string[]): string {
+  return joinWithOr(methods.map(inSentence));
+}
+
 /** A value from the config with stray spaces removed, or null when it is empty or not set. */
 function confirmed(value: string | null): string | null {
   const trimmed = value?.trim();

@@ -3,6 +3,7 @@ import { HandshakeIcon } from "@phosphor-icons/react/dist/ssr";
 import { CapBadge } from "@/components/motion/cap-badge";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { ContentPage, ContentSection, PolicyMeta, type RelatedLink } from "@/components/content/content-page";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 import { siteConfig } from "@/config/site";
 import { termsSections } from "@/content/terms";
 
@@ -36,6 +37,8 @@ export default function TermsPage() {
       {termsSections.map((section) => (
         <ContentSection key={section.id} {...section} />
       ))}
+
+      <PagePhoto page="terms" />
     </ContentPage>
   );
 }

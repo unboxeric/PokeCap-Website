@@ -21,6 +21,7 @@ const IDENTIFY = guidePath("identify-a-pokemon-card");
 const GRADED = guidePath("graded-pokemon-cards");
 const STORE = guidePath("store-and-ship-pokemon-cards");
 const WHERE_TO_SELL = guidePath("where-to-sell-pokemon-cards");
+const SEALED = guidePath("sealed-pokemon-product");
 
 export const lede =
   "A binder or a shoebox of Pokémon cards has turned up in a cupboard. Before you do anything else with it, here is how to keep the cards safe, get a rough picture of what is there, and decide what to do next.";
@@ -58,7 +59,9 @@ export const sections: readonly ContentSection[] = [
         ],
         [
           strong("Do not open anything that is still sealed, "),
-          "and do not throw anything away yet, including the tins, boxes and binders the cards came in.",
+          "and do not throw anything away yet, including the tins, boxes and binders the cards came in. ",
+          link("Sealed Pokémon product", SEALED),
+          " explains what counts as sealed.",
         ],
       ),
     ],

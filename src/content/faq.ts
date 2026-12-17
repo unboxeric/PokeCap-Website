@@ -1,7 +1,8 @@
 import { CONDITION_ORDER, conditionSummaries } from "@/lib/cards/conditions";
 import { conditionLabels } from "@/lib/cards/types";
 import { siteConfig } from "@/config/site";
-import { emailLink, facts, joinWithOr } from "./facts";
+import { emailLink, facts, payoutList } from "./facts";
+import { guidePath } from "./guides/registry";
 import { blocksToPlainText, link, list, p, steps, strong, type Block, type Line } from "./rich-text";
 
 /**
@@ -70,7 +71,7 @@ const hearBackAnswer: Block[] = [
 
 const paidAnswer: Block[] = [
   facts.payoutMethods
-    ? p(`We pay by ${joinWithOr(facts.payoutMethods)}. We agree which one with you when you accept an offer.`)
+    ? p(`We pay by ${payoutList(facts.payoutMethods)}. We agree which one with you when you accept an offer.`)
     : p(
         "How you are paid is agreed with you as part of the offer, and we will confirm this by email before you hand over or send us anything.",
       ),
@@ -268,7 +269,9 @@ export const faqGroups: readonly FaqGroup[] = [
             "Yes. A graded card has been examined by a grading company, given a grade and sealed in a hard plastic case, which collectors call a slab.",
           ),
           p(
-            "Tell us the grading company, the grade and the certification number on the label, and leave the card in its case. The ",
+            "Tell us the grading company, the grade and the certification number on the label, and leave the card in its case. ",
+            link("Graded Pokémon cards explained", guidePath("graded-pokemon-cards")),
+            " shows how to read a label, and the ",
             link("condition guide", `${GUIDE}#graded`),
             " explains how slabs differ from loose cards.",
           ),

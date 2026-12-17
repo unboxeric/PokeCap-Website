@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
  * text under these photos; their credits are on /credits. An optional caption
  * stays possible, and must never call the photo PokeCap's own place or stock.
  *
+ * Without a caption the photo sits in a plain <div>, not a <figure>: a figure
+ * holding only a hidden photo would reach screen readers as an empty "figure"
+ * with no name.
+ *
  *   <GuidePhoto photo="forest-waterfall" />
  */
 interface GuidePhotoProps {
@@ -23,8 +27,10 @@ interface GuidePhotoProps {
 }
 
 export function GuidePhoto({ photo, caption, ratio = "21 / 9", position, className }: GuidePhotoProps) {
+  // A figure only when there are words to go with the photo (see above).
+  const Wrapper = caption ? "figure" : "div";
   return (
-    <figure className={cn("mt-2 flex flex-col gap-2", className)}>
+    <Wrapper className={cn("mt-2 flex flex-col gap-2", className)}>
       <MediaImage
         photo={photo}
         fill
@@ -35,7 +41,7 @@ export function GuidePhoto({ photo, caption, ratio = "21 / 9", position, classNa
         className="sticker sticker-flat overflow-hidden"
       />
       {caption ? <figcaption className="text-[0.95rem] text-ink-soft">{caption}</figcaption> : null}
-    </figure>
+    </Wrapper>
   );
 }
 

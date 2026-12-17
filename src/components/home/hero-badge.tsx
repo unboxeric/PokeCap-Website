@@ -1,9 +1,15 @@
+"use client";
+
 import Link from "next/link";
-import { MapPinIcon, SealCheckIcon } from "@phosphor-icons/react/dist/ssr";
+import { MapPinIcon, SealCheckIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
+import { useLiveToday } from "@/components/schedule/use-live-today";
 import { Glass } from "@/components/ui/glass";
+import { siteConfig } from "@/config/site";
+import { isUpcoming } from "@/lib/schedule/dates";
+import type { VendingEvent } from "@/lib/schedule/types";
 import { cn } from "@/lib/utils";
-import type { NextShowBadge } from "./next-show-badge";
+import { nextShowBadge } from "./next-show-badge";
 import styles from "./hero-badge.module.css";
 
 // A 2rem corner is a full pill at the usual height, and stays tidy if the words wrap on a narrow phone.
@@ -28,8 +34,31 @@ function Mark({ children }: { children: ReactNode }) {
  * With a date on the schedule it says when and where the next show is and
  * links to the schedule. With none it says, truthfully, what PokeCap buys.
  * The words come from nextShowBadge() in next-show-badge.ts.
+ *
+ * Why this runs in the browser: the home page is built ahead of time from
+ * the cached schedule and can be a day old when someone opens it. The badge
+ * works its words out for the visitor's own date (useLiveToday), the same way
+ * the "Today" labels on the schedule cards do, so on a show's first day it
+ * says "At a show now" rather than "Next show", and a show that has finished
+ * by then is skipped.
  */
-export function HeroBadge({ show, className }: { show: NextShowBadge | null; className?: string }) {
+export function HeroBadge({
+  events,
+  today,
+  className,
+}: {
+  /** The upcoming events from getSchedule(), soonest first. */
+  events: readonly VendingEvent[];
+  /** The date (YYYY-MM-DD) that list was worked out for. */
+  today: string;
+  className?: string;
+}) {
+  const liveToday = useLiveToday(today);
+  const show = nextShowBadge(
+    events.filter((event) => isUpcoming(event, liveToday)),
+    liveToday,
+    siteConfig.formatLocale,
+  );
   if (!show) {
     return (
       <Glass as="p" refract className={cn(pill, styles.badge, className)}>

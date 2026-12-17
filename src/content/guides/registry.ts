@@ -131,7 +131,7 @@ export const guides: readonly GuideEntry[] = [
     summary: "Packs, boxes and tins: what sealed means, resealing, and taking good photos.",
     group: "know-your-cards",
     published: "2026-12-16",
-    updated: "2026-12-16",
+    updated: "2026-12-17",
   },
   {
     slug: "store-and-ship-pokemon-cards",

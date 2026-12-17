@@ -3,7 +3,7 @@ import { HomeSheen } from "@/components/motion/home-sheen";
 import { StickyScenes, type Scene } from "@/components/motion/sticky-scenes";
 import { Glass } from "@/components/ui/glass";
 import { sellingSteps } from "@/content/about";
-import { cardExamples } from "@/data/card-examples";
+import { moreCardExamples } from "@/data/card-examples";
 import { BottleCap, type CapTone } from "./bottle-cap";
 import { SellingStage } from "./selling-stage";
 import pane from "./glass-pane.module.css";
@@ -11,8 +11,13 @@ import pane from "./glass-pane.module.css";
 /** One cap colour per step, in the order of the logo's letters. */
 const tones: readonly CapTone[] = ["aqua", "butter", "bluebell", "caramel"];
 
-/** The cards in the pinned pile, one per step. */
-const stageCards = cardExamples.slice(0, sellingSteps.length);
+/**
+ * The cards in the pinned pile, one per step: the first extra example cards,
+ * not the owner's five in the hero's hand just above, so the page does not
+ * show the same cards twice in a row (the owner asked for variety). The
+ * Instagram panel takes the last extra ones (instagram-panel.tsx).
+ */
+const stageCards = moreCardExamples.slice(0, sellingSteps.length);
 
 /**
  * How selling to PokeCap works, told as a short scroll story.

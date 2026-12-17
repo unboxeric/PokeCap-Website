@@ -42,7 +42,7 @@ export function GoodToKnow() {
               Good to know
             </h2>
             <p className="mt-4 max-w-[44ch] text-ink">
-              {siteConfig.name} buys Pokémon cards and collections, and sets up a table at card shows and markets.
+              {siteConfig.name} buys Pokémon cards and collections, and sets up a table at card shows.
             </p>
             <p className="mt-2">
               <Link href="/about" className="link inline-flex min-h-11 items-center">

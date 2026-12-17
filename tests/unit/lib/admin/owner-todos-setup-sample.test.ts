@@ -70,11 +70,7 @@ describe("the owner's to-do list", () => {
     expect(todos.map((todo) => todo.path)).toEqual([
       "contact.email",
       "selling.payoutMethods",
-      "selling.offerTime",
-      "selling.postagePaidBy",
-      "selling.minimumCollection",
       "selling.inPerson",
-      "legal.businessAddress",
       "legal.governingLaw",
       "legal.submissionRetention",
       "legal.draft",
@@ -91,9 +87,25 @@ describe("the owner's to-do list", () => {
 
   it("drops an item as soon as its value is filled in, and only that item", () => {
     const before = paths(NOTHING_FILLED_IN);
-    const after = paths(configWith({ ...partsOf(NOTHING_FILLED_IN), selling: { ...NOTHING_FILLED_IN.selling, offerTime: "2 days" } }));
-    expect(after).toEqual(before.filter((path) => path !== "selling.offerTime"));
+    expect(before).toContain("legal.governingLaw");
+    const after = paths(
+      configWith({
+        ...partsOf(NOTHING_FILLED_IN),
+        legal: { ...NOTHING_FILLED_IN.legal, governingLaw: "the laws of Ontario" } as Partial<SiteConfig["legal"]>,
+      }),
+    );
+    expect(after).toEqual(before.filter((path) => path !== "legal.governingLaw"));
   });
+
+  // In src/config/site.ts, null in these four is the owner's answer, not a gap: the offer time is confirmed
+  // by email, postage is agreed by email, there is no minimum, and the address stays off the site.
+  it.each(["selling.offerTime", "selling.postagePaidBy", "selling.minimumCollection", "legal.businessAddress"])(
+    "does not ask the owner to fill in %s, which they settled by leaving it empty",
+    (path) => {
+      expect(paths(NOTHING_FILLED_IN)).not.toContain(path);
+      expect(paths(siteConfig)).not.toContain(path);
+    },
+  );
 
   it.each(["hello@pokecap.example", "owner@example.com", "owner@example.org", "owner@EXAMPLE.NET", "a@shop.example"])(
     "treats the placeholder address %s as not filled in",

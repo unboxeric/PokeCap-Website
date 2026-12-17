@@ -10,8 +10,8 @@ import { NavLinks, NavLinksStatic } from "./nav-links";
 
 /**
  * Sticky site header: a floating Liquid Glass bar (with the panel highlight) with the logo, main nav and
- * the thing most visitors come to do. Once the page scrolls, the bar tucks in
- * slightly and floats higher (see `.site-header` in globals.css).
+ * the thing most visitors come to do. Once the page scrolls, the bar floats a
+ * little higher with a deeper shadow (see `.site-header` in globals.css).
  */
 export function SiteHeader() {
   const listClass = "flex items-center gap-1";

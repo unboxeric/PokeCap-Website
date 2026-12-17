@@ -14,9 +14,27 @@ export interface Crumb {
   path: string;
 }
 
+/** The square logo search engines may show beside PokeCap's name. */
+const LOGO_PATH = "/brand/icon-512.png";
+
 /** The address every structured-data block uses to point at "the business". */
 export function organizationId(siteUrl: string): string {
   return `${absoluteUrl("/", siteUrl)}#organization`;
+}
+
+/**
+ * A short mention of PokeCap for other blocks: an article's author and
+ * publisher, the provider of a service. Search engines read structured data
+ * one page at a time, and the full Organization block is only on the home
+ * page, so the mention carries its own type and name as well as the address.
+ */
+export function organizationRef(siteUrl: string) {
+  return {
+    "@type": "Organization",
+    "@id": organizationId(siteUrl),
+    name: siteConfig.name,
+    url: absoluteUrl("/", siteUrl),
+  };
 }
 
 /**
@@ -35,7 +53,7 @@ export function organizationJsonLd(siteUrl: string) {
     "@id": organizationId(siteUrl),
     name: siteConfig.name,
     url: absoluteUrl("/", siteUrl),
-    logo: absoluteUrl("/brand/icon-512.png", siteUrl),
+    logo: absoluteUrl(LOGO_PATH, siteUrl),
     description: siteConfig.description,
     email: contact.email,
     address: {
@@ -92,7 +110,6 @@ export interface ArticleInput {
 /** A guide page. Written and published by PokeCap. */
 export function articleJsonLd(article: ArticleInput, siteUrl: string) {
   const url = absoluteUrl(article.path, siteUrl);
-  const publisher = { "@id": organizationId(siteUrl) };
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -102,8 +119,8 @@ export function articleJsonLd(article: ArticleInput, siteUrl: string) {
     dateModified: article.updated,
     inLanguage: siteConfig.locale,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    author: publisher,
-    publisher,
+    author: organizationRef(siteUrl),
+    publisher: { ...organizationRef(siteUrl), logo: absoluteUrl(LOGO_PATH, siteUrl) },
     // The guide's own share image (src/app/guides/<slug>/opengraph-image.tsx).
     image: absoluteUrl(`${article.path.replace(/\/+$/, "")}/opengraph-image`, siteUrl),
   };
@@ -117,7 +134,7 @@ export function buyingServiceJsonLd(siteUrl: string) {
     "@type": "Service",
     name: "Buying Pokémon cards and collections",
     serviceType: "Trading card buyer",
-    provider: { "@id": organizationId(siteUrl) },
+    provider: organizationRef(siteUrl),
     areaServed: [
       { "@type": "City", name: location.city },
       ...siteConfig.serviceCountries.map((code) => ({ "@type": "Country", name: code })),

@@ -56,9 +56,10 @@ export default function ValuablePokemonCardsGuide() {
             />
           ),
           wanted: (
+            // Not the Umbreon: it is the clue example below, and no photo shows twice on a page.
             <GuideCardRow
               ids={[
-                "umbreon-vmax-evolving-skies",
+                "lugia-aquapolis",
                 "rayquaza-gold-star",
                 "radiant-alakazam-japanese",
                 "black-kyurem-ex-legendary-treasures",

@@ -150,15 +150,11 @@ export default function AboutPage() {
         <AboutSayHello />
       </div>
 
+      {/*
+       * Nothing goes straight under the video band: the owner wants no text under scenery photos.
+       * The credits are on /credits, and the footer links to them and carries the non-affiliation notice.
+       */}
       <div className="shell pt-12 pb-6 sm:pt-16">
-        <p className="prose-measure text-[0.95rem] text-ink-soft">
-          {siteConfig.name} is run independently by the five of us. It is not an official outlet of the companies that
-          make the cards and has no connection to them. The photos on this page are scenery; see the{" "}
-          <Link href="/credits" className="link">
-            photo credits
-          </Link>
-          .
-        </p>
         <RelatedPages links={related} />
       </div>
     </>

@@ -11,6 +11,7 @@ import {
   SquaresFourIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import { PuffText } from "@/components/brand/puff-text";
+import { ExampleShelf } from "@/components/cards/example-shelf";
 import { JumpLink } from "@/components/forms/jump-link";
 import { SellForm } from "@/components/forms/sell-form";
 import { JsonLd } from "@/components/content/json-ld";
@@ -22,7 +23,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { glassClass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { cardExamples } from "@/data/card-examples";
-import { facts, joinWithOr } from "@/content/facts";
+import { facts, payoutList } from "@/content/facts";
 import { guide, guidePath } from "@/content/guides/registry";
 import { publicEnv } from "@/lib/env";
 import { serverFeatures } from "@/lib/env.server";
@@ -149,7 +150,7 @@ function goodToKnow(): { term: string; detail: string }[] {
     { term: "Who can sell to us", detail: `People in ${facts.serviceArea}` },
   ];
   if (facts.offerTime) items.push({ term: "How long an offer takes", detail: `Usually ${facts.offerTime}` });
-  if (facts.payoutMethods) items.push({ term: "How we pay", detail: sentenceCase(joinWithOr(facts.payoutMethods)) });
+  if (facts.payoutMethods) items.push({ term: "How we pay", detail: sentenceCase(payoutList(facts.payoutMethods)) });
   if (facts.postagePaidBy) {
     items.push({
       term: "Postage",
@@ -168,6 +169,12 @@ function goodToKnow(): { term: string; detail: string }[] {
 
 /** One colour per step's bottle cap, so the four read as a row of different caps. */
 const stepCaps: readonly CapTone[] = ["aqua", "butter", "bluebell", "caramel"];
+
+/**
+ * The card in the sleeve at the top, named by id: it stays the same card if
+ * the list is reordered, and the admin media log can tell which card this page shows.
+ */
+const sleeveCard = cardExamples.find((card) => card.id === "charizard-ex-151") ?? cardExamples[0];
 
 export default function SellPage() {
   return (
@@ -192,7 +199,7 @@ export default function SellPage() {
             </ButtonLink>
           </div>
         </div>
-        {cardExamples[0] ? <ActionSleeve card={cardExamples[0]} className="hidden md:block" /> : null}
+        {sleeveCard ? <ActionSleeve card={sleeveCard} className="hidden md:block" /> : null}
       </header>
 
       <PagePhoto page="sell" className="mt-12" />
@@ -253,6 +260,8 @@ export default function SellPage() {
             </li>
           ))}
         </ul>
+        {/* The same photos as under this heading on the home page: sealed product (with its credit) and graded cards. */}
+        <ExampleShelf className="mt-8" />
       </section>
 
       <section id="in-person" aria-labelledby="sell-in-person-heading" className="mt-16 scroll-mt-28">

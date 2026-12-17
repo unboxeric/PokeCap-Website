@@ -6,8 +6,12 @@ import { showcaseCards } from "@/data/showcase-cards";
 import { cn } from "@/lib/utils";
 import styles from "./closing-band.module.css";
 
-/** Three drawn cards peeking out of the pack. Decoration only. */
-const peeking = showcaseCards.filter((card) => card.category === "singles").slice(1, 4);
+/**
+ * Three photo cards peeking out of the pack: the first three showcase singles
+ * (src/data/showcase-cards.ts). The "What we buy" pile shows the last three,
+ * so between them every showcase card is seen up close. Decoration only.
+ */
+const peeking = showcaseCards.filter((card) => card.category === "singles").slice(0, 3);
 const tilts = ["-rotate-[14deg] translate-y-[10%]", "-rotate-3", "rotate-[10deg] translate-y-[8%]"];
 /** On hover, or while a link in the pack has keyboard focus, the cards fan out a little further. */
 const fanned = [

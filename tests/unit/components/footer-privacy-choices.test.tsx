@@ -16,12 +16,15 @@ vi.mock("../../../public/brand/pokecap-wordmark.webp", () => ({
 
 import { SiteFooter } from "@/components/layout/site-footer";
 
-// BUG: PrivacyChoicesButton is never rendered anywhere (site-footer.tsx has no such control), so a visitor cannot change their analytics answer although the banner says "Privacy choices at the bottom of the page".
-it.fails("with analytics configured, the footer has the 'Privacy choices' control the banner promises", async () => {
+it("with analytics configured, the footer has the 'Privacy choices' control the banner promises", async () => {
   render(await SiteFooter());
 
-  // The footer itself is there; only the control is missing.
+  // The footer is there, and so is the control that reopens the banner.
   expect(screen.getByRole("contentinfo")).toHaveTextContent("PokeCap");
   const footer = screen.getByRole("contentinfo");
-  expect(within(footer).getByRole("button", { name: "Privacy choices" })).toBeInTheDocument();
+  const control = within(footer).getByRole("button", { name: "Privacy choices" });
+  expect(control).toHaveAttribute("type", "button");
+  // A 44px tall target, in the bottom row next to "Photo credits".
+  expect(control).toHaveClass("min-h-11");
+  expect(control.parentElement).toContainElement(within(footer).getByRole("link", { name: "Photo credits" }));
 });

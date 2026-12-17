@@ -25,8 +25,13 @@ export default function CardShowTipsGuide() {
       art={
         <GuideArt
           cards={[
-            { name: "In the case", category: "graded", element: "psychic", gradingCompany: "Grade", grade: 9 },
             { name: "On the table", category: "singles", element: "grass" },
+            {
+              name: "Milotic ex",
+              category: "singles",
+              element: "water",
+              photo: "/cards/milotic-ex-indonesian-surging-sparks.webp",
+            },
           ]}
         />
       }

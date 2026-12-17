@@ -48,7 +48,7 @@ async function StoredData() {
         <h2 id="data-stored" className="font-display text-[1.12rem] leading-tight font-semibold">
           What is stored
         </h2>
-        <p className="mt-1 mb-3 max-w-[70ch] text-[0.95rem] text-ink-soft">
+        <p className="mt-1 mb-3 max-w-[70ch] text-[0.95rem] text-ink">
           Everything people send through the two forms on the site. Nothing else about visitors is kept in the
           database.
         </p>
@@ -65,7 +65,7 @@ async function StoredData() {
               rowHeader: true,
               className: "min-w-[10rem]",
               cell: (table) => (
-                <Link href={table.href} className="link font-bold">
+                <Link href={table.href} className="link inline-flex min-h-11 items-center font-bold">
                   {table.label}
                 </Link>
               ),

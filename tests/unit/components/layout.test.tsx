@@ -138,16 +138,33 @@ describe("MobileNav", () => {
       primary.map((item) => item.href),
     );
     expect(within(main).getByRole("link", { name: "Show schedule" })).toHaveAttribute("aria-current", "page");
-    const more = within(dialog).getByRole("navigation", { name: "More" });
-    expect(within(more).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
-      "/faq",
-      "/privacy",
-      "/terms",
-      "https://www.instagram.com/pokecapcollects/",
-    ]);
-    expect(within(more).getByRole("link", { name: /Instagram/ })).toHaveAttribute("rel", "noopener noreferrer");
+    const moreLinks = within(within(dialog).getByRole("navigation", { name: "More" })).getAllByRole("link");
+    expect(moreLinks.map((link) => link.getAttribute("href"))).toEqual(["/faq", "/privacy", "/terms"]);
     expect(within(dialog).getByRole("link", { name: "PokeCap home" })).toHaveAttribute("href", "/");
     expect(within(dialog).getByRole("button", { name: "Close menu" })).toBeInTheDocument();
+  });
+
+  it("gives Instagram a button of its own straight after the main links, not with the small print", async () => {
+    const user = userEvent.setup();
+    render(<MobileNav />);
+
+    await user.click(openMenu());
+
+    const dialog = screen.getByRole("dialog", { name: "Menu" });
+    // jsdom's name calculation drops the space before the hidden "(opens in a new tab)", hence \s*.
+    const instagram = within(dialog).getByRole("link", { name: /^Follow us on Instagram\s*\(opens in a new tab\)$/ });
+    expect(instagram).toHaveAttribute("href", siteConfig.social.instagram);
+    expect(instagram).toHaveAttribute("target", "_blank");
+    expect(instagram).toHaveAttribute("rel", "noopener noreferrer");
+    // A cap button (at least 44px tall), in neither list of links.
+    expect(instagram).toHaveClass("cap");
+    expect(within(dialog).getByRole("navigation", { name: "Main" })).not.toContainElement(instagram);
+    expect(within(dialog).getByRole("navigation", { name: "More" })).not.toContainElement(instagram);
+    // Main links first, then Instagram, then the small print.
+    const main = within(dialog).getByRole("navigation", { name: "Main" });
+    const more = within(dialog).getByRole("navigation", { name: "More" });
+    expect(main.compareDocumentPosition(instagram) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(instagram.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("gives every menu link a 44px tall target", async () => {
@@ -329,12 +346,11 @@ describe("SiteFooter", () => {
     expect(within(footer).getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
   });
 
-  it("gives the email address as a mail link", async () => {
+  it("gives the email address as a mail link, with a 44px tall target", async () => {
     render(await SiteFooter());
-    expect(screen.getByRole("link", { name: siteConfig.contact.email })).toHaveAttribute(
-      "href",
-      `mailto:${siteConfig.contact.email}`,
-    );
+    const email = screen.getByRole("link", { name: siteConfig.contact.email });
+    expect(email).toHaveAttribute("href", `mailto:${siteConfig.contact.email}`);
+    expect(email).toHaveClass("min-h-11");
   });
 
   it("keeps the notice that the site is not affiliated with the Pokémon companies, and names the year", async () => {

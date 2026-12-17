@@ -6,10 +6,10 @@
  * There used to be a boxed video of waves here. The owner did not like it, so
  * it is gone. Instead the band is part of the page itself: soft lagoon colour
  * (from the chapter around it in src/app/page.tsx) with two rows of real card
- * photos sliding past each other on a tilted table (HomeCardRiver), fading
- * into the page at the top and bottom, and one Liquid Glass panel over them
- * carrying the words and the main button. No frame, no hard edges, no video
- * download.
+ * photos (every card photo on the site, each once) sliding past each other on
+ * a tilted table (HomeCardRiver), fading into the page at the top and bottom,
+ * and one Liquid Glass panel over them carrying the words and the main
+ * button. No frame, no hard edges, no video download.
  *
  * What moves, all of it tied to the scroll and written straight to
  * `transform` (React does not re-render while you scroll):
@@ -32,11 +32,25 @@ import { ButtonLink } from "@/components/ui/button";
 import { Glass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { allCardExamples } from "@/data/card-examples";
+import { showcaseCards } from "@/data/showcase-cards";
 import { payLines } from "./pay-lines";
 import styles from "./pay-band.module.css";
 
 /** How far (in % of the window width) the big lines start and finish from their resting place. */
 const DRIFT = 2;
+
+/**
+ * The cards sliding behind the glass: every card photo on the site, each once,
+ * so the river has as many different cards as it can (the owner asked for
+ * variety and no repeats). First the example cards (src/data/card-examples.ts),
+ * then the showcase singles that have a photo (src/data/showcase-cards.ts).
+ */
+const riverPhotos = [
+  ...new Set([
+    ...allCardExamples.map((card) => card.src),
+    ...showcaseCards.flatMap((card) => (card.category === "singles" && card.photo ? [card.photo] : [])),
+  ]),
+];
 
 const lines = payLines(siteConfig.selling.payoutMethods);
 const lead = lines ? "We pay by" : "Tell us about";
@@ -66,7 +80,7 @@ export function PayBand() {
   return (
     <section ref={ref} aria-labelledby="pay-heading" className="relative overflow-x-clip py-24 sm:py-32">
       {/* Scenery behind the glass: real card photos, fading into the page above and below. */}
-      <HomeCardRiver cards={allCardExamples} className="absolute inset-x-0 inset-y-0" />
+      <HomeCardRiver photos={riverPhotos} className="absolute inset-x-0 inset-y-0" />
 
       <div className="shell relative">
         {/* Rise only, no 3D tilt: tilting a live-blur glass panel over moving cards was the costliest paint on the page. */}

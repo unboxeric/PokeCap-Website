@@ -312,29 +312,15 @@
   },
   "usage": {
     "wholeList": {
-      "src/data/card-examples.ts": ["/", "/credits", "/sell"],
-      "src/data/media.ts": [
-        "/about",
-        "/buy",
-        "/condition-guide",
-        "/contact",
+      "src/data/card-examples.ts": ["/", "/credits"],
+      "src/data/media.ts": ["/credits"],
+      "src/data/product-examples.ts": [
+        "/",
         "/credits",
-        "/faq",
-        "/guides",
-        "/guides/card-show-tips",
         "/guides/graded-pokemon-cards",
-        "/guides/identify-a-pokemon-card",
-        "/guides/japanese-pokemon-cards",
-        "/guides/old-pokemon-cards",
         "/guides/sealed-pokemon-product",
-        "/guides/spot-a-fake-pokemon-card",
-        "/guides/store-and-ship-pokemon-cards",
-        "/guides/valuable-pokemon-cards",
-        "/guides/where-to-sell-pokemon-cards",
-        "/schedule",
         "/sell"
       ],
-      "src/data/product-examples.ts": ["/", "/credits", "/guides/graded-pokemon-cards"],
       "src/data/showcase-cards.ts": ["/", "/credits"]
     },
     "named": {
@@ -362,6 +348,8 @@
         "/sign-in/[[...sign-in]]",
         "/terms"
       ],
+      "/cards/chansey-base-set.webp": ["/guides/graded-pokemon-cards"],
+      "/cards/milotic-ex-indonesian-surging-sparks.webp": ["/guides/card-show-tips"],
       "@/lib/cards/types": [
         "/",
         "/condition-guide",
@@ -371,12 +359,13 @@
         "/guides/identify-a-pokemon-card",
         "/guides/japanese-pokemon-cards",
         "/guides/old-pokemon-cards",
-        "/guides/sealed-pokemon-product",
         "/guides/spot-a-fake-pokemon-card",
         "/guides/store-and-ship-pokemon-cards",
         "/guides/valuable-pokemon-cards",
-        "/guides/where-to-sell-pokemon-cards"
+        "/guides/where-to-sell-pokemon-cards",
+        "/sell"
       ],
+      "Chansey": ["/guides/graded-pokemon-cards"],
       "English": [
         "/",
         "/condition-guide",
@@ -399,11 +388,11 @@
         "/guides/identify-a-pokemon-card",
         "/guides/japanese-pokemon-cards",
         "/guides/old-pokemon-cards",
-        "/guides/sealed-pokemon-product",
         "/guides/spot-a-fake-pokemon-card",
         "/guides/store-and-ship-pokemon-cards",
         "/guides/valuable-pokemon-cards",
-        "/guides/where-to-sell-pokemon-cards"
+        "/guides/where-to-sell-pokemon-cards",
+        "/sell"
       ],
       "black-kyurem-ex-legendary-treasures": [
         "/condition-guide",
@@ -443,7 +432,8 @@
         "/guides/identify-a-pokemon-card",
         "/guides/japanese-pokemon-cards",
         "/guides/spot-a-fake-pokemon-card",
-        "/guides/where-to-sell-pokemon-cards"
+        "/guides/where-to-sell-pokemon-cards",
+        "/sell"
       ],
       "condition-guide": ["/condition-guide"],
       "darkness": ["/", "/condition-guide", "/faq"],
@@ -475,7 +465,6 @@
         "/guides/identify-a-pokemon-card",
         "/guides/japanese-pokemon-cards",
         "/guides/old-pokemon-cards",
-        "/guides/sealed-pokemon-product",
         "/guides/spot-a-fake-pokemon-card",
         "/guides/store-and-ship-pokemon-cards",
         "/guides/valuable-pokemon-cards",
@@ -584,9 +573,9 @@
         "/condition-guide",
         "/faq",
         "/guides/old-pokemon-cards",
-        "/guides/sealed-pokemon-product",
         "/guides/store-and-ship-pokemon-cards"
       ],
+      "lugia-aquapolis": ["/guides/valuable-pokemon-cards"],
       "mountain": ["/"],
       "old-pokemon-cards": [
         "/",
@@ -617,7 +606,6 @@
         "/",
         "/condition-guide",
         "/faq",
-        "/guides/card-show-tips",
         "/guides/identify-a-pokemon-card",
         "/guides/spot-a-fake-pokemon-card"
       ],
@@ -638,7 +626,6 @@
         "/guides/identify-a-pokemon-card",
         "/guides/japanese-pokemon-cards",
         "/guides/old-pokemon-cards",
-        "/guides/sealed-pokemon-product",
         "/guides/spot-a-fake-pokemon-card",
         "/guides/store-and-ship-pokemon-cards",
         "/guides/valuable-pokemon-cards",
@@ -681,7 +668,6 @@
         "/guides/identify-a-pokemon-card",
         "/guides/japanese-pokemon-cards",
         "/guides/old-pokemon-cards",
-        "/guides/sealed-pokemon-product",
         "/guides/spot-a-fake-pokemon-card",
         "/guides/store-and-ship-pokemon-cards",
         "/guides/valuable-pokemon-cards",
@@ -796,6 +782,7 @@
         "/",
         "/condition-guide",
         "/faq",
+        "/guides/card-show-tips",
         "/guides/graded-pokemon-cards",
         "/guides/japanese-pokemon-cards",
         "/guides/old-pokemon-cards",

@@ -9,6 +9,7 @@ import {
   payoutKey,
   payoutOptions,
 } from "@/lib/forms/options";
+import { contactSchema, validateForm } from "@/lib/forms/schemas";
 import { columnLimit } from "./database-limits";
 
 /** Loads the forms code as it would behave with the owner's payout methods filled in under `selling` in the config. */
@@ -47,6 +48,32 @@ describe("optionLabel", () => {
   it("does not confuse a key with a label", () => {
     expect(optionLabel(CONTACT_TOPICS, "An upcoming show")).toBe("An upcoming show");
     expect(optionLabel(CONTACT_TOPICS, "SHOW")).toBe("SHOW");
+  });
+});
+
+describe("contact topics", () => {
+  it("offers buying from us and arranging a meetup, which /contact and /buy invite people to write about", () => {
+    expect(optionLabel(CONTACT_TOPICS, "buying")).toBe("Buying cards from us");
+    expect(optionLabel(CONTACT_TOPICS, "meetup")).toBe("Arranging a meetup");
+  });
+
+  it("lets the server accept both, so the message is saved under its own topic", () => {
+    for (const topic of ["buying", "meetup"]) {
+      const result = validateForm(contactSchema, {
+        name: "Brock Harrison",
+        email: "brock@example.com",
+        topic,
+        message: "Could we meet in Ottawa next week? I am looking for a few base set cards.",
+      });
+      expect(result, topic).toMatchObject({ success: true, data: { topic } });
+    }
+  });
+
+  it("starts on a general question, ends on something else, and stores each topic under its own key", () => {
+    const values = CONTACT_TOPICS.map((option) => option.value);
+    expect(values[0]).toBe("general");
+    expect(values.at(-1)).toBe("other");
+    expect(new Set(values).size).toBe(values.length);
   });
 });
 

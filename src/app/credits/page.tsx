@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
 import { ContentPage, ContentSection, type RelatedLink, type TocEntry } from "@/components/content/content-page";
+import { PagePhoto } from "@/components/guides/figures/guide-photo";
 import { creditLine, safeSourceUrl } from "@/components/motion/media-source";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { siteConfig } from "@/config/site";
 import { allCardExamples, cardAlt } from "@/data/card-examples";
-import { photos, videos, type MediaCredit } from "@/data/media";
+import { photos, videos, type MediaCredit, type VideoClip } from "@/data/media";
 import { isCommonsCredit, productExamples, type CommonsCredit, type ProductExample } from "@/data/product-examples";
 import { showcaseCards } from "@/data/showcase-cards";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 
 /**
- * /credits: who made the photos, clips and fonts on this site, and the note
- * about the card photos. Every list is built from the data files
- * (src/data/media.ts, src/data/product-examples.ts, src/data/card-examples.ts,
- * src/data/showcase-cards.ts),
- * so it stays right when a photo is added or removed there. The fonts are
- * listed by hand from src/lib/seo/fonts/README.md.
+ * /credits: who made the photos and fonts on this site, where the short clips
+ * came from, and the note about the card photos. Every list is built from the
+ * data files (src/data/media.ts, src/data/product-examples.ts,
+ * src/data/card-examples.ts, src/data/showcase-cards.ts), so it stays right
+ * when a photo is added or removed there. The fonts are listed by hand from
+ * src/lib/seo/fonts/README.md.
  */
 
 export const metadata: Metadata = pageMetadata({
   title: "Photo credits",
   description:
-    "Who took the nature and product photos and clips on the PokeCap website, the licences that let us use them, and a note on the card photos and fonts.",
+    "Who took the photos on the PokeCap website, where its short clips come from, the licences that let us use them, and a note on the card photos and fonts.",
   path: "/credits",
 });
 
@@ -38,11 +39,36 @@ const related: readonly RelatedLink[] = [
   { href: "/terms", label: "Terms", detail: "The rules for using the site and its forms." },
 ];
 
-/** Every photo and clip from the media list. */
-const mediaCredits: readonly { id: string; kind: "Photo" | "Video"; credit: MediaCredit }[] = [
-  ...photos.map((item) => ({ id: item.id, kind: "Photo" as const, credit: item.credit })),
-  ...videos.map((item) => ({ id: item.id, kind: "Video" as const, credit: item.credit })),
+/**
+ * True when a clip was made for this site from one of the photos in the list
+ * (src/data/media.ts gives such a clip that photo's credit). Its line then
+ * says so, instead of naming the photographer as the maker of the clip.
+ */
+function madeFromOurPhoto(clip: VideoClip): boolean {
+  return photos.some((item) => item.credit.sourceUrl === clip.credit.sourceUrl);
+}
+
+/** Every photo and clip from the media list, with the words of its credit. */
+const mediaCredits: readonly { key: string; credit: MediaCredit; text: string }[] = [
+  ...photos.map((item) => ({
+    key: `photo-${item.id}`,
+    credit: item.credit,
+    text: `${item.credit.title}. ${creditLine(item.credit)}`,
+  })),
+  ...videos.map((item) => ({
+    key: `video-${item.id}`,
+    credit: item.credit,
+    text: madeFromOurPhoto(item)
+      ? `${item.credit.title}. Clip made for this site from the photo by ${item.credit.author} (${item.credit.licence})`
+      : `${item.credit.title}. ${creditLine(item.credit, "Video")}`,
+  })),
 ];
+
+/** The first words of the section, which depend on where the clips came from. */
+const sceneryIntro =
+  videos.length > 0 && videos.every(madeFromOurPhoto)
+    ? "The nature photos are public domain or CC0, shared freely by the people below. The short clips were made for this site from some of these photos."
+    : "The nature photos and short clips are public domain or CC0, shared freely by the people below.";
 
 /** A product photo from Wikimedia Commons, with its credit narrowed so it can be listed. */
 type CommonsExample = ProductExample & { credit: CommonsCredit };
@@ -82,16 +108,12 @@ export default function CreditsPage() {
       breadcrumbs={<Breadcrumbs trail={[{ label: "Photo credits", path: "/credits" }]} />}
     >
       <ContentSection id="scenery" title="Nature photos and clips">
-        <p>
-          The nature photos and short clips are public domain or CC0, shared freely by the people below. They are
-          scenery: none of them shows our table, our cards or one of our events.
-        </p>
+        <p>{sceneryIntro} They are scenery: none of them shows our table, our cards or one of our events.</p>
         <ul className="flex flex-col gap-1">
-          {mediaCredits.map(({ id, kind, credit }) => {
+          {mediaCredits.map(({ key, credit, text }) => {
             const href = safeSourceUrl(credit.sourceUrl);
-            const text = `${credit.title}. ${creditLine(credit, kind)}`;
             return (
-              <li key={`${kind}-${id}`}>
+              <li key={key}>
                 {href ? (
                   <a
                     className="link inline-flex min-h-11 items-center [overflow-wrap:anywhere]"
@@ -201,6 +223,8 @@ export default function CreditsPage() {
           </a>
         </p>
       </ContentSection>
+
+      <PagePhoto page="credits" />
     </ContentPage>
   );
 }

@@ -9,11 +9,15 @@ import { link, list, p, pending, strong, type Block, type ContentSection, type L
  * If you add, remove or reconfigure a service, or change what a form asks
  * for, update this file to match.
  *
- * Checked against the code on 2026-12-16: src/lib/forms (what is stored),
- * src/lib/security/rate-limit.ts (5 forms per 10 minutes per address),
+ * Checked against the code on 2026-12-17: src/lib/forms (what is stored),
+ * src/lib/security/rate-limit.ts (5 forms per 10 minutes per address; Upstash
+ * keeps each count for about twenty minutes, the fallback until a restart),
  * src/lib/analytics (PostHog uses localStorage, no cookies, only after consent)
  * and src/lib/observability (Sentry reports are scrubbed), src/app/layout.tsx
- * (Vercel Web Analytics), Resend notices and the /admin/data tool.
+ * (Vercel Web Analytics), src/lib/notify/owner-notice.ts (the Resend notice
+ * carries a name, an email address and an admin link, nothing else),
+ * src/components/motion/background-video.tsx (the pause choice, in session
+ * storage) and the /admin/data tool.
  *
  * It has not been reviewed by a lawyer. (The business address is deliberately
  * left off the site, and the retention period is set.)
@@ -52,7 +56,7 @@ export const dataProcessors: readonly DataProcessor[] = [
     name: "Upstash",
     role: "Rate limiting: it counts how often a form is sent, so nobody can flood us with them.",
     receives:
-      "A short-lived key made from your IP address, with a count of recent requests. Each count expires by itself, within about ten minutes. It never receives what you typed. If Upstash is not switched on, the same counting happens in the website's own memory and nothing is sent to Upstash.",
+      "A short-lived key made from your IP address, with a count of recent requests. Each count expires by itself, within about twenty minutes. It never receives what you typed. If Upstash is not switched on, the same counting happens in the website's own memory, which is cleared when the website's server restarts, and nothing is sent to Upstash.",
     policyUrl: "https://upstash.com/trust/privacy.pdf",
   },
   {
@@ -73,7 +77,7 @@ export const dataProcessors: readonly DataProcessor[] = [
     name: "Resend",
     role: `Sends us an email to say a form has arrived. This is only switched on if ${facts.name} turns it on; until then nothing is sent to Resend.`,
     receives:
-      "When it is on, it handles the notice email that goes to the owner's own inbox. That email contains what was sent through the form: your name, your email address and your message or request. Resend only delivers it; it is not used for anything else, and it never emails visitors.",
+      "When it is on, it handles a short notice email to the owner's own inbox. That email says which form was used and gives your name, your email address and a link to your submission in our admin area. Your message and the details of your cards are not in it. Resend only delivers it; it is not used for anything else, and it never emails visitors.",
     policyUrl: "https://resend.com/legal/privacy-policy",
   },
   {
@@ -92,9 +96,8 @@ export const dataProcessors: readonly DataProcessor[] = [
   },
 ];
 
-const addressBlock: Block = facts.businessAddress
-  ? p(`Our postal address is ${facts.businessAddress}.`)
-  : pending("the postal address of the business.");
+/** The owner chose to leave the address off the site, so nothing is shown while legal.businessAddress is empty. */
+const addressBlocks: Block[] = facts.businessAddress ? [p(`Our postal address is ${facts.businessAddress}.`)] : [];
 
 const retentionBlocks: Block[] = facts.submissionRetention
   ? [
@@ -152,7 +155,7 @@ export const privacyIntroSections: readonly ContentSection[] = [
         emailLink(),
         `. We reply ${facts.responseTime}.`,
       ),
-      addressBlock,
+      ...addressBlocks,
     ],
   },
   {
@@ -179,7 +182,7 @@ export const privacyIntroSections: readonly ContentSection[] = [
         ],
         [
           strong("Emailing us. "),
-          "If you email us, or we reply to a form by email, those messages sit in our mailbox like any other email. If email notices are switched on, a copy of each form you send is also emailed to our owner's inbox, through Resend (see below).",
+          "If you email us, or we reply to a form by email, those messages sit in our mailbox like any other email. If email notices are switched on, a short notice with your name and email address is also emailed to our owner's inbox, through Resend (see below).",
         ],
         ...instagramItems,
       ),
@@ -216,6 +219,10 @@ export const privacyDetailSections: readonly ContentSection[] = [
         [
           strong("PostHog's random visitor ID, "),
           "kept in local storage (not in a cookie), only after you agree to analytics. If you say no, or never answer, nothing is stored. If you say no later, it is deleted.",
+        ],
+        [
+          strong("Your pause or play choice for the background videos, "),
+          "kept in session storage, and only after you press a video's pause or play button. Your browser clears it when you close the tab.",
         ],
         [strong("Sign-in cookies from Clerk, "), `only for the people who run ${facts.name}, when they sign in.`],
       ),
@@ -257,7 +264,7 @@ export const privacyDetailSections: readonly ContentSection[] = [
         " from the address you used.",
       ),
       p(
-        "The rate-limiting counts described above expire by themselves, within about ten minutes. Our web host and error-reporting service keep their own short-lived technical logs, under their own policies.",
+        "The rate-limiting counts described above expire by themselves, within about twenty minutes. Without Upstash, they are kept only in the website's own memory, until its server restarts. Our web host and error-reporting service keep their own short-lived technical logs, under their own policies.",
       ),
     ],
   },

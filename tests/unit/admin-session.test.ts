@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * Who counts as an admin. Clerk itself is mocked; what is under test is the
@@ -98,6 +98,114 @@ describe("getSession", () => {
     auth.mockResolvedValue(signedIn());
     await getSession();
     expect(currentUser).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * Each email lookup is a call to Clerk's servers, which Clerk limits. A
+ * stranger reloading /admin must not be able to use those calls up and lock
+ * the owner out, so each account's answer is remembered for a few minutes.
+ */
+describe("the email check does not ask Clerk on every request", () => {
+  const FIVE_MINUTES = 5 * 60_000;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T15:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("asks once for a signed-in stranger, however often they reload", async () => {
+    const { getSession } = await loadSession({ ADMIN_EMAILS: "owner@example.com" });
+    auth.mockResolvedValue(signedIn("user_stranger"));
+    currentUser.mockResolvedValue(userWithEmail("stranger@example.com", "verified"));
+    for (let reload = 0; reload < 5; reload += 1) {
+      await expect(getSession()).resolves.toMatchObject({ isAuthenticated: true, isAdmin: false });
+    }
+    expect(currentUser).toHaveBeenCalledTimes(1);
+  });
+
+  it("remembers the owner's yes too", async () => {
+    const { getSession } = await loadSession({ ADMIN_EMAILS: "owner@example.com" });
+    auth.mockResolvedValue(signedIn("user_owner"));
+    currentUser.mockResolvedValue(userWithEmail("owner@example.com", "verified"));
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: true });
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: true });
+    expect(currentUser).toHaveBeenCalledTimes(1);
+  });
+
+  it("never asks about an account listed in ADMIN_USER_IDS", async () => {
+    const { getSession } = await loadSession({ ADMIN_EMAILS: "owner@example.com", ADMIN_USER_IDS: "user_owner" });
+    auth.mockResolvedValue(signedIn("user_owner"));
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: true });
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: true });
+    expect(currentUser).not.toHaveBeenCalled();
+  });
+
+  it("keeps each account's answer apart", async () => {
+    const { getSession } = await loadSession({ ADMIN_EMAILS: "owner@example.com" });
+    currentUser
+      .mockResolvedValueOnce(userWithEmail("stranger@example.com", "verified"))
+      .mockResolvedValueOnce(userWithEmail("owner@example.com", "verified"));
+
+    auth.mockResolvedValue(signedIn("user_stranger"));
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: false });
+    auth.mockResolvedValue(signedIn("user_owner"));
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: true });
+    auth.mockResolvedValue(signedIn("user_stranger"));
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: false });
+
+    expect(currentUser).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not remember a failed lookup, so the owner gets in once Clerk answers again", async () => {
+    const { getSession } = await loadSession({ ADMIN_EMAILS: "owner@example.com" });
+    auth.mockResolvedValue(signedIn("user_owner"));
+    currentUser
+      .mockRejectedValueOnce(new Error("too many requests"))
+      .mockResolvedValue(userWithEmail("owner@example.com", "verified"));
+
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: false });
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: true });
+    expect(currentUser).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks again after five minutes, so a change made in Clerk does count", async () => {
+    const { getSession } = await loadSession({ ADMIN_EMAILS: "owner@example.com" });
+    auth.mockResolvedValue(signedIn("user_owner"));
+    currentUser
+      .mockResolvedValueOnce(userWithEmail("owner@example.com", "unverified"))
+      .mockResolvedValueOnce(userWithEmail("owner@example.com", "verified"));
+
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: false });
+    vi.setSystemTime(Date.now() + FIVE_MINUTES - 1);
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: false });
+    expect(currentUser).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(Date.now() + 1);
+    await expect(getSession()).resolves.toMatchObject({ isAdmin: true });
+    expect(currentUser).toHaveBeenCalledTimes(2);
+  });
+
+  it("remembers a limited number of accounts, forgetting the longest-unchecked first", async () => {
+    const { getSession } = await loadSession({ ADMIN_EMAILS: "owner@example.com" });
+    currentUser.mockResolvedValue(userWithEmail("stranger@example.com", "verified"));
+    const check = async (userId: string) => {
+      auth.mockResolvedValue(signedIn(userId));
+      await getSession();
+    };
+
+    // One more account than it keeps (EMAIL_CHECK_MAX_ACCOUNTS in src/lib/auth/session.ts is 2,000).
+    for (let account = 0; account <= 2_000; account += 1) await check(`user_${account}`);
+    expect(currentUser).toHaveBeenCalledTimes(2_001);
+
+    await check("user_2000"); // the newest is still remembered
+    expect(currentUser).toHaveBeenCalledTimes(2_001);
+    await check("user_0"); // the oldest was let go, so it is asked about again
+    expect(currentUser).toHaveBeenCalledTimes(2_002);
   });
 });
 

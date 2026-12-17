@@ -21,7 +21,14 @@ const VALID = {
   message: "Will you have a table at the next show?\nI would like to bring a binder.",
 };
 
-const TOPICS = ["A general question", "Selling cards to PokeCap", "An upcoming show", "Something else"];
+const TOPICS = [
+  "A general question",
+  "Selling cards to PokeCap",
+  "Buying cards from us",
+  "An upcoming show",
+  "Arranging a meetup",
+  "Something else",
+];
 
 function fields(page: Page) {
   return {
@@ -92,7 +99,9 @@ test.describe("contact form", () => {
     }
   });
 
-  test("offers the four topics, starting on a general question", async ({ page }) => {
+  test("offers every topic, including buying from us and a meetup, starting on a general question", async ({
+    page,
+  }) => {
     const { topic } = fields(page);
     await expect(topic.getByRole("option")).toHaveText(TOPICS);
     await expect(topic.locator("option:checked")).toHaveText("A general question");
@@ -214,7 +223,7 @@ test.describe("contact form with JavaScript switched off", () => {
 
     await expectFieldError(form.topic, /Choose what your message is about\./);
     await expect(mainAlert(page).getByRole("heading")).toHaveText("One field needs another look");
-    // Only the four real topics come back, and nothing typed elsewhere is lost.
+    // Only the real topics come back, and nothing typed elsewhere is lost.
     await expect(form.topic.getByRole("option")).toHaveText(TOPICS);
     await expect(form.message).toHaveValue(VALID.message);
   });

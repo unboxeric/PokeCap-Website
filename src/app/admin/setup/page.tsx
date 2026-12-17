@@ -81,7 +81,7 @@ async function Setup() {
         <h2 id="setup-todos" className="font-display text-[1.12rem] leading-tight font-semibold">
           Business details still to fill in
         </h2>
-        <p className="mt-1 mb-3 max-w-[70ch] text-[0.95rem] text-ink-soft">
+        <p className="mt-1 mb-3 max-w-[70ch] text-[0.95rem] text-ink">
           {todos.length > 0
             ? `${plural(todos.length, "detail")} in the file src/config/site.ts ${todos.length === 1 ? "is" : "are"} still empty. The site never guesses: until a detail is filled in it leaves it out or says so. Each one is marked TODO(owner) in that file.`
             : "Every detail in src/config/site.ts is filled in."}
@@ -120,7 +120,7 @@ async function Setup() {
         <h2 id="setup-checks" className="font-display text-[1.12rem] leading-tight font-semibold">
           Worth reading over
         </h2>
-        <p className="mt-1 mb-3 max-w-[70ch] text-[0.95rem] text-ink-soft">
+        <p className="mt-1 mb-3 max-w-[70ch] text-[0.95rem] text-ink">
           These are filled in, but with a first guess. Check that each one is right for you.
         </p>
         <DataTable

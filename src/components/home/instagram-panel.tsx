@@ -8,7 +8,7 @@ import { capClass } from "@/components/ui/button";
 import { Glass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { socialProfiles } from "@/content/facts";
-import { cardExamples } from "@/data/card-examples";
+import { moreCardExamples } from "@/data/card-examples";
 import { cn } from "@/lib/utils";
 
 /** "https://www.instagram.com/pokecapcollects/" becomes "@pokecapcollects". Null if the link has no profile name. */
@@ -21,8 +21,13 @@ function handleFrom(href: string): string | null {
   }
 }
 
-/** Three of the owner's card photos tucked behind the glass, so the pane has colour to look through. */
-const behind = cardExamples.slice(0, 3);
+/**
+ * Three card photos tucked behind the glass, so the pane has colour to look
+ * through: the last three extra example cards. The hero's hand shows the
+ * owner's five and the pile beside "How selling works" takes the first extra
+ * ones, so these are not the same few cards again.
+ */
+const behind = moreCardExamples.slice(-3);
 const tucked = [
   "-left-2 top-6 -rotate-[14deg] sm:left-[4%]",
   "right-[2%] -top-8 rotate-[9deg] max-sm:hidden",
@@ -32,8 +37,8 @@ const tucked = [
 /**
  * "Follow along on Instagram": one Liquid Glass panel near the end of the home
  * page, with the glossy PokeCap logo, our Instagram name and a link that opens
- * the profile in a new tab. A few of the owner's card photos are tucked behind
- * the glass (scenery only, hidden from screen readers), and the panel swings
+ * the profile in a new tab. A few example card photos are tucked behind the
+ * glass (scenery only, hidden from screen readers), and the panel swings
  * up from a slight tilt as it scrolls in (still under reduced motion).
  *
  * Other networks, once filled in under `social` in src/config/site.ts, show as

@@ -25,10 +25,15 @@ test.describe("about page", () => {
     }
   });
 
-  test("says plainly that the site is not a shop and points to the photo credits", async ({ page }) => {
+  test("says plainly that the site is not a shop", async ({ page }) => {
     const main = page.getByRole("main");
     await expect(main.getByText(/not a shop/)).toBeVisible();
-    await expect(main.locator('a[href="/credits"]').first()).toBeVisible();
+  });
+
+  test("puts no note about the scenery photos on the page; the footer links to the photo credits", async ({ page }) => {
+    // The owner's rule: scenery photos and clips have no text under them, and are credited only on /credits.
+    await expect(page.getByRole("main").getByText(/scenery/i)).toHaveCount(0);
+    await expect(page.locator('footer a[href="/credits"]')).toBeVisible();
   });
 });
 

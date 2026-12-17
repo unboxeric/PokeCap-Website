@@ -6,17 +6,19 @@ import { ButtonLink } from "@/components/ui/button";
 import { Glass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import type { CardExample } from "@/data/card-examples";
+import type { VendingEvent } from "@/lib/schedule/types";
 import { BottleCap } from "./bottle-cap";
 import { CardFan } from "./card-fan";
 import { HeroBadge } from "./hero-badge";
-import type { NextShowBadge } from "./next-show-badge";
 import pane from "./glass-pane.module.css";
 
 interface HeroProps {
   /** Real card photos for the fanned hand (decoration; the first lands in the middle). */
   cards: readonly CardExample[];
-  /** The next date on the schedule, or null when there is none. */
-  nextShow: NextShowBadge | null;
+  /** The upcoming events from getSchedule(), soonest first (empty when none are announced). */
+  events: readonly VendingEvent[];
+  /** The date (YYYY-MM-DD) that list was worked out for. */
+  today: string;
 }
 
 /**
@@ -31,7 +33,7 @@ interface HeroProps {
  * The colour drifting behind the whole hero comes from the chapter around it
  * in src/app/page.tsx.
  */
-export function Hero({ cards, nextShow }: HeroProps) {
+export function Hero({ cards, events, today }: HeroProps) {
   return (
     <section className="shell overflow-x-clip pt-8 pb-4 sm:pt-12 lg:pt-16">
       <div className="grid items-center gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
@@ -93,7 +95,7 @@ export function Hero({ cards, nextShow }: HeroProps) {
           </HeroDepth>
           {/* The badge is placed by this wrapper, so its own transform is free for the pop-in. */}
           <div className="absolute inset-x-0 bottom-[9%] z-10 flex justify-center px-2">
-            <HeroBadge show={nextShow} />
+            <HeroBadge events={events} today={today} />
           </div>
         </div>
       </div>
