@@ -18,7 +18,6 @@ Packages installed through npm (Next.js, React, Motion and so on) carry their ow
 |---|---|---|
 | Hold button (press and hold to confirm) | `components/kokonutui/hold-button.tsx` | `src/components/ui/hold-button.tsx` |
 | Card flip ("Flick Card") | `components/kokonutui/card-flip.tsx` | `src/components/motion/card-flip.tsx` |
-| Light web of the page background (caustics) | `components/kokonutui/caustics-background.tsx` | `src/components/motion/background-scene.ts`, `src/components/motion/interactive-background.tsx` |
 | Liquid Glass rim recipe | Kokonut UI's glass components (the code note names the library, not a single file) | `src/components/ui/glass.tsx`, the `.glass` classes in `src/app/globals.css` |
 
 ### Motion Primitives
@@ -30,7 +29,6 @@ Packages installed through npm (Next.js, React, Motion and so on) carry their ow
 | What | Original | Where it lives here |
 |---|---|---|
 | Magnetic (leans towards the pointer) | `components/core/magnetic.tsx` | `src/components/motion/magnetic.tsx` |
-| InView (animate on first scroll into view) | `components/core/in-view.tsx` | `src/components/motion/in-view.tsx` |
 | Scroll progress bar | `components/core/scroll-progress.tsx` | `src/components/motion/scroll-progress.tsx` |
 | Infinite slider | `components/core/infinite-slider.tsx` | `src/components/motion/infinite-slider.tsx` |
 | Text effect (words pop in) | `components/core/text-effect.tsx` | `src/components/motion/text-effect.tsx` |
@@ -43,7 +41,6 @@ Packages installed through npm (Next.js, React, Motion and so on) carry their ow
 
 | What | Original | Where it lives here |
 |---|---|---|
-| Spotlight card (soft light that follows the pointer) | `src/ts-tailwind/Components/SpotlightCard/SpotlightCard.tsx` | `src/components/motion/spotlight-card.tsx` |
 | The "neighbours make room" idea for the fanned hand of cards | `BounceCards` component | `src/components/home/card-fan.module.css`. Idea only: it is plain CSS and none of the React Bits code is used. Listed for credit. |
 
 ### Bklit UI
@@ -75,7 +72,7 @@ The graded cases drawn around the owner's card photos (`src/components/cards/gra
 
 ## Scenery photos and videos
 
-The nature photos and video clips in `public/media/` are public domain or CC0, all from Wikimedia Commons. Each one's title, author, source page and licence is recorded in `src/data/media.ts` (and, with the original file's details, in `scripts/media/sources.json`), and credited on `/credits`. The two clips are slow camera drifts made from two of those photos, and carry the photo's credit. How to add or remove one: `scripts/media/README.md`.
+The nature photos and video clips in `public/media/` are public domain or CC0, all from Wikimedia Commons. Each one's title, author, source page and licence is recorded in `src/data/media.ts` (and, with the original file's details, in `scripts/media/sources.json`), and credited on `/credits`. The clip is a slow camera drift made from one of those photos, and carries that photo's credit. How to add or remove one: `scripts/media/README.md`.
 
 ## Fonts
 

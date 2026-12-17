@@ -2,9 +2,8 @@
 
 /*
  * Lightbox: shows one picture large, over the page, with its caption, and
- * steps through a list of them. PhotoGallery and CardShowcase both open this;
- * use those rather than this directly unless you are building a third kind of
- * gallery.
+ * steps through a list of them. CardShowcase opens this; use that rather than
+ * this directly unless you are building another kind of gallery.
  *
  * Props:
  *   items          the pictures, in order. Each is a LightboxItem:

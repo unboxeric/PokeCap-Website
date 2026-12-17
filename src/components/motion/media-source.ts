@@ -1,18 +1,14 @@
 /*
  * Small, DOM-free helpers shared by the media components (MediaImage,
- * BackgroundVideo, PhotoBand, PhotoGallery). Kept apart so they can be tested
- * on their own.
+ * BackgroundVideo, PhotoBand, Lightbox), the product photos and the credits
+ * page. Kept apart so they can be tested on their own.
+ *
+ * Client Components import this file, so it must stay light: it takes only
+ * TYPES from the media list (they vanish when the code is built), never the
+ * list itself. Looking an entry up by its id is in media-lookup.ts, for
+ * Server Components only.
  */
-import { photo as photoById, video as videoById, type MediaCredit, type Photo, type VideoClip } from "@/data/media";
-
-/** Components accept either an entry from the media list or just its id. */
-export function resolvePhoto(source: Photo | string): Photo {
-  return typeof source === "string" ? photoById(source) : source;
-}
-
-export function resolveVideo(source: VideoClip | string): VideoClip {
-  return typeof source === "string" ? videoById(source) : source;
-}
+import type { MediaCredit, VideoClip } from "@/data/media";
 
 /** "Photo: Jane Doe (CC0)". The licence is always shown, because that is what lets us use the file. */
 export function creditLine(credit: MediaCredit, kind: "Photo" | "Video" = "Photo"): string {

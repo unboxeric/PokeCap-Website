@@ -31,9 +31,12 @@ function slotStyle(slot: FanSlot, offset: number): CSSProperties {
  * As the page scrolls, the hand fans a little wider: HeroDepth
  * (src/components/motion/home-hero-depth.tsx) sets `--spread` on a parent.
  *
- * The first card in the list lands in the middle, on top. It is the one most
- * likely to be the largest thing on screen, so only it loads straight away
- * with high priority; the rest load lazily.
+ * Every card in the hand loads straight away, not lazily: the hand is on the
+ * first screen, and a turned card at the side covers a bigger box than the
+ * straight one in the middle, so on a wide screen a side card can be the
+ * largest thing painted. The first card in the list lands in the middle, on
+ * top, and is fetched first (high priority); the others follow at normal
+ * priority. That is at most FAN_MAX_CARDS small photos.
  */
 export function CardFan({ cards, className }: { cards: readonly CardExample[]; className?: string }) {
   const front = cards[0];
@@ -56,7 +59,7 @@ export function CardFan({ cards, className }: { cards: readonly CardExample[]; c
                     width={card.width}
                     height={card.height}
                     sizes={CARD_IMAGE_SIZES}
-                    loading={isFront ? "eager" : "lazy"}
+                    loading="eager"
                     fetchPriority={isFront ? "high" : "auto"}
                     className={cn("aspect-[63/88] h-auto w-full object-cover", styles.face)}
                   />

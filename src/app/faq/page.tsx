@@ -88,6 +88,7 @@ export default function FaqPage() {
       breadcrumbs={<Breadcrumbs trail={[{ label: "Questions", path: "/faq" }]} />}
     >
       <GuideCardRow
+        priority
         ids={["umbreon-vmax-evolving-skies", "dragonite-promo-wizards", "latias-ex-chinese-paradise-dragona", "regice-gold-star"]}
         label="Examples of cards people ask us about"
         caption="Real cards, shown as examples of the cards people send us questions about. They are not for sale here."

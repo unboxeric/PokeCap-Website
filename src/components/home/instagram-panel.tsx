@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowSquareOutIcon, InstagramLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "@/components/brand/logo";
+import { CARD_IMAGE_SIZES } from "@/components/cards/card-art";
 import { CapBadge } from "@/components/motion/cap-badge";
 import { ScrollTilt } from "@/components/motion/home-scroll";
 import { HomeSheen } from "@/components/motion/home-sheen";
@@ -26,6 +27,10 @@ function handleFrom(href: string): string | null {
  * through: the last three extra example cards. The hero's hand shows the
  * owner's five and the pile beside "How selling works" takes the first extra
  * ones, so these are not the same few cards again.
+ *
+ * They ask for the same size of file as every other card photo on the page
+ * (CARD_IMAGE_SIZES), a little bigger than they are drawn here, because the
+ * "We pay by" band higher up has already downloaded that file: no second copy.
  */
 const behind = moreCardExamples.slice(-3);
 const tucked = [
@@ -63,7 +68,7 @@ export function InstagramPanel({ className }: { className?: string }) {
               alt=""
               width={card.width}
               height={card.height}
-              sizes="160px"
+              sizes={CARD_IMAGE_SIZES}
               loading="lazy"
               className={cn(
                 "absolute aspect-[63/88] h-auto w-[clamp(6rem,13vw,10rem)] rounded-[var(--radius-card)] object-cover shadow-float ring-2 ring-pine",

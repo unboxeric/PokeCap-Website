@@ -65,11 +65,14 @@ describe("Local, and in person (NatureBand)", () => {
   it("puts no words on or under its scenery photos: the words sit beside them", () => {
     const { container } = render(<NatureBand />);
 
-    const figure = container.querySelector("figure");
-    expect(figure?.querySelectorAll("img")).toHaveLength(2);
+    // A plain <div>, not a <figure>: a figure holding only hidden photos is an empty "figure" to a screen reader.
+    expect(container.querySelector("figure")).toBeNull();
+    const images = container.querySelectorAll("img");
+    expect(images).toHaveLength(2);
+    const photos = images[0]!.closest("section > div > div");
+    expect(photos).toContainElement(images[1]!);
     // No tag, caption or credit on the photos (they are credited on /credits only).
-    expect(figure?.textContent?.trim()).toBe("");
-    expect(figure?.querySelector("figcaption")).toBeNull();
+    expect(photos?.textContent?.trim()).toBe("");
 
     expect(screen.getByRole("heading", { level: 2, name: "Local, and in person" })).toBeInTheDocument();
     expect(

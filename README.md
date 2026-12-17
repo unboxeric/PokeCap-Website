@@ -112,7 +112,7 @@ The schedule editor saves with the Supabase secret key, which is already set up 
 
 ## Your own photos and videos
 
-**Scenery photos and video clips** live in `public/media/`, and the list the site reads is `src/data/media.ts`. It holds public-domain and CC0 nature photos from Wikimedia Commons and two short clips, and `pagePhotos` in that file gives each page its own photo. Every credit is shown on the photo credits page, `/credits`.
+**Scenery photos and video clips** live in `public/media/`, and the list the site reads is `src/data/media.ts`. It holds public-domain and CC0 nature photos from Wikimedia Commons and one short clip, and `pagePhotos` in that file gives each page its own photo. Every credit is shown on the photo credits page, `/credits`.
 
 To add your own, follow `scripts/media/README.md`: it walks through every step in plain words (`node scripts/media/build.mjs photo <id>` makes the web version and prints the entry to paste into `src/data/media.ts`; `node scripts/media/build.mjs check` checks everything agrees). Then run `node scripts/media/manifest.mjs` so the admin area's Media page knows about the new file (the build also does this).
 
@@ -123,6 +123,8 @@ Two rules: every photo needs a one-sentence description (`alt`) for people who c
 1. Put the image in `public/cards/` (about 734 by 1024 pixels, WebP or JPEG).
 2. Copy one entry in `src/data/card-examples.ts` and change the name, set, number, year, file path, size and the short label.
 
+Give every new photo a file name of its own; do not save a different picture over one that is already on the site. Visitors' browsers keep each picture for up to a week, so a picture replaced under the same name can stay old for them. The same goes for the photos in `public/products/` and `public/media/`.
+
 ## Business details still to fill in
 
 Everything about the business is in `src/config/site.ts`. These values are marked `TODO(owner)` and are waiting for you. Until they are filled in, the site leaves the detail out or says it is not confirmed; it never guesses. The admin **Setup** page shows the same list.
@@ -132,15 +134,9 @@ Everything about the business is in `src/config/site.ts`. These values are marke
 | `legalName` | The registered business name, if there is one. |
 | `timeZone` | Confirm your time zone (set to `America/Toronto`, which is Ottawa time). |
 | `contact.responseTime` | How quickly you usually reply, for example "within two business days". |
-| `social.instagram`, `social.tiktok`, `social.youtube`, `social.whatnot` | Links to your profiles (leave empty to hide one). |
-| `selling.payoutMethods` | How you pay people for their cards, for example e-Transfer or cash. |
-| `selling.offerTime` | How long it usually takes you to make an offer. |
-| `selling.postagePaidBy` | Who pays postage when someone mails cards to you: `"seller"` or `"pokecap"`. |
-| `selling.minimumCollection` | The smallest collection you will look at, or leave it as no minimum. |
-| `legal.draft` | Set to `false` once the privacy and terms pages have been checked (ideally by a lawyer). |
-| `legal.businessAddress` | The postal address shown on the privacy and terms pages. |
-| `legal.governingLaw` | For example "the Province of Ontario, Canada". |
-| `legal.submissionRetention` | How long you keep what people send through the forms. |
+| `social.tiktok`, `social.youtube`, `social.whatnot` | Links to your other profiles (leave empty to hide one). Instagram is done. |
+
+Already settled, so not on the list: how you pay (cash, e-Transfer or trade), offer timing and postage (agreed by email), no minimum collection, no postal address on the site, Ontario law, keeping submissions for up to two years, and the legal pages no longer marked as a draft.
 
 `src/data/card-examples.ts` also carries a `TODO(owner)`: swap the card scans for your own photos.
 

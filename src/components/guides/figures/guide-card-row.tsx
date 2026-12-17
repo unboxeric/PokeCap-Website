@@ -19,10 +19,16 @@ interface GuideCardRowProps {
   label: string;
   /** The line under the row. It should say these are examples and not for sale. */
   caption: ReactNode;
+  /**
+   * Load the card photos straight away. Only for a row on a page's first
+   * screen, such as the one at the top of /faq. Every other row loads lazily,
+   * when the reader scrolls near it.
+   */
+  priority?: boolean;
   className?: string;
 }
 
-export function GuideCardRow({ ids, label, caption, className }: GuideCardRowProps) {
+export function GuideCardRow({ ids, label, caption, priority = false, className }: GuideCardRowProps) {
   const cards = ids.map((id): CardExample => {
     const card = allCardExamples.find((example) => example.id === id);
     if (!card) throw new Error(`Unknown card example: ${id}`);
@@ -30,7 +36,7 @@ export function GuideCardRow({ ids, label, caption, className }: GuideCardRowPro
   });
   return (
     <figure className={cn("mt-2 flex flex-col gap-1", className)}>
-      <CardShowcase cards={cards} layout="row" label={label} />
+      <CardShowcase cards={cards} layout="row" label={label} priority={priority} />
       <figcaption className="px-4 text-[0.95rem] text-ink-soft">{caption}</figcaption>
     </figure>
   );

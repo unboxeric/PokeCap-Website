@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CardArt } from "@/components/cards/card-art";
 import { cardById, ExampleShelf, slabTints, tilt } from "@/components/cards/example-shelf";
 import { GradedSlab } from "@/components/cards/graded-slab";
-import { ProductCredits, ProductFan } from "@/components/cards/product-photo";
+import { GRADED_PHOTO_SIZES, ProductCredits, ProductFan } from "@/components/cards/product-photo";
 import { gradedExamples, gradedPhotos, sealedPhotos, type ProductExample } from "@/data/product-examples";
 import { showcaseCards } from "@/data/showcase-cards";
 import type { CardArtData, CardKind } from "@/lib/cards/types";
@@ -73,6 +73,9 @@ const gradedFallback = firstGraded ? (
 /**
  * Each pocket's picture, how wide it sits in the pocket, its resting tilt,
  * and (for real photos) whose photos they are, so the credit can be shown.
+ * The photo fans ask for the same file size as the shelf below them (the
+ * sealed one by default, the graded one with GRADED_PHOTO_SIZES), so each
+ * photo is downloaded once.
  */
 const pockets: Record<BuyingId, { art: ReactNode; width: string; rest: string; photos?: readonly ProductExample[] }> = {
   singles: { art: <CardArt product={showcase("singles", 1)} className={edge} />, width: "w-[56%]", rest: "-rotate-3" },
@@ -83,7 +86,7 @@ const pockets: Record<BuyingId, { art: ReactNode; width: string; rest: string; p
   graded:
     gradedFan.length > 0
       ? {
-          art: <ProductFan examples={gradedFan} aspect="aspect-[3/5]" />,
+          art: <ProductFan examples={gradedFan} aspect="aspect-[3/5]" sizes={GRADED_PHOTO_SIZES} />,
           width: "w-[78%]",
           rest: "",
           photos: gradedFan,

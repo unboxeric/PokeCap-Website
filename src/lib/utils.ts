@@ -31,11 +31,6 @@ export function slugify(input: string) {
     .slice(0, 96);
 }
 
-/** Clamp a number into [min, max]. */
-export function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
-
 /** Absolute URL for a site-relative path. */
 export function absoluteUrl(path: string, base: string) {
   return new URL(path, base).toString();

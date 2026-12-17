@@ -23,10 +23,14 @@ import { pagePhotos } from "@/data/media";
 export const ABOUT_HERO_PHOTO = pagePhotos.about;
 
 /**
- * How wide the photo is drawn. On a phone the hero is taller than it is wide,
- * so the landscape photo is cropped from a box about twice the screen's width.
+ * How wide a file the browser fetches. On a phone the hero is taller than it
+ * is wide, so the landscape photo is drawn two to three screens wide and
+ * cropped. Asking for one and a half screens' worth gets a phone with a sharp
+ * (3x) screen the 1920-pixel file instead of the 2560 one: about a third
+ * smaller, so it shows sooner. The photo is a touch softer, but it sits behind
+ * the sticker and the shading.
  */
-const HERO_SIZES = "(max-width: 1023px) 200vw, 100vw";
+const HERO_SIZES = "(max-width: 1023px) 150vw, 100vw";
 
 interface AboutHeroProps {
   title: string;
@@ -67,7 +71,8 @@ export function AboutHero({ title, lede, breadcrumbs }: AboutHeroProps) {
           strong
           className="order-first flex flex-col items-center gap-5 justify-self-center px-6 pt-8 pb-6 sm:px-10 lg:order-none lg:mb-10 lg:justify-self-end"
         >
-          <Logo width={360} priority className="block w-full max-w-[19rem] sm:max-w-[22rem] [&>img]:w-full" />
+          {/* Eager, not priority: the hero photo is the page's largest paint and should be fetched first. */}
+          <Logo width={360} eager className="block w-full max-w-[19rem] sm:max-w-[22rem] [&>img]:w-full" />
           <p className="mt-3 flex items-center gap-2 font-display text-lg font-semibold">
             <MapPinIcon aria-hidden="true" weight="duotone" className="size-6 shrink-0 text-teal-deep" />
             {siteConfig.location.city}, {siteConfig.location.region}

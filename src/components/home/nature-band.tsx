@@ -38,7 +38,7 @@ export function NatureBand() {
   return (
     <section aria-labelledby="nature-heading" className="shell overflow-x-clip pt-20 sm:pt-28">
       <div className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <figure className="relative">
+        <div className="relative">
           {/* Room under the big photo for the small one to hang over its corner. */}
           <div className="relative pr-[12%] pb-[22%] sm:pb-[16%]">
             <ScrollTilt from={{ y: 60, rotateY: 16, rotate: -2 }}>
@@ -57,16 +57,17 @@ export function NatureBand() {
             {/* Drifts the other way, so the two photos seem to sit at different depths. */}
             <Parallax shift={-36} className="absolute right-0 bottom-0 w-[42%]">
               <div className="sticker relative aspect-[4/5] rotate-[4deg] overflow-clip">
+                {/* Cropped to 4:5, the landscape photo is drawn about 1.9 times the box width: sizes asks for that. */}
                 <MediaImage
                   photo={small}
                   fill
                   decorative
-                  sizes="(min-width: 1280px) 260px, (min-width: 1024px) 20vw, 38vw"
+                  sizes="(min-width: 1280px) 500px, (min-width: 1024px) 38vw, 72vw"
                 />
               </div>
             </Parallax>
           </div>
-        </figure>
+        </div>
 
         <div>
           <h2 id="nature-heading" className="display-lg">

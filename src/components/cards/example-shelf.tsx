@@ -1,5 +1,5 @@
 import { GradedSlab } from "@/components/cards/graded-slab";
-import { ProductCredits, ProductPhoto } from "@/components/cards/product-photo";
+import { GRADED_PHOTO_SIZES, ProductCredits, ProductPhoto } from "@/components/cards/product-photo";
 import { Glass } from "@/components/ui/glass";
 import { allCardExamples, type CardExample } from "@/data/card-examples";
 import { gradedExamples, gradedPhotos, sealedPhotos } from "@/data/product-examples";
@@ -83,11 +83,7 @@ export function ExampleShelf({ className }: { className?: string }) {
           >
             {gradedPhotos.map((example) => (
               <li key={example.id}>
-                <ProductPhoto
-                  example={example}
-                  aspect="aspect-[3/5]"
-                  sizes="(min-width: 1024px) 12rem, (min-width: 576px) 30vw, 45vw"
-                />
+                <ProductPhoto example={example} aspect="aspect-[3/5]" sizes={GRADED_PHOTO_SIZES} />
               </li>
             ))}
           </ul>

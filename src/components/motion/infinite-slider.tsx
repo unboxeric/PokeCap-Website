@@ -12,6 +12,10 @@
  *   stops while the pointer is over it, while anything in it has keyboard
  *   focus, and for good when the visitor presses the visible pause button
  *   (moving content that lasts longer than five seconds must have one: WCAG 2.2.2).
+ * - It only runs while it is on screen. Scrolled away or paused, the animation
+ *   is stopped outright, so it costs nothing, and it carries on from the same
+ *   place when it starts again. (Motion's pause() would hold the tape still
+ *   but keep its frame loop running on every frame.)
  * - The items are read out once. The original renders its children twice in
  *   plain view of screen readers; here the copies are `aria-hidden` and `inert`.
  * - Under reduced motion nothing moves: the copies and the pause button are
@@ -23,7 +27,7 @@
  * Pass <li> elements as children: each copy is rendered as a <ul>.
  */
 import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
-import { animate, motion, useMotionValue, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
+import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -61,13 +65,14 @@ export function InfiniteSlider({
   const reduceMotion = useReducedMotion();
   const viewportRef = useRef<HTMLDivElement>(null);
   const firstRef = useRef<HTMLUListElement>(null);
-  const controls = useRef<AnimationPlaybackControls | null>(null);
   const translation = useMotionValue(0);
 
   const [size, setSize] = useState({ item: 0, viewport: 0 });
   const [stopped, setStopped] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
+  // Assumed on screen until the browser says otherwise, so it still moves where IntersectionObserver is missing.
+  const [onScreen, setOnScreen] = useState(true);
   const paused = stopped || hovering || focused;
 
   // Enough copies to cover the visible width once the first one has slid out of view.
@@ -86,32 +91,42 @@ export function InfiniteSlider({
     return () => observer.disconnect();
   }, []);
 
+  // Watch whether the strip is on screen at all.
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (entry) setOnScreen(entry.isIntersecting);
+    });
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     if (reduceMotion || size.item === 0) {
       translation.set(0);
       return;
     }
+    // Paused or off screen: no animation at all (see the note at the top of the file).
+    if (paused || !onScreen) return;
+
     const distance = size.item + gap;
     const from = reverse ? -distance : 0;
     const to = reverse ? 0 : -distance;
+    const duration = distance / Math.max(1, speed);
+    // How far along the loop the tape is now (0 to 1), so it carries on from there instead of jumping back.
+    const progress = Math.min(1, Math.max(0, (translation.get() - from) / (to - from)));
     const playback = animate(translation, [from, to], {
       ease: "linear",
-      duration: distance / Math.max(1, speed),
+      duration,
       repeat: Infinity,
       repeatType: "loop",
     });
-    controls.current = playback;
-    return () => {
-      playback.stop();
-      controls.current = null;
-    };
-  }, [translation, size.item, gap, speed, reverse, reduceMotion]);
-
-  useEffect(() => {
-    if (paused) controls.current?.pause();
-    else controls.current?.play();
-    // `size.item` is here so a freshly started loop also respects the current pause.
-  }, [paused, size.item]);
+    playback.time = progress * duration;
+    // stop(), unlike pause(), also ends Motion's frame loop. The tape stays where it was.
+    return () => playback.stop();
+  }, [translation, size.item, gap, speed, reverse, reduceMotion, paused, onScreen]);
 
   const Icon = stopped ? PlayIcon : PauseIcon;
 

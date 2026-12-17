@@ -54,23 +54,6 @@ export interface VideoClip {
 
 export const photos: readonly Photo[] = [
   {
-    id: "tropical-beach-waves",
-    src: "/media/photos/tropical-beach-waves.webp",
-    width: 3840,
-    height: 2560,
-    alt: "Waves roll onto a sandy beach, seen from above past a palm frond.",
-    blurDataURL:
-      "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAQAgCdASoQAAsAA4BaJaACdAEfBLMaIOUgAP7kCr56KSg4AL1ANI+1blqYVFsBrtDWIEQWqHJH9DCErKdXw+5gzkQazyYU7Q0cIEQs/LpV5Vo9RHcvs3++Z0yAAA==",
-    credit: {
-      title: "Tropical-beach",
-      author: "Brodie Vissers",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:Tropical-beach.jpg",
-      licence: "CC0",
-    },
-    tags: ["ocean", "beach", "island"],
-    colour: "rgb(200 216 216)",
-  },
-  {
     id: "palm-coast",
     src: "/media/photos/palm-coast.webp",
     width: 3840,
@@ -87,23 +70,8 @@ export const photos: readonly Photo[] = [
     tags: ["ocean", "beach", "island", "tall-ok"],
     colour: "rgb(8 8 8)",
   },
-  {
-    id: "beach-through-trees",
-    src: "/media/photos/beach-through-trees.webp",
-    width: 3840,
-    height: 2560,
-    alt: "A quiet sandy cove seen from the shade of overhanging trees.",
-    blurDataURL:
-      "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoQAAsAA4BaJQBdgMXS4IekAbC0MAD+81NyhJxHXpygEEF5zMejaOYY2I4WlglhIxVYptTn7HoMq0lExXhRXL++vlu/1x9W0m+cOryR2IT8I2eeGFsFfCMB8AA=",
-    credit: {
-      title: "Brush and Beach (33291885250)",
-      author: "Neil Dalphin",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:Brush_and_Beach_(33291885250).jpg",
-      licence: "CC0",
-    },
-    tags: ["beach", "ocean", "island"],
-    colour: "rgb(8 8 8)",
-  },
+  // No page shows this photo itself. It stays because the waterfall-drift clip
+  // (in `videos` below) was made from it and carries its credit.
   {
     id: "forest-waterfall",
     src: "/media/photos/forest-waterfall.webp",
@@ -397,45 +365,6 @@ export const photos: readonly Photo[] = [
     "colour": "rgb(103 100 91)"
   },
   {
-    "id": "sun-over-the-ocean",
-    "src": "/media/photos/sun-over-the-ocean.webp",
-    "width": 3840,
-    "height": 2880,
-    "alt": "The sun, low over distant hills, throws a bright path across calm water.",
-    "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoQAAwAA4BaJZgCdADcD6WTAAD+wGLBLLku7i2Q+6hhu177cTJ/wIDelqkhLDprWrK9NKA4oG1oedAAAAA=",
-    "credit": {
-      "title": "Sunrise Over the Ocean",
-      "author": "Hommie09",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunrise_Over_the_Ocean.jpg",
-      "licence": "CC0"
-    },
-    "tags": [
-      "ocean",
-      "sunrise",
-      "sky"
-    ],
-    "colour": "rgb(98 99 90)"
-  },
-  {
-    "id": "sunrise-on-the-waves",
-    "src": "/media/photos/sunrise-on-the-waves.webp",
-    "width": 3840,
-    "height": 2560,
-    "alt": "The low sun glints across ocean swells in warm pink light.",
-    "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoQAAsAA4BaJZACdAD2Bj+0U6wAAPjhHzzXomrRSVVpu6vy/79Wb9oPFmQVIzq2sa8K2igvTrUPgl5cjmItQubtdelr5C9m3KLsBL6AAAA=",
-    "credit": {
-      "title": "Sunrise reflecting over ocean (Unsplash)",
-      "author": "Daniel Delle Donne",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunrise_reflecting_over_ocean_(Unsplash).jpg",
-      "licence": "CC0"
-    },
-    "tags": [
-      "ocean",
-      "sunrise"
-    ],
-    "colour": "rgb(114 87 85)"
-  },
-  {
     "id": "bright-blue-waves",
     "src": "/media/photos/bright-blue-waves.webp",
     "width": 3840,
@@ -630,22 +559,12 @@ export const pagePhotos: Record<string, string> = {
 };
 
 /**
- * Ambient clips. These two are slow camera drifts rendered from the CC0 photos
- * above with ffmpeg, because stock footage could not be downloaded. They carry
- * the photo's own credit. Replace them with real footage whenever you like.
+ * Ambient clips. The one here is a slow camera drift rendered with ffmpeg from
+ * the CC0 photo "forest-waterfall" above, because stock footage could not be
+ * downloaded, so it carries that photo's credit. The About page shows it.
+ * Replace it with real footage whenever you like.
  */
 export const videos: readonly VideoClip[] = [
-  {
-    id: "waves-drift",
-    poster: "/media/videos/waves-drift-poster.webp",
-    width: 3840,
-    height: 2160,
-    seconds: 12,
-    sources: { hd: "/media/videos/waves-drift-1080.mp4", uhd: "/media/videos/waves-drift-2160.mp4" },
-    alt: "A slow drift over waves rolling onto a sandy beach.",
-    credit: photo("tropical-beach-waves").credit,
-    tags: ["ocean", "beach", "island"],
-  },
   {
     id: "waterfall-drift",
     poster: "/media/videos/waterfall-drift-poster.webp",

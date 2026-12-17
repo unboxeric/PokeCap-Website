@@ -7,7 +7,7 @@ import { AppProviders } from "@/components/providers/app-providers";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AmbientLight } from "@/components/motion/ambient-light";
-import { ScrollProgress } from "@/components/motion/scroll-progress";
+import { LazyScrollProgress } from "@/components/motion/lazy-scroll-progress";
 import "./globals.css";
 
 const display = DynaPuff({
@@ -61,14 +61,15 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-CA" className={`${display.variable} ${body.variable}`}>
-      {/* `isolate` keeps the backdrop (body::before), the lagoon canvas and the sunlight, all at negative z-index, behind the page but inside <body>. */}
+      {/* `isolate` keeps the backdrop (body::before) and the sunlight, both at negative z-index, behind the page but inside <body>. */}
       <body className="isolate flex min-h-dvh flex-col">
         <AppProviders>
           <a href="#main" className="skip-link cap cap-paper">
             Skip to main content
           </a>
           <SiteHeader />
-          <ScrollProgress />
+          {/* Loaded after the page: the bar is invisible until the visitor scrolls. */}
+          <LazyScrollProgress />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>

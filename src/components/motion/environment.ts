@@ -6,9 +6,8 @@
  * Every moving piece in this folder checks here before it starts, so the rules
  * live in one place:
  *
- * - Reduced motion: no autoplaying video, no canvas animation, no scroll-linked
- *   movement.
- * - Data saver (or a slow connection): no video download and no canvas loop.
+ * - Reduced motion: no autoplaying video, no scroll-linked movement.
+ * - Data saver (or a slow connection): no video download.
  *
  * The hooks answer "no" on the server and while the page is waking up, and
  * only switch to "yes" once the browser has been asked. That way the page that
@@ -37,29 +36,6 @@ export function isConstrainedConnection(connection: ConnectionInfo | undefined):
   if (!connection) return false;
   if (connection.saveData === true) return true;
   return connection.effectiveType === "slow-2g" || connection.effectiveType === "2g";
-}
-
-/** For code that runs outside React (the canvas loop). */
-export function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" && window.matchMedia(REDUCED_MOTION_QUERY).matches;
-}
-
-/** A finger rather than a mouse: phones and most tablets. */
-export const COARSE_POINTER_QUERY = "(pointer: coarse)";
-
-/**
- * True on devices where a looping full-screen effect costs more smoothness than
- * it gives back: a touch screen (usually a phone, where scrolling is the main
- * thing people do) or a processor with four cores or fewer. Such devices get
- * the calm, still version of decorative effects. Reading navigator is cheap,
- * but this is still meant to be called once, not every frame.
- */
-export function isLowPowerDevice(): boolean {
-  if (typeof window === "undefined") return false;
-  if (window.matchMedia(COARSE_POINTER_QUERY).matches) return true;
-  const cores = navigator.hardwareConcurrency;
-  // Some privacy-minded browsers hide the core count; unknown is not "low".
-  return typeof cores === "number" && cores > 0 && cores <= 4;
 }
 
 // One subscribe function per query, so React does not re-subscribe on every render.
@@ -110,7 +86,7 @@ export function useDataAllowed(): boolean {
   );
 }
 
-/** Moving, data-hungry media (video, the canvas loop) may run: motion is fine and data is not being saved. */
+/** Moving, data-hungry media (video) may play: motion is fine and data is not being saved. */
 export function useRichMediaAllowed(): boolean {
   const motion = useMotionAllowed();
   const data = useDataAllowed();

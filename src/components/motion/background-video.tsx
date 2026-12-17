@@ -5,7 +5,10 @@
  * (src/data/media.ts) used as atmosphere behind or beside content.
  *
  * Props:
- *   clip         the entry from the media list, or just its id.
+ *   clip         the entry from the media list itself, not its id: this is a
+ *                Client Component, and looking an id up would bring the whole
+ *                list to the browser. Look it up on the server first, as
+ *                PhotoBand does (resolveVideo in media-lookup.ts).
  *   fill?        false (default): the component is its own box, shaped by
  *                `ratio`. true: it covers the nearest positioned parent, which
  *                must have a size of its own.
@@ -53,7 +56,7 @@ import type { VideoClip } from "@/data/media";
 import { capClass } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { isConstrainedConnection, readConnection, useRichMediaAllowed, useTabVisible } from "./environment";
-import { creditLine, pickVideoQuality, resolveVideo, scrimClass, videoSources, type Scrim } from "./media-source";
+import { creditLine, pickVideoQuality, scrimClass, videoSources, type Scrim } from "./media-source";
 import { Parallax } from "./parallax";
 
 // --- The visitor's pause choice, shared by every BackgroundVideo ------------
@@ -101,7 +104,7 @@ const corners = {
 } as const;
 
 export interface BackgroundVideoProps {
-  clip: VideoClip | string;
+  clip: VideoClip;
   fill?: boolean;
   ratio?: string;
   sizes?: string;
@@ -117,7 +120,7 @@ export interface BackgroundVideoProps {
 }
 
 export function BackgroundVideo({
-  clip: source,
+  clip,
   fill = false,
   ratio,
   sizes = "100vw",
@@ -131,7 +134,6 @@ export function BackgroundVideo({
   className,
   contentClassName,
 }: BackgroundVideoProps) {
-  const clip = resolveVideo(source);
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 

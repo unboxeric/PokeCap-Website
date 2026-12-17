@@ -168,8 +168,7 @@
    * fixed layer, which the browser moves for free; "background-attachment:
    * fixed" would repaint the whole page on every frame of a scroll.
    * <body> has the `isolate` class, so this sits behind everything in it,
-   * and below the lagoon canvas (z -10) and the light rays (z -1), which
-   * both draw on top of it.
+   * and below the light rays (.sunlight, z -1), which draw on top of it.
    */
   body::before {
     content: "";
@@ -178,7 +177,7 @@
     z-index: -20;
     pointer-events: none;
     background:
-      /* A first blush of warmth, under the lagoon canvas. The sun itself is .sunlight, above it. */
+      /* A first blush of warmth. The sun itself is .sunlight, above it. */
       radial-gradient(110% 85% at 92% 6%, color-mix(in oklab, var(--sun-peach) 60%, transparent) 0%, transparent 100%),
       /* The cooler, slightly dimmer rest of the morning. */
       radial-gradient(120% 90% at 0% 100%, color-mix(in oklab, var(--dusk-sky) 70%, transparent) 0%, transparent 70%),
@@ -620,23 +619,6 @@
     background: var(--color-berry-soft);
     border-color: var(--color-berry);
     color: #7c1c30;
-  }
-
-  /* Price tag: a little die-cut sticker. ----------------------------------- */
-  .price-tag {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.15rem;
-    padding: 0.2rem 0.75rem 0.25rem;
-    border: var(--outline-width) solid var(--color-cocoa);
-    border-radius: 0.9rem 0.9rem 0.9rem 0.25rem;
-    background: var(--color-butter);
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.15rem;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
-    box-shadow: 2px 3px 0 0 var(--color-cocoa);
   }
 
   /* Form controls ---------------------------------------------------------- */
@@ -1413,8 +1395,7 @@ html {
   .cap,
   .sticker,
   .chip,
-  .input,
-  .price-tag {
+  .input {
     border-color: CanvasText;
     box-shadow: none;
   }
@@ -1469,8 +1450,8 @@ html {
 
 /*
  * Sunlight: one fixed layer of very faint light rays fanning out from the
- * sun in the top right corner. It sits above the backdrop and the lagoon
- * canvas but below every bit of content, takes no pointer events, and only
+ * sun in the top right corner. It sits above the backdrop but below every
+ * bit of content, takes no pointer events, and only
  * ever moves by transform (a slow sway of a few degrees), so the compositor
  * handles it and scrolling never pays for it. The rays are a conic gradient
  * centred on the corner, faded out with distance by a radial mask.

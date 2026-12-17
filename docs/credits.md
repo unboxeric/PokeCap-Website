@@ -25,12 +25,10 @@ Every file with a licence note, checked against `THIRD_PARTY_NOTICES.md`:
 | File | From |
 |---|---|
 | `src/components/motion/card-flip.tsx` | Kokonut UI, "Flick Card" |
-| `src/components/motion/background-scene.ts`, `src/components/motion/interactive-background.tsx` | Kokonut UI, caustics background |
 | `src/components/ui/hold-button.tsx` | Kokonut UI, hold button |
 | `src/components/ui/glass.tsx`, the `.glass` rules in `src/app/globals.css` | Kokonut UI, glass rim |
-| `src/components/motion/magnetic.tsx`, `in-view.tsx`, `scroll-progress.tsx`, `infinite-slider.tsx`, `text-effect.tsx` | Motion Primitives |
-| `src/components/motion/spotlight-card.tsx` | React Bits, Spotlight Card |
+| `src/components/motion/magnetic.tsx`, `scroll-progress.tsx`, `infinite-slider.tsx`, `text-effect.tsx` | Motion Primitives |
 | `src/components/home/card-fan.module.css` | React Bits, BounceCards (idea only) |
 | `src/components/admin/weekly-chart.tsx` | Bklit UI, Profit/Loss Line (technique only) |
 
-The other files in `src/components/motion/` and `src/components/ui/` (for example the lightbox, photo gallery and parallax) carry no licence note: as far as the code and its history show, they were written for PokeCap. If you adapt one from a library later, add its note and its row as above.
+The other files in `src/components/motion/` and `src/components/ui/` (for example the lightbox and parallax) carry no licence note: as far as the code and its history show, they were written for PokeCap. If you adapt one from a library later, add its note and its row as above.

@@ -108,7 +108,9 @@ function serialise(directives: Directives): string {
  * - Pictures and videos are this site's own files (public/cards, public/media
  *   and next/image). "data:" is for small pictures written straight into the
  *   stylesheet (the arrow on select boxes, image placeholders); "blob:" is for
- *   pictures and clips the page builds in memory (the canvas background).
+ *   pictures and clips a page builds in memory. The site's own code no longer
+ *   makes any (the canvas background that did was removed); "blob:" stays
+ *   until a security check confirms nothing else on the pages needs it.
  * - PostHog (/ingest) and Sentry (/monitoring) are reached through this site's
  *   own address, and the browser never talks to Supabase, so none of them
  *   needs an entry.

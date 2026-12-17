@@ -5,11 +5,12 @@ import { cn } from "@/lib/utils";
 
 /**
  * One `sizes` value for every place a card photo is drawn (hero fan, selling
- * stage, showcase, card art). Cards are drawn between about 13 and 17rem wide
- * on desktop and about a third of the screen on a phone. Giving them all the
- * same value makes the browser ask for the same file each time, so each card
- * photo is downloaded once, not once per place. 15rem on desktop is 480
- * pixels on a 2x screen, which is why 480 is in next.config.ts.
+ * stage, "We pay by" band, Instagram panel, showcase, graded case, card art).
+ * Cards are drawn between about 13 and 17rem wide on desktop and about a
+ * third of the screen on a phone. Giving them all the same value makes the
+ * browser ask for the same file each time, so each card photo is downloaded
+ * once, not once per place. 15rem on desktop is 480 pixels on a 2x screen,
+ * which is why 480 is in next.config.ts.
  */
 export const CARD_IMAGE_SIZES = "(min-width: 1024px) 15rem, 33vw";
 

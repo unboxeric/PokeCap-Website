@@ -51,12 +51,12 @@ export function ownerTodos(config: SiteConfig): OwnerTodo[] {
   add(!legal.governingLaw, {
     path: "legal.governingLaw",
     label: "The law that governs your dealings",
-    meanwhile: "The terms page leaves it out.",
+    meanwhile: "The terms page says this is still to be confirmed.",
   });
   add(!legal.submissionRetention, {
     path: "legal.submissionRetention",
     label: "How long you keep what people send through the forms",
-    meanwhile: "The privacy page does not name a period.",
+    meanwhile: "The privacy page says the exact period is still to be confirmed, and the footer leaves it out.",
   });
   add(legal.draft, {
     path: "legal.draft",

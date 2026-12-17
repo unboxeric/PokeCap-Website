@@ -6,6 +6,16 @@ import wordmark from "../../../public/brand/pokecap-wordmark.webp";
 interface LogoProps {
   /** Rendered width in CSS pixels; height follows the wordmark's proportions. */
   width?: number;
+  /**
+   * Near the top of the page: load it straight away instead of waiting until
+   * it scrolls near. At normal priority, so it does not compete with the
+   * page's main photo.
+   */
+  eager?: boolean;
+  /**
+   * Load it straight away AND at high priority. Only for a logo that is the
+   * biggest thing on the first screen (the page's largest paint).
+   */
   priority?: boolean;
   className?: string;
 }
@@ -18,7 +28,7 @@ interface LogoProps {
  * to the letters with the wordmark itself as a mask, and purely decorative:
  * the image's alt text is the only thing a screen reader hears.
  */
-export function Logo({ width = 148, priority = false, className }: LogoProps) {
+export function Logo({ width = 148, eager = false, priority = false, className }: LogoProps) {
   const height = Math.round((width * wordmark.height) / wordmark.width);
   // The original wordmark file (34 KB, fetched once and cached for every logo on the site).
   const style = { "--logo-mask": `url("${wordmark.src}")` } as CSSProperties;
@@ -29,8 +39,8 @@ export function Logo({ width = 148, priority = false, className }: LogoProps) {
         alt="PokeCap"
         width={width}
         height={height}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "auto"}
+        loading={priority || eager ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
         sizes={`${width}px`}
         className="h-auto"
         draggable={false}

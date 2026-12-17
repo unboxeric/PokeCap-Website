@@ -11,7 +11,7 @@
  *    Pure CSS, moved by transform only, so it never costs the scroll
  *    anything. Decorative: aria-hidden, no pointer events, and still under
  *    reduced motion. (The cooler, dimmer rest of the morning is the body
- *    backdrop, body::before, under the lagoon canvas.)
+ *    backdrop, body::before.)
  *
  * 2. The heading shine. Display headings and puffy titles have a glass gloss
  *    in CSS; this watches them with one IntersectionObserver and, the first

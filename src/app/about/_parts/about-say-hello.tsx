@@ -12,7 +12,7 @@ import { siteConfig } from "@/config/site";
  * /credits.
  */
 
-/** Which clip from src/data/media.ts plays behind the panel. The home page uses the other one. */
+/** Which clip from src/data/media.ts plays behind the panel. */
 export const SAY_HELLO_CLIP = "waterfall-drift";
 
 export function AboutSayHello() {

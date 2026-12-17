@@ -16,7 +16,7 @@ describe("/credits, nature photos and clips", () => {
     return within(section as HTMLElement);
   }
 
-  it("has clips made from our own photos to check (both clips today)", () => {
+  it("has clips made from our own photos to check (the waterfall clip today)", () => {
     expect(videos.filter(madeFromAPhoto).length).toBeGreaterThan(0);
   });
 
@@ -50,8 +50,12 @@ describe("/credits, nature photos and clips", () => {
 
   it("does not say the photographers shared the clips made from their photos", () => {
     const list = sceneryList();
+    const madeClips =
+      videos.length === 1
+        ? /^The nature photos are public domain or CC0, shared freely by the people below\. The short clip was made for this site from one of these photos\./
+        : /^The nature photos are public domain or CC0, shared freely by the people below\. The short clips were made for this site from some of these photos\./;
     const intro = videos.every(madeFromAPhoto)
-      ? /^The nature photos are public domain or CC0, shared freely by the people below\. The short clips were made for this site from some of these photos\./
+      ? madeClips
       : /^The nature photos and short clips are public domain or CC0/;
     expect(list.getByText(intro)).toBeInTheDocument();
   });

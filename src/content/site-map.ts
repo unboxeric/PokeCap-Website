@@ -38,9 +38,9 @@ const guidesUpdated = latest([LAUNCHED, ...guides.map((entry) => entry.updated)]
 
 /** Every public page. Adding a new public page? Add its path here. */
 export const STATIC_PAGES: readonly StaticPage[] = [
-  { path: "/", changeFrequency: "weekly", priority: 1, lastModified: LAUNCHED },
-  { path: "/sell", changeFrequency: "monthly", priority: 0.9, lastModified: LAUNCHED },
-  { path: "/buy", changeFrequency: "monthly", priority: 0.8, lastModified: LAUNCHED },
+  { path: "/", changeFrequency: "weekly", priority: 1, lastModified: "2026-12-17" },
+  { path: "/sell", changeFrequency: "monthly", priority: 0.9, lastModified: "2026-12-17" },
+  { path: "/buy", changeFrequency: "monthly", priority: 0.8, lastModified: "2026-12-17" },
   // No date: the owner changes the shows in the admin area, and past shows drop off by themselves.
   { path: "/schedule", changeFrequency: "weekly", priority: 0.9 },
   { path: "/guides", changeFrequency: "monthly", priority: 0.7, lastModified: guidesUpdated },
@@ -52,10 +52,10 @@ export const STATIC_PAGES: readonly StaticPage[] = [
       lastModified: entry.updated,
     }),
   ),
-  { path: "/condition-guide", changeFrequency: "monthly", priority: 0.6, lastModified: LAUNCHED },
-  { path: "/faq", changeFrequency: "monthly", priority: 0.6, lastModified: LAUNCHED },
+  { path: "/condition-guide", changeFrequency: "monthly", priority: 0.6, lastModified: "2026-12-17" },
+  { path: "/faq", changeFrequency: "monthly", priority: 0.6, lastModified: "2026-12-17" },
   { path: "/about", changeFrequency: "monthly", priority: 0.5, lastModified: "2026-12-17" },
-  { path: "/contact", changeFrequency: "yearly", priority: 0.5, lastModified: LAUNCHED },
+  { path: "/contact", changeFrequency: "yearly", priority: 0.5, lastModified: "2026-12-17" },
   { path: "/credits", changeFrequency: "yearly", priority: 0.2, lastModified: "2026-12-17" },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2, lastModified: policyDate },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2, lastModified: policyDate },

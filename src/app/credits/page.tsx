@@ -64,10 +64,16 @@ const mediaCredits: readonly { key: string; credit: MediaCredit; text: string }[
   })),
 ];
 
+/** The sentence about the clips made from our photos, in the singular while there is only one. */
+const madeClipsNote =
+  videos.length === 1
+    ? "The short clip was made for this site from one of these photos."
+    : "The short clips were made for this site from some of these photos.";
+
 /** The first words of the section, which depend on where the clips came from. */
 const sceneryIntro =
   videos.length > 0 && videos.every(madeFromOurPhoto)
-    ? "The nature photos are public domain or CC0, shared freely by the people below. The short clips were made for this site from some of these photos."
+    ? `The nature photos are public domain or CC0, shared freely by the people below. ${madeClipsNote}`
     : "The nature photos and short clips are public domain or CC0, shared freely by the people below.";
 
 /** A product photo from Wikimedia Commons, with its credit narrowed so it can be listed. */

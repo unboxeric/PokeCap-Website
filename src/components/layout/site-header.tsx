@@ -22,7 +22,8 @@ export function SiteHeader() {
         <div className="shell">
           <div className="site-header-bar sticker glass glass-panel flex h-[3.75rem] items-center justify-between gap-2 rounded-full pr-2.5 pl-4 text-ink [--glass-tint:rgb(255_255_255/0.66)] sm:gap-3 sm:pl-5">
             <Link href="/" aria-label="PokeCap home" className="site-header-logo shrink-0 rounded-full">
-              <Logo width={124} priority />
+              {/* Eager, not priority: it is small, and the page's main photo should get the bandwidth first. */}
+              <Logo width={124} eager />
             </Link>
 
             <nav aria-label="Main" className="hidden lg:block">

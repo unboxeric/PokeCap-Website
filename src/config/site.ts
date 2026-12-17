@@ -161,8 +161,8 @@ export const siteConfig = {
   legal: {
     /**
      * While this is true, the legal pages show a "this is a draft" note.
-     * TODO(owner): have both pages checked (ideally by a lawyer), fill in the
-     * values below, then set this to false.
+     * The owner read both pages and asked for the note to come off. Set it back
+     * to true while rewriting them; a lawyer's check is still a good idea.
      */
     draft: false as boolean,
     /** Date the policies were last changed, as YYYY-MM-DD. Update it whenever you edit them. */
@@ -175,9 +175,10 @@ export const siteConfig = {
      */
     governingLaw: "the laws of the Province of Ontario and the federal laws of Canada that apply there" as string | null,
     /**
-     * TODO(owner): how long you keep what people send through the forms before
-     * deleting it, for example "12 months after our last email to you".
-     * It is used in the sentence "We keep what you send us for ...".
+     * How long you keep what people send through the forms before deleting it.
+     * It is used in the sentence "We keep what you send us for ...", and the
+     * privacy page, the footer and the admin data page all follow it, so change
+     * it here if you want a different period.
      */
     submissionRetention: "up to 2 years after our last contact with you, unless you ask us to delete it sooner" as string | null,
   },

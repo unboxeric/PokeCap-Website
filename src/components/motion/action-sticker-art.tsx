@@ -330,10 +330,5 @@ export function BackDoorArt({ className }: ArtProps) {
 /** Class for the element that should open BackDoorArt's door when hovered. */
 export const doorFrameClass = styles.doorFrame;
 
-/** Classes for tiles: a lift with a wiggling badge, a foil sweep, a binder page. */
-export const tileClass = styles.tile;
-export const wiggleClass = styles.wiggle;
-export const foilClass = styles.foil;
+/** A binder page: punched ring holes down the left edge, behind the form on /sell. */
 export const binderClass = styles.binder;
-/** The card-into-sleeve slide used on /sell. */
-export const slideInClass = styles.slideIn;

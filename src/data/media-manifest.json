@@ -132,11 +132,6 @@
       "width": 3840,
       "height": 2563
     },
-    "/media/photos/beach-through-trees.webp": {
-      "bytes": 1814836,
-      "width": 3840,
-      "height": 2560
-    },
     "/media/photos/bright-blue-waves.webp": {
       "bytes": 359554,
       "width": 3840,
@@ -237,20 +232,10 @@
       "width": 3840,
       "height": 2560
     },
-    "/media/photos/sun-over-the-ocean.webp": {
-      "bytes": 195220,
-      "width": 3840,
-      "height": 2880
-    },
     "/media/photos/sunlit-cedar-forest.webp": {
       "bytes": 2025888,
       "width": 3840,
       "height": 2880
-    },
-    "/media/photos/sunrise-on-the-waves.webp": {
-      "bytes": 322400,
-      "width": 3840,
-      "height": 2560
     },
     "/media/photos/tall-waterfall.webp": {
       "bytes": 2210454,
@@ -262,11 +247,6 @@
       "width": 3840,
       "height": 2891
     },
-    "/media/photos/tropical-beach-waves.webp": {
-      "bytes": 669264,
-      "width": 3840,
-      "height": 2560
-    },
     "/media/videos/waterfall-drift-1080.mp4": {
       "bytes": 2753221
     },
@@ -275,17 +255,6 @@
     },
     "/media/videos/waterfall-drift-poster.webp": {
       "bytes": 711796,
-      "width": 3840,
-      "height": 2160
-    },
-    "/media/videos/waves-drift-1080.mp4": {
-      "bytes": 2347322
-    },
-    "/media/videos/waves-drift-2160.mp4": {
-      "bytes": 6129343
-    },
-    "/media/videos/waves-drift-poster.webp": {
-      "bytes": 559942,
       "width": 3840,
       "height": 2160
     },
@@ -656,7 +625,7 @@
         "/sell",
         "/terms"
       ],
-      "shining-charizard-neo-destiny-psa-8": ["/"],
+      "shining-charizard-neo-destiny-psa-8": ["/", "/condition-guide"],
       "singles": [
         "/",
         "/condition-guide",

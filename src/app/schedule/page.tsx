@@ -12,7 +12,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { glassClass } from "@/components/ui/glass";
 import { siteConfig } from "@/config/site";
 import { getSchedule } from "@/lib/schedule/queries";
-import { PagePhoto } from "@/components/guides/figures/guide-photo";
+import { FULL_WIDTH_PHOTO_SIZES, PagePhoto } from "@/components/guides/figures/guide-photo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Card show schedule: where our table is next",
@@ -73,15 +73,15 @@ export default async function SchedulePage() {
         <div className={`min-w-0 p-5 sm:p-8 ${glassClass("panel")}`}>
           <PuffText as="h1" text="Card show schedule" animate className="display-lg" />
           <p className="lede mt-5">
-            The shows and markets around {city} where we have a table next. Come and say hello, buy in person, and bring
-            any cards you would like an offer on.
+            The card shows around {city} where we have a table next. Come and say hello, buy in person, and bring any
+            cards you would like an offer on.
           </p>
           <NextShowCountdown events={events} today={today} className="mt-6" />
         </div>
         <CalendarStripArt className="mx-auto w-full max-w-[19rem] lg:w-[22rem] lg:max-w-none" />
       </header>
 
-      <PagePhoto page="schedule" className="mt-10 sm:mt-12" />
+      <PagePhoto page="schedule" priority sizes={FULL_WIDTH_PHOTO_SIZES} className="mt-10 sm:mt-12" />
 
       <ActionDivider className="mt-10 sm:mt-12" />
 

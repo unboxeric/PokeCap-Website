@@ -136,6 +136,11 @@ function megabytes(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
+/** "1 clip", "2 clips". */
+function count(amount, word) {
+  return `${amount} ${word}${amount === 1 ? "" : "s"}`;
+}
+
 /** Writes `value` the way the entries in media.ts are written (unquoted keys, trailing commas). */
 function asCode(value, indent = "  ") {
   const inner = indent + "  ";
@@ -209,8 +214,8 @@ async function check() {
     if (!listed.has(name.replace(/\.webp$/, ""))) problems.push(`public/media/photos/${name} is not listed in media.ts`);
   }
 
-  // A clip is credited either by its own record, or (like the two drifts made
-  // from photos) with the credit of the photo it was made from.
+  // A clip is credited either by its own record, or (like the waterfall drift,
+  // made from a photo) with the credit of the photo it was made from.
   const videoRecords = new Map((sources.videos ?? []).map((record) => [record.id, record]));
   const photoCredits = media.photos.map((photo) => JSON.stringify(photo.credit));
   const clipFiles = new Set();
@@ -245,7 +250,7 @@ async function check() {
     console.error(problems.map((problem) => `x ${problem}`).join("\n"));
     process.exit(1);
   }
-  console.log(`All in order: ${media.photos.length} photos, ${media.videos.length} clips, public/media is ${megabytes(total)}.`);
+  console.log(`All in order: ${count(media.photos.length, "photo")}, ${count(media.videos.length, "clip")}, public/media is ${megabytes(total)}.`);
 }
 
 /**

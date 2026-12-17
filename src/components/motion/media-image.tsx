@@ -2,7 +2,9 @@
  * MediaImage: a photo from the media list (src/data/media.ts), shown through
  * next/image so every screen gets a file of the right size, up to 4K.
  *
- * Works in Server and Client Components (it has no state).
+ * For Server Components. It has no state, but to look a photo up by its id
+ * it brings the whole media list with it (media-lookup.ts), which must never
+ * end up in a Client Component's code.
  *
  * Props:
  *   photo        the entry from the media list, or just its id ("beach-01").
@@ -33,7 +35,8 @@
 import Image from "next/image";
 import type { Photo } from "@/data/media";
 import { cn } from "@/lib/utils";
-import { creditLine, resolvePhoto } from "./media-source";
+import { resolvePhoto } from "./media-lookup";
+import { creditLine } from "./media-source";
 
 export interface MediaImageProps {
   photo: Photo | string;

@@ -141,7 +141,12 @@ export const privacyIntroSections: readonly ContentSection[] = [
         [`Visitors do not have accounts. Only the people who run ${facts.name} sign in.`],
         ["Optional analytics stay off unless you say yes. A simple, cookie-free page-view count from Vercel runs either way and never identifies you."],
         ["We do not sell your information or share it for anyone else's marketing."],
-        ["We keep what you send us for up to two years after we last hear from you, unless you ask us to delete it sooner. You can ask at any time, by email."],
+        [
+          // From the config, so the summary, "How long we keep it" and the footer always give the same period.
+          facts.submissionRetention
+            ? `We keep what you send us for ${facts.submissionRetention}. You can ask at any time, by email.`
+            : "You can ask us to delete what you sent at any time, by email.",
+        ],
       ),
     ],
   },

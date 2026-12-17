@@ -92,6 +92,20 @@ for (const path of ADMIN_PAGES) {
   });
 }
 
+// The links that open one record (a row's name in a table, a date in the schedule list) are
+// tap targets: at least 44px tall, as CLAUDE.md asks, on a phone as well as on a laptop.
+for (const path of ["/admin", "/admin/sell-requests", "/admin/messages", "/admin/schedule", "/admin/data"]) {
+  test(`record links are at least 44px tall on ${path}`, async ({ page }) => {
+    await gotoAdmin(page, path);
+    await waitForAdminData(page);
+    const heights = await page
+      .locator("main th[scope=row] a.link, main li a.link[href^='/admin/schedule/']")
+      .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
+    expect(heights.length).toBeGreaterThan(0);
+    for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
+  });
+}
+
 test.describe("admin navigation", () => {
   test("Tab reaches the admin navigation, and Enter opens each section and marks it as the current page", async ({
     page,

@@ -58,13 +58,27 @@ export function ProductCredits({ examples, className }: { examples: readonly Pro
   );
 }
 
+/*
+ * One `sizes` value for each kind of photo, used everywhere that kind is
+ * drawn. The home page shows the same photo small in a "What we buy" pocket
+ * (ProductFan) and larger on the shelf just below it (ExampleShelf). With one
+ * value the browser asks for the same file both times and downloads it once,
+ * instead of once per place (the pocket simply gets a sharper copy).
+ */
+
+/** Sealed product: a quarter of the row on tablets and up, about half the screen on a phone. */
+export const SEALED_PHOTO_SIZES = "(min-width: 1024px) 14rem, (min-width: 640px) 25vw, 45vw";
+
+/** Graded cards in their cases: five to a row on desktop, three on tablets, two on a phone. */
+export const GRADED_PHOTO_SIZES = "(min-width: 1024px) 12rem, (min-width: 576px) 30vw, 45vw";
+
 /** The pointer-only lean shared by the photos. Still under reduced motion. */
 const lean =
   "transition-transform duration-500 ease-settle group-hover:[transform:perspective(720px)_rotateX(5deg)_rotateY(-9deg)_scale(1.03)] motion-reduce:transition-none motion-reduce:group-hover:transform-none";
 
 interface ProductPhotoProps {
   example: ProductExample;
-  /** The `sizes` hint for the browser. Defaults to a small tile. */
+  /** The `sizes` hint for the browser. Defaults to SEALED_PHOTO_SIZES; graded photos use GRADED_PHOTO_SIZES. */
   sizes?: string;
   /** Crop the photo to this shape (a Tailwind aspect class). Leave it out to show the whole photo. */
   aspect?: string;
@@ -82,7 +96,7 @@ interface ProductPhotoProps {
  */
 export function ProductPhoto({
   example,
-  sizes = "(min-width: 1024px) 14rem, (min-width: 640px) 25vw, 45vw",
+  sizes = SEALED_PHOTO_SIZES,
   aspect,
   showTitle = true,
   showCredit = true,
@@ -129,11 +143,17 @@ export function ProductPhoto({
 export function ProductFan({
   examples,
   aspect = "aspect-[4/5]",
+  sizes = SEALED_PHOTO_SIZES,
   className,
 }: {
   examples: readonly ProductExample[];
   /** The shape every photo is cropped to. */
   aspect?: string;
+  /**
+   * The `sizes` hint: the shelf's value for this kind of photo (SEALED_PHOTO_SIZES,
+   * the default, or GRADED_PHOTO_SIZES), so each photo is downloaded only once.
+   */
+  sizes?: string;
   className?: string;
 }) {
   const shown = examples.slice(0, 3);
@@ -159,7 +179,7 @@ export function ProductFan({
             alt=""
             width={example.width}
             height={example.height}
-            sizes="(min-width: 1024px) 10rem, (min-width: 640px) 28vw, 8rem"
+            sizes={sizes}
             loading="lazy"
             className={cn("h-auto w-full object-cover", aspect)}
           />

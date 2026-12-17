@@ -32,7 +32,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const related: readonly RelatedLink[] = [
-  { href: "/schedule", label: "Show schedule", detail: "The shows and markets where our table is next." },
+  { href: "/schedule", label: "Show schedule", detail: "The card shows where our table is next." },
   { href: "/sell", label: "Sell us your cards", detail: "Tell us what you have and we will reply by email." },
   { href: "/buy", label: "Buy from us", detail: "How to buy cards from us in person in Ottawa." },
 ];

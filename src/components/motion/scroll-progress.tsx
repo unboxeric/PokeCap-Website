@@ -8,8 +8,10 @@
  *   className?      extra classes for the fixed wrapper (for example a different `top`).
  *   springOptions?  how the bar eases after the scroll position (motion spring options).
  *
- * Mount it once, in src/app/layout.tsx. It is decoration (aria-hidden): the
- * scrollbar already tells assistive technology where the reader is.
+ * Mounted once, in src/app/layout.tsx, through LazyScrollProgress
+ * (lazy-scroll-progress.tsx), which loads this file just after the page. It is
+ * decoration (aria-hidden): the scrollbar already tells assistive technology
+ * where the reader is.
  *
  * Adapted from Motion Primitives (https://motion-primitives.com),
  * components/core/scroll-progress.tsx. MIT License, Copyright (c) 2024 ibelick.

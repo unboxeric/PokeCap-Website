@@ -201,12 +201,3 @@ export function PolicyMeta({ draft = siteConfig.legal.draft, updated = siteConfi
     </>
   );
 }
-
-/** The "not affiliated with Pokémon" notice from the config, set apart from the text around it. */
-export function TrademarkNotice({ className }: { className?: string }) {
-  return (
-    <p className={cn("prose-measure border-l-4 border-caramel pl-4 text-[0.95rem] text-ink-soft", className)}>
-      {siteConfig.legalNotice}
-    </p>
-  );
-}

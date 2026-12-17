@@ -69,8 +69,8 @@ Only files in the **public domain** or released under **CC0** are used, because 
 5. Paste it at the end of the `photos` list in `src/data/media.ts`, then:
    - replace the `alt` with one plain sentence saying what is in the picture, for people who cannot see it. Describe, do not sell.
    - fill in `tags` from: `ocean`, `beach`, `island`, `forest`, `waterfall`, `mountain`, `lake`, `sky`, `river`, `autumn`, `sunrise`, `mist`, and `tall-ok` if the photo still works cropped to a tall phone-shaped frame.
-6. To show it on a page, put its id against that page in `pagePhotos`, further down `src/data/media.ts`. Each page has one photo and no photo is used on two pages.
-7. Run `node scripts/media/build.mjs check`. The credit appears on /credits by itself.
+6. To show it on a page, put its id against that page in `pagePhotos`, further down `src/data/media.ts`. Each page has one photo and no photo is used on two pages. Every photo in the list must be shown somewhere: the tests (`npm run test`) fail while one is on no page (see "Keeping the whole folder small" below).
+7. Run `node scripts/media/build.mjs check`, then `node scripts/media/manifest.mjs` so the admin area's Media page knows about the new file. The credit appears on /credits by itself.
 
 To try a photo out before it goes on the site, add `--out <folder>` (for example `--out ~/Desktop/try`): the web version is written there instead. If the original is somewhere other than `scripts/media/originals/<id>.jpg`, give its path after the id: `node scripts/media/build.mjs photo rideau-canal-morning ~/Downloads/dawn.jpg`.
 
@@ -106,16 +106,22 @@ Clips are short, silent, looping background scenery. Shoot on a tripod or rest t
 
 3. Paste the printed entry into the `videos` list in `src/data/media.ts`, write its `alt` and `tags`, and run `node scripts/media/build.mjs check`.
 
+## Changing one
+
+To change a photo or clip, add the new one under a new id, use the new id wherever the old one was used (usually `pagePhotos`), then remove the old one as below. Do not write a different picture over a file name that is already on the site: visitors' browsers keep each picture for up to a week, and the resized copies for up to 30 days, so a picture replaced under the same name can stay old for them.
+
 ## Removing one
 
-Delete its entry from `src/data/media.ts` (and from `pagePhotos` if a page uses it), its record from `sources.json`, and its files from `public/media/`. Then run `node scripts/media/build.mjs check`. If a page still asks for the id, the site stops with a clear "Unknown photo" message.
+Delete its entry from `src/data/media.ts` (and from `pagePhotos` if a page uses it), its record from `sources.json`, and its files from `public/media/`. Then run `node scripts/media/build.mjs check` and `node scripts/media/manifest.mjs`. If a page still asks for the id, the site stops with a clear "Unknown photo" message. A removed file is still in the git history, so it can be brought back later.
 
 ## Keeping the whole folder small
 
-Everything in `public/media/` is downloaded by visitors' browsers, so the folder is kept under 80 MB in total. `check` prints its size.
+Everything in `public/media/` goes up with every deployment, and visitors' browsers download whatever a page shows, so the folder is kept under 80 MB in total. `check` prints its size.
+
+Only files that a page shows belong here. A test (`tests/unit/data/media-files-in-use.test.ts`) fails while a photo or clip in the list is shown on no page, or while a file in `public/media/` is missing from the list. Keep a spare for later outside `public/`. The one photo that stays without being shown is `forest-waterfall`: the `waterfall-drift` clip was made from it and carries its credit.
 
 ## How the files that are here now were made
 
-All 28 photos in `public/media/photos/` came from Wikimedia Commons and are public domain or CC0; each has its record in `sources.json` with the Commons file, author, licence and original size. They were added in two batches, before the `photo` command above existed: the first six by a process that was never committed (not the old `build.mjs`), the other 22 with a one-off helper, `add-commons-photos.cjs`, that wrote straight into `media.ts`. That helper is still in the git history but is no longer needed (and no longer worked once `pagePhotos` was added). Neither stepped the quality down to fit 1.6 MB, which is why `check` warns that ten of them are over it (two of them, re-encoded as a test at the `photo` command's lowest quality, were still over 2 MB: fine leaves and spray do not compress well); together they are still well within the 80 MB total.
+All 24 photos in `public/media/photos/` came from Wikimedia Commons and are public domain or CC0; each has its record in `sources.json` with the Commons file, author, licence and original size. They were added in two batches, before the `photo` command above existed: the first by a process that was never committed (not the old `build.mjs`), the second with a one-off helper, `add-commons-photos.cjs`, that wrote straight into `media.ts`. That helper is still in the git history but is no longer needed (and no longer worked once `pagePhotos` was added). Neither stepped the quality down to fit 1.6 MB, which is why `check` warns that nine of them are over it (two of them, re-encoded as a test at the `photo` command's lowest quality, were still over 2 MB: fine leaves and spray do not compress well); together they are still well within the 80 MB total. Four more photos and a second clip, which no page showed, were removed in December 2026.
 
-The two clips, `waves-drift` and `waterfall-drift`, are not real footage. They are slow camera drifts rendered with ffmpeg from the photos `tropical-beach-waves` and `forest-waterfall`, because no suitable free 4K footage could be downloaded at the time, so they carry those photos' credits and have no record of their own in `sources.json` (`check` accepts a clip credited to one of the photos). They have no WebM version. Replace them with real footage whenever you like, using the `video` command above.
+The clip, `waterfall-drift`, is not real footage. It is a slow camera drift rendered with ffmpeg from the photo `forest-waterfall`, because no suitable free 4K footage could be downloaded at the time, so it carries that photo's credit and has no record of its own in `sources.json` (`check` accepts a clip credited to one of the photos). It has no WebM version. Replace it with real footage whenever you like, using the `video` command above.

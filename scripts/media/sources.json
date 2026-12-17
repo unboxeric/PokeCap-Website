@@ -1,15 +1,6 @@
 {
   "photos": [
     {
-      "id": "tropical-beach-waves",
-      "commonsTitle": "File:Tropical-beach.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tropical-beach.jpg",
-      "author": "Brodie Vissers",
-      "licence": "CC0",
-      "originalWidth": 4460,
-      "originalHeight": 2973
-    },
-    {
       "id": "palm-coast",
       "commonsTitle": "File:Punta-Tuna-Beach-High-Shot.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Punta-Tuna-Beach-High-Shot.jpg",
@@ -17,15 +8,6 @@
       "licence": "CC0",
       "originalWidth": 5472,
       "originalHeight": 3648
-    },
-    {
-      "id": "beach-through-trees",
-      "commonsTitle": "File:Brush and Beach (33291885250).jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brush_and_Beach_(33291885250).jpg",
-      "author": "Neil Dalphin",
-      "licence": "CC0",
-      "originalWidth": 6000,
-      "originalHeight": 4000
     },
     {
       "id": "forest-waterfall",
@@ -161,24 +143,6 @@
       "licence": "Public domain",
       "originalWidth": 5195,
       "originalHeight": 3463
-    },
-    {
-      "id": "sun-over-the-ocean",
-      "commonsTitle": "File:Sunrise Over the Ocean.jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunrise_Over_the_Ocean.jpg",
-      "author": "Hommie09",
-      "licence": "CC0",
-      "originalWidth": 4000,
-      "originalHeight": 3000
-    },
-    {
-      "id": "sunrise-on-the-waves",
-      "commonsTitle": "File:Sunrise reflecting over ocean (Unsplash).jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunrise_reflecting_over_ocean_(Unsplash).jpg",
-      "author": "Daniel Delle Donne",
-      "licence": "CC0",
-      "originalWidth": 5184,
-      "originalHeight": 3456
     },
     {
       "id": "bright-blue-waves",

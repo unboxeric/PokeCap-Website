@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
-import { CardArt } from "@/components/cards/card-art";
+import { ProductPhoto } from "@/components/cards/product-photo";
 import { CheckFigure } from "@/components/content/check-figure";
 import { ContentPage, ContentSection, type RelatedLink, type TocEntry } from "@/components/content/content-page";
 import { GuideCardRow } from "@/components/guides/figures/guide-card-row";
@@ -25,6 +25,7 @@ import {
 } from "@/content/condition-guide";
 import { guide, guidePath } from "@/content/guides/registry";
 import { cardAlt, cardExamples } from "@/data/card-examples";
+import { gradedPhotos } from "@/data/product-examples";
 import type { CardCondition } from "@/lib/cards/types";
 import { PagePhoto } from "@/components/guides/figures/guide-photo";
 
@@ -169,6 +170,9 @@ function GradeDetail({ grade }: { grade: ConditionDetail }) {
 /** One real card beside the drawn figure, so the four places to look can be found on the real thing. */
 const realCard = cardExamples.find((card) => card.id === "umbreon-vmax-evolving-skies") ?? cardExamples[0];
 
+/** One of the owner's own graded slab photos, for "How graded slabs differ". Theirs, so no credit line. */
+const slabPhoto = gradedPhotos.find((example) => example.id === "shining-charizard-neo-destiny-psa-8");
+
 export default function ConditionGuidePage() {
   return (
     <ContentPage
@@ -300,17 +304,14 @@ export default function ConditionGuidePage() {
             </Link>{" "}
             shows how to read a label.
           </p>
-          <CardArt
-            className="mx-auto w-40 sm:w-full"
-            product={{
-              name: "Graded card",
-              category: "graded",
-              element: "fire",
-              setName: "Sealed in its case",
-              gradingCompany: "Grade",
-              grade: 9,
-            }}
-          />
+          {slabPhoto ? (
+            <ProductPhoto
+              example={slabPhoto}
+              aspect="aspect-[3/5]"
+              sizes="(min-width: 640px) 11rem, 10rem"
+              className="mx-auto w-40 sm:w-full"
+            />
+          ) : null}
         </div>
         <ul className="mt-2 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
           {slabFacts.map((fact) => (

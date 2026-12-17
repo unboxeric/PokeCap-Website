@@ -326,7 +326,7 @@ export const faqGroups: readonly FaqGroup[] = [
           p(
             "The ",
             link("vending schedule", SCHEDULE),
-            " lists the shows and markets where we have a table. If it is empty, no dates have been announced yet.",
+            " lists the card shows where we have a table. If it is empty, no dates have been announced yet.",
           ),
           p(
             "Dates, opening hours and venues can change, sometimes at short notice, so look at the schedule again before you travel.",

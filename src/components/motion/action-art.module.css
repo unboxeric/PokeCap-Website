@@ -68,71 +68,6 @@
   }
 }
 
-/*
- * A tile with personality: it lifts, and its icon badge gives a small wiggle,
- * under a pointer or keyboard focus. Put .tile on the tile and .wiggle on the badge.
- */
-.tile {
-  transition: transform 180ms ease-out;
-}
-.wiggle {
-  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-@media (hover: hover) {
-  .tile:hover {
-    transform: translateY(-3px) rotate(-0.4deg);
-  }
-  .tile:hover .wiggle {
-    transform: rotate(-10deg) scale(1.08);
-  }
-}
-.tile:focus-within {
-  transform: translateY(-3px);
-}
-.tile:focus-within .wiggle {
-  transform: rotate(-10deg) scale(1.08);
-}
-
-/*
- * Foil on hover: a band of holographic colour sweeps across once. The band is a
- * pseudo element that only moves (transform) and fades (opacity).
- */
-.foil {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.foil::before {
-  content: "";
-  position: absolute;
-  inset: -10% -60%;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 30%,
-    color-mix(in oklab, var(--color-aqua) 70%, transparent) 40%,
-    color-mix(in oklab, var(--color-butter) 85%, transparent) 47%,
-    color-mix(in oklab, var(--color-bluebell) 55%, transparent) 54%,
-    transparent 64%
-  );
-  opacity: 0;
-  transform: translateX(-45%);
-  transition:
-    transform 700ms ease-out,
-    opacity 300ms ease-out;
-}
-@media (hover: hover) {
-  .foil:hover::before {
-    opacity: 1;
-    transform: translateX(45%);
-  }
-}
-.foil:focus-within::before {
-  opacity: 1;
-  transform: translateX(45%);
-}
-
 /* The door to the back room opens a crack under the pointer. */
 .door {
   transform-box: fill-box;
@@ -169,16 +104,9 @@
   .letterDrop {
     animation: none;
   }
-  .tile,
-  .wiggle,
-  .door,
-  .foil::before {
+  .door {
     transition: none;
   }
-  .tile:hover,
-  .tile:focus-within,
-  .tile:hover .wiggle,
-  .tile:focus-within .wiggle,
   .doorFrame:hover .door {
     transform: none;
   }

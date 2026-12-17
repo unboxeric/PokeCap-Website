@@ -33,7 +33,7 @@ const COLOR = {
   paper: "#fffdf4",
   pine: "#1f5c5c",
   ink: "#123b3b",
-  inkSoft: "#3a5f5e",
+  inkSoft: "#2f5150",
   teal: "#017574",
 } as const;
 

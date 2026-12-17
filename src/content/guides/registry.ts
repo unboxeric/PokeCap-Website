@@ -43,7 +43,7 @@ export const guides: readonly GuideEntry[] = [
     summary: "A childhood binder has turned up. What to do first, and what not to do.",
     group: "before-you-sell",
     published: "2026-12-15",
-    updated: "2026-12-15",
+    updated: "2026-12-17",
   },
   {
     slug: "where-to-sell-pokemon-cards",

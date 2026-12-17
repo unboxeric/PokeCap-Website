@@ -41,7 +41,8 @@ import type { Photo, VideoClip } from "@/data/media";
 import { cn } from "@/lib/utils";
 import { BackgroundVideo } from "./background-video";
 import { MediaImage } from "./media-image";
-import { creditLine, resolvePhoto, scrimClass, type Scrim } from "./media-source";
+import { resolvePhoto, resolveVideo } from "./media-lookup";
+import { creditLine, scrimClass, type Scrim } from "./media-source";
 import { Parallax } from "./parallax";
 
 const heights = {
@@ -104,7 +105,8 @@ export function PhotoBand({
     >
       {video !== undefined ? (
         <BackgroundVideo
-          clip={video}
+          // Looked up here, on the server, so the media list never travels to the browser with the video player.
+          clip={resolveVideo(video)}
           fill
           parallax={parallax}
           scrim={shade}
