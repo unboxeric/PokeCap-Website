@@ -65,6 +65,8 @@ The site must build and run with an EMPTY environment. Each integration has a fl
 
 The look comes from the logo: a puffy, friendly "sticker and bottle cap" world. Sky-to-butter background, thick pine outlines, hard offset shadows, pill buttons with a gloss streak, and holographic card foil as the one showpiece.
 
+The palette is Pistachio (`#b9c255`), Frost (`#e6f1fa`) and Iced Denim (`#5798d7`), with deep denim (`#0b3a62`) for outlines, matching the recoloured logo. The token names are historical (from the first teal and caramel logo) and are kept on purpose: `teal` is now a denim blue, `caramel` is Pistachio, `cocoa` a dark olive, `pine` deep denim, `sky` Frost. See the comment at the top of `@theme` in `src/app/globals.css`. The logo files are built by `npm run brand:assets` from `assets/brand/logo-pistachio-denim/4-three-colour/`.
+
 - Use the existing pieces first: `Button` / `ButtonLink` / `capClass` (`src/components/ui/button.tsx`), `Chip`, `InputField` / `TextareaField` / `SelectField`, `PuffText`, `Logo`, `CardArt`, `HoloCard`, `Glass`, and the classes `.shell`, `.sticker`, `.cap`, `.chip`, `.display-xl|lg|md|sm`, `.lede`, `.prose-measure`, `.crimp-top`, `.sleeve`, `.link`.
 - Colours are tokens (`bg-teal`, `text-ink`, `border-pine`, ...). No raw hex in components, no Tailwind default palette colours, no dark mode (`dark:` classes are not used).
 - Fonts: `font-display` (DynaPuff) for headings and buttons, `font-sans` (Atkinson Hyperlegible Next) for everything else.

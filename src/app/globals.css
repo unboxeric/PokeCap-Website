@@ -6,36 +6,47 @@
 
 /*
  * PokeCap design tokens.
- * Every colour below is sampled from (or derived from) the PokeCap logo:
- * a sky-to-butter gradient, puffy aqua / caramel / teal letters and
- * thick cocoa and pine outlines. Keep new colours inside this family.
+ *
+ * The palette is now Pistachio (#b9c255), Frost (#e6f1fa) and Iced Denim
+ * (#5798d7), with a deep denim (#0b3a62) for outlines and ink, matching the
+ * recoloured logo. The token NAMES are historical (from the first teal,
+ * aqua and caramel logo) and are kept so every class (bg-teal, border-pine,
+ * text-caramel...) keeps working: "teal" is now a denim blue, "caramel" is
+ * Pistachio, "cocoa" is a dark olive and "pine" is deep denim.
+ * Keep new colours inside this family.
  */
 @theme {
-  /* Page backdrop (the logo's gradient) */
-  --color-sky: #d4eefb;
-  --color-mist: #e6f7f1;
-  --color-butter: #fff3bf;
+  /* Page backdrop: Frost, through a pale mint, to a pale pistachio */
+  --color-sky: #e6f1fa;
+  --color-mist: #e1f4e9;
+  --color-butter: #eff3cc;
 
   /* Letter fills */
-  --color-aqua: #a6f4fb;
-  --color-bluebell: #82d7fe;
-  --color-lagoon: #25b6d3;
-  --color-teal: #019796;
-  --color-teal-deep: #017574;
-  --color-caramel: #cdab72;
-  --color-caramel-deep: #8a6a36;
+  --color-aqua: #c5def8;
+  --color-bluebell: #93bfec;
+  /* Iced Denim */
+  --color-lagoon: #5798d7;
+  /* The main accent: white text on it is 4.65:1 */
+  --color-teal: #3b78b2;
+  /* White text on it is 6.8:1 */
+  --color-teal-deep: #275e90;
+  /* Pistachio: ink text on it is 7.8:1 */
+  --color-caramel: #b9c255;
+  --color-caramel-deep: #636925;
 
   /* Outlines and ink */
-  --color-pine: #1f5c5c;
-  --color-ink: #123b3b;
-  /* Dark enough for 4.5:1 on the dimmest spot of the page backdrop (about 5:1), not only on paper. */
-  --color-ink-soft: #2f5150;
-  --color-cocoa: #7a4f3d;
+  /* Deep denim, the logo's outline */
+  --color-pine: #0b3a62;
+  --color-ink: #042847;
+  /* Dark enough for 4.5:1 on the dimmest spot of the page backdrop (about 8:1), not only on paper. */
+  --color-ink-soft: #2d4a67;
+  /* The outline for Pistachio caps, chips and stickers */
+  --color-cocoa: #4d5117;
 
   /* Surfaces */
-  --color-paper: #fffdf4;
-  --color-cream: #fff8dc;
-  --color-foam: #f1fbfd;
+  --color-paper: #f8fcff;
+  --color-cream: #f7f9e2;
+  --color-foam: #f1f8ff;
 
   /* Feedback */
   --color-berry: #b3324b;
@@ -53,7 +64,7 @@
   --shadow-sticker: 4px 5px 0 0 var(--color-pine);
   --shadow-sticker-sm: 2px 3px 0 0 var(--color-pine);
   --shadow-sticker-cocoa: 4px 5px 0 0 var(--color-cocoa);
-  --shadow-float: 0 18px 40px -18px rgb(18 59 59 / 0.45);
+  --shadow-float: 0 18px 40px -18px rgb(4 40 71 / 0.45);
 
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
@@ -150,15 +161,17 @@
 
   /*
    * Sunrise light, mixed from the logo's own colours (no new palette):
-   * golden and peach from butter and caramel, coral from a little berry.
-   * The "dusk" colours are the old sky and mist about a tenth darker, so the
-   * warm light coming in from the top right has something to read against.
+   * a pale pistachio glow from butter and Pistachio (caramel), softened
+   * towards Frost, with a cool Iced Denim halo from aqua and bluebell.
+   * The "peach" and "coral" names are historical, like the colour tokens.
+   * The "dusk" colours are the sky and mist about a tenth darker, so the
+   * light coming in from the top right has something to read against.
    */
   :root {
     --sun-core: color-mix(in oklab, var(--color-cream) 70%, var(--color-paper));
     --sun-gold: color-mix(in oklab, var(--color-butter) 72%, var(--color-caramel));
-    --sun-peach: color-mix(in oklab, color-mix(in oklab, var(--color-butter) 70%, var(--color-caramel)) 85%, var(--color-berry));
-    --sun-coral: color-mix(in oklab, var(--color-berry-soft) 78%, var(--color-berry) 22%);
+    --sun-peach: color-mix(in oklab, color-mix(in oklab, var(--color-butter) 80%, var(--color-caramel)) 85%, var(--color-sky));
+    --sun-coral: color-mix(in oklab, var(--color-aqua) 75%, var(--color-bluebell) 25%);
     --dusk-sky: color-mix(in oklab, var(--color-sky) 92%, var(--color-pine));
     --dusk-mist: color-mix(in oklab, var(--color-mist) 92%, var(--color-pine));
   }
@@ -446,7 +459,7 @@
       inset 2px 2px 1px -1px rgb(255 255 255 / 0.95),
       inset -2px -2px 1px -1px rgb(255 255 255 / 0.6),
       inset 0 0 12px 3px rgb(255 255 255 / 0.3),
-      inset 0 -12px 16px -12px rgb(1 151 150 / 0.2);
+      inset 0 -12px 16px -12px rgb(59 120 178 / 0.2);
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass::before {
@@ -470,7 +483,7 @@
       inset 2px 2px 1px -1px rgb(255 255 255 / 1),
       inset -2px -2px 1px -1px rgb(255 255 255 / 0.75),
       inset 0 0 14px 4px rgb(255 255 255 / 0.36),
-      inset 0 -12px 16px -12px rgb(1 151 150 / 0.24);
+      inset 0 -12px 16px -12px rgb(59 120 178 / 0.24);
   }
 
   /* Cap button: the pill-shaped "cap" with a gloss streak. ------------------ */
@@ -647,13 +660,13 @@
     border: var(--outline-width) solid var(--color-pine);
     border-radius: 0.95rem;
     background: var(--color-paper);
-    box-shadow: inset 0 2px 0 0 rgb(18 59 59 / 0.07);
+    box-shadow: inset 0 2px 0 0 rgb(4 40 71 / 0.07);
     transition:
       border-color 0.12s linear,
       box-shadow 0.12s linear;
   }
   .input::placeholder {
-    color: #5c7b7a;
+    color: #55708a; /* a grey denim, 5:1 on paper */
     opacity: 1;
   }
   .input:hover {
@@ -676,7 +689,7 @@
   select.input {
     appearance: none;
     padding-right: 2.6rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23123b3b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23042847' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.9rem center;
   }
@@ -1174,7 +1187,7 @@
     box-shadow:
       0 4px 0 0 var(--cap-edge),
       inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.95),
-      inset 0 -8px 12px -8px rgb(1 151 150 / 0.22);
+      inset 0 -8px 12px -8px rgb(59 120 178 / 0.22);
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .cap-glass {
@@ -1188,7 +1201,7 @@
     box-shadow:
       0 5px 0 0 var(--cap-edge),
       inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 1),
-      inset 0 -8px 12px -8px rgb(1 151 150 / 0.3);
+      inset 0 -8px 12px -8px rgb(59 120 178 / 0.3);
   }
   .cap-glass:active,
   .cap-glass[data-pressed="true"] {
@@ -1512,10 +1525,9 @@ html {
 
 /*
  * Glossy glass logo. Logo wraps the wordmark image in .logo-gloss and lays
- * two decorative pieces over it, both cut to the letters with a mask made
- * from the wordmark itself (--logo-mask), so the shine never spills onto the
- * header around it:
- *   .logo-gloss-rim    a soft reflection along the top edge of the letters
+ * a decorative piece over it, cut to the letters with a mask made from the
+ * wordmark itself (--logo-mask), so the shine never spills onto the header
+ * around it:
  *   .logo-gloss-shine  a bright band that sweeps across once on load, and
  *                      again on hover or keyboard focus of the link around it
  * and .logo-gloss-drop, a faint upside-down copy underneath, like the logo
@@ -1536,16 +1548,6 @@ html {
   pointer-events: none;
   -webkit-mask: var(--logo-mask) center / 100% 100% no-repeat;
   mask: var(--logo-mask) center / 100% 100% no-repeat;
-}
-.logo-gloss-rim {
-  position: absolute;
-  inset: 0 0 45% 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-paper) 70%, transparent) 0%,
-    color-mix(in oklab, var(--color-paper) 25%, transparent) 45%,
-    transparent 100%
-  );
 }
 .logo-gloss-shine {
   position: absolute;
@@ -1597,7 +1599,10 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The rays hold still; the logo keeps a still highlight across its middle. */
+  /*
+   * The rays hold still, and the logo shows no shine at all: a still band
+   * parked across the middle read as a white glare over the letters.
+   */
   .sunlight-rays {
     animation: none !important;
     transform: none;
@@ -1605,8 +1610,7 @@ html {
   .logo-gloss-shine,
   :is(a, button):is(:hover, :focus-visible) .logo-gloss-shine {
     animation: none !important;
-    transform: translateX(95%) skewX(-18deg);
-    opacity: 0.55;
+    opacity: 0;
   }
 }
 

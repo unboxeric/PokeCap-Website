@@ -21,17 +21,24 @@ export const CARD_IMAGE_SIZES = "(min-width: 1024px) 15rem, 33vw";
  * Everything scales with the card's width through container query units.
  */
 
+/*
+ * Each element's colours come from the site palette (Pistachio, Frost and
+ * Iced Denim, with deep denim and a dark olive for depth), told apart by tone
+ * and by the glyph: the Pistachio family for fire, lightning, grass and
+ * fighting; the denim family for water, psychic and darkness; Frost greys for
+ * metal and colourless; dragon runs from denim to Pistachio.
+ */
 const palettes: Record<CardElement, { from: string; to: string; glyph: string }> = {
-  fire: { from: "#ffc078", to: "#ff7a52", glyph: "#fff3d6" },
-  water: { from: "#a5e3ff", to: "#3f9fe8", glyph: "#eefaff" },
-  grass: { from: "#c6f29a", to: "#4fb86c", glyph: "#f3ffe4" },
-  lightning: { from: "#fff59a", to: "#ffc93f", glyph: "#fffbe0" },
-  psychic: { from: "#f6bdf2", to: "#b874e2", glyph: "#fdeeff" },
-  fighting: { from: "#f4cba6", to: "#cb7743", glyph: "#fff1e2" },
-  darkness: { from: "#8c9dc4", to: "#34406e", glyph: "#e6ecff" },
-  metal: { from: "#e3ebf1", to: "#93a6b6", glyph: "#ffffff" },
-  dragon: { from: "#a8e6d4", to: "#c9a44c", glyph: "#fffbe6" },
-  colorless: { from: "#fbf6e6", to: "#d9d2bd", glyph: "#ffffff" },
+  fire: { from: "#e3e98f", to: "#9ea63a", glyph: "#f7f9e2" },
+  water: { from: "#c5def8", to: "#5798d7", glyph: "#f1f8ff" },
+  grass: { from: "#dceec8", to: "#7f9a3c", glyph: "#f3f9e8" },
+  lightning: { from: "#f4f6cf", to: "#cfd56e", glyph: "#fdfef2" },
+  psychic: { from: "#dde3f7", to: "#7f8fd0", glyph: "#f4f6ff" },
+  fighting: { from: "#e8e8bc", to: "#8a8a45", glyph: "#f7f6e4" },
+  darkness: { from: "#7d9ab8", to: "#0b3a62", glyph: "#e6f1fa" },
+  metal: { from: "#e6f1fa", to: "#9fb4c8", glyph: "#ffffff" },
+  dragon: { from: "#c5def8", to: "#b9c255", glyph: "#f8fcff" },
+  colorless: { from: "#f8fcff", to: "#d4dde6", glyph: "#ffffff" },
 };
 
 const glyphs: Record<CardElement, string> = {
@@ -95,7 +102,7 @@ function CardFace({ product, compact = false }: { product: ArtProduct; compact?:
       <div className="relative flex flex-1 items-center justify-center px-[14cqw] pt-[6cqw]">
         <Glyph
           element={product.element}
-          className="w-full max-w-[58cqw] drop-shadow-[0.9cqw_1.2cqw_0_rgb(18_59_59/0.35)]"
+          className="w-full max-w-[58cqw] drop-shadow-[0.9cqw_1.2cqw_0_rgb(4_40_71/0.35)]"
         />
       </div>
       {compact ? null : (
@@ -117,12 +124,12 @@ function SealedFace({ product }: { product: ArtProduct }) {
     <div className={cn("crimp-top relative flex h-full w-full flex-col overflow-hidden [--crimp:3.2cqw]", field)}>
       <div className="absolute inset-0 bg-[repeating-linear-gradient(100deg,transparent_0_7cqw,rgb(255_255_255/0.2)_7cqw_8.4cqw)]" />
       <div className="relative flex flex-1 items-center justify-center px-[18cqw]">
-        <Glyph element={product.element} className="w-full drop-shadow-[0.9cqw_1.2cqw_0_rgb(18_59_59/0.35)]" />
+        <Glyph element={product.element} className="w-full drop-shadow-[0.9cqw_1.2cqw_0_rgb(4_40_71/0.35)]" />
       </div>
       <div className="relative bg-ink px-[5cqw] py-[4cqw] text-center text-paper">
         <p className="line-clamp-3 font-display text-[6.6cqw] leading-[1.08] font-semibold">{product.name}</p>
       </div>
-      <div className="h-[5cqw] bg-[repeating-linear-gradient(90deg,rgb(18_59_59/0.28)_0_1.1cqw,transparent_1.1cqw_2.2cqw)]" />
+      <div className="h-[5cqw] bg-[repeating-linear-gradient(90deg,rgb(4_40_71/0.28)_0_1.1cqw,transparent_1.1cqw_2.2cqw)]" />
     </div>
   );
 }

@@ -40,7 +40,7 @@ This is already done. For the record, and in case it ever needs redoing:
 
 ### Tidying up (you can do these whenever you like)
 
-1. **Delete the Cloudflare Worker "pokecap-website".** It is not needed: the site runs on Vercel. Cloudflare tries to build it on every change, so `wrangler.jsonc` and the `cloudflare/` folder exist only to make that build pass. In Cloudflare → Workers & Pages → `pokecap-website` → Settings → Delete. After that, ask for `wrangler.jsonc` and `cloudflare/` to be removed from the code.
+1. **Delete the Cloudflare Workers "pokecap-website" and "pokecap-websit"** (the second really is spelled that way). They are not needed: the site runs on Vercel, and Cloudflare only holds the domain's DNS records (keep those). Both Workers are still connected to this code, so Cloudflare tries to build them on every change. That is why each pull request on GitHub shows two red "Workers Builds" checks. They do not affect the site, and they stop once both Workers are deleted. The files they would have deployed (`wrangler.jsonc` and the `cloudflare/` folder) have been removed. For each one: Cloudflare → Workers & Pages → the Worker → Settings → Delete.
 2. **Delete three duplicate Vercel projects:** `pokecaps`, `pokecapi` and `pokecapss`. They are copies linked to the same code, so every change is built four times. For each one: Vercel → the project → Settings → Advanced → Delete Project. Keep `pokecap`.
 3. **Move to Vercel Pro.** Vercel's free Hobby plan is for personal, non-commercial use only. A business site should be on the Pro plan. Check Vercel's current terms and price, then upgrade under Vercel → Settings → Billing.
 
@@ -112,7 +112,7 @@ The schedule editor saves with the Supabase secret key, which is already set up 
 
 ## Your own photos and videos
 
-**Scenery photos and video clips** live in `public/media/`, and the list the site reads is `src/data/media.ts`. It holds public-domain and CC0 nature photos from Wikimedia Commons and one short clip, and `pagePhotos` in that file gives each page its own photo. Every credit is shown on the photo credits page, `/credits`.
+**Scenery photos and video clips** live in `public/media/`, and the list the site reads is `src/data/media.ts`. It holds public-domain and CC0 nature photos from Wikimedia Commons and one short clip, and `pagePhotos` in that file gives each page its own photo (all but the guides list, which shows a drawn infographic instead). Every credit is shown on the photo credits page, `/credits`.
 
 To add your own, follow `scripts/media/README.md`: it walks through every step in plain words (`node scripts/media/build.mjs photo <id>` makes the web version and prints the entry to paste into `src/data/media.ts`; `node scripts/media/build.mjs check` checks everything agrees). Then run `node scripts/media/manifest.mjs` so the admin area's Media page knows about the new file (the build also does this).
 

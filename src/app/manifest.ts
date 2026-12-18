@@ -9,8 +9,8 @@ import { siteConfig } from "@/config/site";
  * the design tokens in src/app/globals.css. If a token changes, change it
  * here too.
  */
-const COLOR_MIST = "#e6f7f1"; // --color-mist: the page background
-const COLOR_SKY = "#d4eefb"; // --color-sky: also the browser theme colour in src/app/layout.tsx
+const COLOR_MIST = "#e1f4e9"; // --color-mist: the page background
+const COLOR_SKY = "#e6f1fa"; // --color-sky: also the browser theme colour in src/app/layout.tsx
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

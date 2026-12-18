@@ -91,7 +91,7 @@
   background-image: linear-gradient(
     45deg,
     transparent 0 84%,
-    rgb(18 59 59 / 0.2) 84% 84.5%,
+    rgb(4 40 71 / 0.2) 84% 84.5%,
     rgb(255 255 255 / 0.6) 84.5% 85.1%,
     transparent 85.1%
   );
@@ -133,14 +133,14 @@
     linear-gradient(
       45deg,
       transparent 0 80%,
-      rgb(18 59 59 / 0.34) 80% 80.6%,
+      rgb(4 40 71 / 0.34) 80% 80.6%,
       rgb(255 255 255 / 0.75) 80.6% 81.5%,
       transparent 81.5%
     ),
     linear-gradient(
       100deg,
       transparent 0 33%,
-      rgb(18 59 59 / 0.26) 33% 33.5%,
+      rgb(4 40 71 / 0.26) 33% 33.5%,
       rgb(255 255 255 / 0.65) 33.5% 34.2%,
       transparent 34.2%
     );
@@ -177,21 +177,21 @@
     linear-gradient(
       45deg,
       transparent 0 80%,
-      rgb(18 59 59 / 0.34) 80% 80.6%,
+      rgb(4 40 71 / 0.34) 80% 80.6%,
       rgb(255 255 255 / 0.75) 80.6% 81.5%,
       transparent 81.5%
     ),
     linear-gradient(
       100deg,
       transparent 0 33%,
-      rgb(18 59 59 / 0.26) 33% 33.5%,
+      rgb(4 40 71 / 0.26) 33% 33.5%,
       rgb(255 255 255 / 0.65) 33.5% 34.2%,
       transparent 34.2%
     ),
     linear-gradient(
       172deg,
       transparent 0 54%,
-      rgb(18 59 59 / 0.45) 54% 54.8%,
+      rgb(4 40 71 / 0.45) 54% 54.8%,
       rgb(255 255 255 / 0.8) 54.8% 56%,
       transparent 56%
     );

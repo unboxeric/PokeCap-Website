@@ -52,7 +52,7 @@ function searchVerification(): Metadata["verification"] {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#d4eefb",
+  themeColor: "#e6f1fa", // --color-sky (Frost)
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,

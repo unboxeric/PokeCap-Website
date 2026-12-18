@@ -9,7 +9,8 @@ import { pagePhotos, photo } from "@/data/media";
 /*
  * The owner asked for a different scenery photo on every page. Each page's
  * photo is chosen in pagePhotos (src/data/media.ts) and shown with no text
- * under it; its credit is on /credits only.
+ * under it; its credit is on /credits only. The guides hub (/guides) is the
+ * one exception: it shows a drawn infographic instead of a photo.
  */
 
 /** The file an <img> shows, read from next/image's "/_next/image?url=..." address. */

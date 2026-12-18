@@ -1,15 +1,15 @@
 import { Fragment, type CSSProperties, type ElementType } from "react";
 import { cn } from "@/lib/utils";
 
-/** Letter fills and outlines in the order they appear in the PokeCap logo. */
+/**
+ * Letter fills in the order they appear in the PokeCap logo: Frost, Pistachio
+ * and Iced Denim taking turns, all with the logo's deep denim outline (pine).
+ * The Frost letters match the page backdrop, so their outline is what draws them.
+ */
 const LETTERS = [
-  { fill: "var(--color-aqua)", stroke: "var(--color-cocoa)" },
-  { fill: "var(--color-bluebell)", stroke: "var(--color-cocoa)" },
-  { fill: "var(--color-caramel)", stroke: "var(--color-cocoa)" },
-  { fill: "var(--color-lagoon)", stroke: "var(--color-pine)" },
+  { fill: "var(--color-sky)", stroke: "var(--color-pine)" },
   { fill: "var(--color-caramel)", stroke: "var(--color-pine)" },
-  { fill: "var(--color-aqua)", stroke: "var(--color-pine)" },
-  { fill: "var(--color-teal)", stroke: "var(--color-pine)" },
+  { fill: "var(--color-lagoon)", stroke: "var(--color-pine)" },
 ] as const;
 
 const TILTS = [-3, 2, -1.5, 2.5, -2, 1.5, -2.5];

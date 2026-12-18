@@ -82,7 +82,7 @@ export function ClosingBand() {
                     >
                       <CardArt
                         product={card}
-                        className="shadow-[0_0_0_2px_var(--color-cocoa),3px_4px_0_2px_rgb(122_79_61/0.45)]"
+                        className="shadow-[0_0_0_2px_var(--color-cocoa),3px_4px_0_2px_rgb(77_81_23/0.45)]"
                       />
                     </div>
                   </ScrollTilt>
