@@ -1,0 +1,82 @@
+[
+  {
+    "key": "1-rainbow-stripe",
+    "name": "Rainbow stripe",
+    "fills": [
+      "#f05c7e",
+      "#ef1a12",
+      "#f2410c",
+      "#f2a408",
+      "#0a913b",
+      "#0984a5",
+      "#f05c7e"
+    ],
+    "outline": "#3a201c",
+    "ring": "#3a201c",
+    "backdrop": "#e9c99c"
+  },
+  {
+    "key": "2-warm-poke-cool-cap",
+    "name": "Warm Poke, cool Cap",
+    "fills": [
+      "#ef1a12",
+      "#f2410c",
+      "#f2a408",
+      "#f05c7e",
+      "#0a913b",
+      "#0984a5",
+      "#0a913b"
+    ],
+    "outline": "#3a201c",
+    "ring": "#3a201c",
+    "backdrop": "#e9c99c"
+  },
+  {
+    "key": "3-sunset",
+    "name": "Sunset",
+    "fills": [
+      "#f05c7e",
+      "#ef1a12",
+      "#f2410c",
+      "#f2a408",
+      "#f2410c",
+      "#ef1a12",
+      "#f05c7e"
+    ],
+    "outline": "#3a201c",
+    "ring": "#3a201c",
+    "backdrop": "#e9c99c"
+  },
+  {
+    "key": "4-red-blue",
+    "name": "Poke red, Cap blue",
+    "fills": [
+      "#ef1a12",
+      "#ef1a12",
+      "#ef1a12",
+      "#ef1a12",
+      "#0984a5",
+      "#0984a5",
+      "#0984a5"
+    ],
+    "outline": "#3a201c",
+    "ring": "#3a201c",
+    "backdrop": "#e9c99c"
+  },
+  {
+    "key": "5-cool-orange",
+    "name": "Cool with orange accents",
+    "fills": [
+      "#0984a5",
+      "#0a913b",
+      "#f2410c",
+      "#0984a5",
+      "#f2410c",
+      "#0a913b",
+      "#0984a5"
+    ],
+    "outline": "#3a201c",
+    "ring": "#3a201c",
+    "backdrop": "#e9c99c"
+  }
+]
