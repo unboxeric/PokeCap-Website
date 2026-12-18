@@ -33,8 +33,11 @@ function latest(dates: readonly string[]): string {
   return [...dates].sort().at(-1) ?? LAUNCHED;
 }
 
-/** The guides hub changes whenever a guide is added or changed. */
-const guidesUpdated = latest([LAUNCHED, ...guides.map((entry) => entry.updated)]);
+/** The day the hub's own words (its intro lines and the five-step infographic) last changed. */
+const GUIDES_HUB_EDITED = "2026-12-18";
+
+/** The guides hub changes whenever a guide is added or changed, or its own words are. */
+const guidesUpdated = latest([LAUNCHED, GUIDES_HUB_EDITED, ...guides.map((entry) => entry.updated)]);
 
 /** Every public page. Adding a new public page? Add its path here. */
 export const STATIC_PAGES: readonly StaticPage[] = [

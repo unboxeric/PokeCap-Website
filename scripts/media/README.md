@@ -69,7 +69,7 @@ Only files in the **public domain** or released under **CC0** are used, because 
 5. Paste it at the end of the `photos` list in `src/data/media.ts`, then:
    - replace the `alt` with one plain sentence saying what is in the picture, for people who cannot see it. Describe, do not sell.
    - fill in `tags` from: `ocean`, `beach`, `island`, `forest`, `waterfall`, `mountain`, `lake`, `sky`, `river`, `autumn`, `sunrise`, `mist`, and `tall-ok` if the photo still works cropped to a tall phone-shaped frame.
-6. To show it on a page, put its id against that page in `pagePhotos`, further down `src/data/media.ts`. Each page has one photo and no photo is used on two pages. Every photo in the list must be shown somewhere: the tests (`npm run test`) fail while one is on no page (see "Keeping the whole folder small" below).
+6. To show it on a page, put its id against that page in `pagePhotos`, further down `src/data/media.ts`. A page has at most one photo (the guides list, /guides, shows a drawn infographic instead), and no photo is used on two pages. Every photo in the list must be shown somewhere: the tests (`npm run test`) fail while one is on no page (see "Keeping the whole folder small" below).
 7. Run `node scripts/media/build.mjs check`, then `node scripts/media/manifest.mjs` so the admin area's Media page knows about the new file. The credit appears on /credits by itself.
 
 To try a photo out before it goes on the site, add `--out <folder>` (for example `--out ~/Desktop/try`): the web version is written there instead. If the original is somewhere other than `scripts/media/originals/<id>.jpg`, give its path after the id: `node scripts/media/build.mjs photo rideau-canal-morning ~/Downloads/dawn.jpg`.

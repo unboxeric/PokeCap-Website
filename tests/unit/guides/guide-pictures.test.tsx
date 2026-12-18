@@ -17,6 +17,7 @@ import { GuidePhoto } from "@/components/guides/figures/guide-photo";
 import { GuideArt } from "@/components/guides/guide-art";
 import { clueExample } from "@/content/guides/valuable-pokemon-cards";
 import { guides } from "@/content/guides/registry";
+import { STATIC_PAGES } from "@/content/site-map";
 import { cardExamples } from "@/data/card-examples";
 import { pagePhotos } from "@/data/media";
 import { isCommonsCredit, sealedPhotos } from "@/data/product-examples";
@@ -28,7 +29,9 @@ import { isCommonsCredit, sealedPhotos } from "@/data/product-examples";
  *  - sealed product and graded slabs are real photos, never drawings
  *    (CLAUDE.md: a drawing is only for things no photo exists of);
  *  - the sealed photos keep their CC BY-SA credit line right under them;
- *  - no photo appears twice on the same page (the owner asked for no duplicates).
+ *  - no photo appears twice on the same page (the owner asked for no duplicates);
+ *  - the hub's infographic lists its five steps in order, each linked to a
+ *    guide, with its drawings hidden from screen readers.
  */
 
 /** Every guide page, by its slug in src/content/guides/registry.ts. */
@@ -112,8 +115,9 @@ describe.each(PAGES)("%s", (path, Page) => {
   it("shows no photo twice", () => {
     const { container } = render(<Page />);
     const files = [...container.querySelectorAll("img")].map(imageFile);
-    // The hub shows a drawn infographic instead of a photo, so it may have none.
-    if (path !== "/guides") expect(files.length).toBeGreaterThan(0);
+    // The hub shows a drawn infographic instead of a photo, so it has none.
+    if (path === "/guides") expect(files).toEqual([]);
+    else expect(files.length).toBeGreaterThan(0);
     expect(files.filter((file, index) => files.indexOf(file) !== index)).toEqual([]);
   });
 });
@@ -131,19 +135,38 @@ describe("the guides hub's infographic", () => {
       "Step 4: Sleeve, then toploader",
       "Step 5: Choose what comes next",
     ]);
-    expect(steps.map((step) => within(step).getByRole("link").getAttribute("href"))).toEqual([
-      "/guides/old-pokemon-cards",
-      "/guides/identify-a-pokemon-card",
-      "/condition-guide",
-      "/guides/store-and-ship-pokemon-cards",
-      "/guides/where-to-sell-pokemon-cards",
+    expect(
+      steps.map((step) => {
+        const link = within(step).getByRole("link");
+        return [link.textContent, link.getAttribute("href")];
+      }),
+    ).toEqual([
+      ["Found your old cards? Start here", "/guides/old-pokemon-cards"],
+      ["Find a card's set and number", "/guides/identify-a-pokemon-card"],
+      ["Card condition guide", "/condition-guide"],
+      ["Store, pack and ship cards", "/guides/store-and-ship-pokemon-cards"],
+      ["Where to sell Pokémon cards", "/guides/where-to-sell-pokemon-cards"],
     ]);
+    // Every step leads to a page that exists (the sitemap lists them all).
+    const known = new Set(STATIC_PAGES.map((page) => page.path));
+    for (const step of steps) expect(known).toContain(within(step).getByRole("link").getAttribute("href"));
   });
 
   it("keeps its drawings away from screen readers", () => {
     render(<GuidesHub />);
     const section = screen.getByRole("region", { name: "Found some cards? The whole path on one page" });
-    for (const svg of section.querySelectorAll("svg")) expect(svg.closest('[aria-hidden="true"]')).not.toBeNull();
+    const drawings = section.querySelectorAll("svg");
+    // One sketch per step at least, so this cannot pass by finding nothing.
+    expect(drawings.length).toBeGreaterThanOrEqual(5);
+    for (const svg of drawings) expect(svg.closest('[aria-hidden="true"]')).not.toBeNull();
+    // With the hidden parts taken out, each step starts with its number once, in words.
+    within(section)
+      .getAllByRole("listitem")
+      .forEach((step, index) => {
+        const heard = step.cloneNode(true) as HTMLElement;
+        for (const hidden of heard.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+        expect(heard.textContent).toMatch(new RegExp(`^Step ${index + 1}: `));
+      });
   });
 });
 

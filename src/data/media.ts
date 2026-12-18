@@ -507,7 +507,9 @@ export const photos: readonly Photo[] = [
 ];
 
 /**
- * Which photo each page shows, one photo per page and no photo on two pages.
+ * Which photo each page shows: at most one per page, and no photo on two pages.
+ * The guides hub (/guides) has no entry: it shows a drawn infographic
+ * (CollectionPathFigure) instead.
  * Keys are the page ("home", "sell", ...) and, for a guide, its slug. Pages
  * read their photo from here, so swapping one is a one-word change. photo() throws on an
  * unknown id, so a typo fails the build.
