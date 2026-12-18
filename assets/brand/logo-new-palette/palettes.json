@@ -1,0 +1,80 @@
+[
+  {
+    "key": "1-blue-ramp-dandelion",
+    "name": "Blue ramp, dandelion accents",
+    "fills": [
+      "#b6c8df",
+      "#90aad2",
+      "#edbd60",
+      "#6f8bc4",
+      "#edbd60",
+      "#546bb5",
+      "#3f49a5"
+    ],
+    "outline": "#1f2464",
+    "ring": "#1f2464",
+    "backdrop": "#fff8ef"
+  },
+  {
+    "key": "2-shell-dandelion",
+    "name": "Shell and dandelion",
+    "fills": [
+      "#b6c8df",
+      "#edbd60",
+      "#b6c8df",
+      "#edbd60",
+      "#b6c8df",
+      "#edbd60",
+      "#b6c8df"
+    ],
+    "outline": "#3f49a5",
+    "backdrop": "#fff8ef"
+  },
+  {
+    "key": "3-poke-cap",
+    "name": "Poke shell, Cap dandelion",
+    "fills": [
+      "#b6c8df",
+      "#b6c8df",
+      "#b6c8df",
+      "#b6c8df",
+      "#edbd60",
+      "#edbd60",
+      "#edbd60"
+    ],
+    "outline": "#3f49a5",
+    "backdrop": "#fff8ef"
+  },
+  {
+    "key": "4-three-colour",
+    "name": "Three-colour pop",
+    "fills": [
+      "#b6c8df",
+      "#edbd60",
+      "#ab3730",
+      "#b6c8df",
+      "#edbd60",
+      "#ab3730",
+      "#b6c8df"
+    ],
+    "outline": "#1f2464",
+    "ring": "#1f2464",
+    "backdrop": "#fff8ef"
+  },
+  {
+    "key": "5-red-cap",
+    "name": "Poke shell, Cap strawberry",
+    "fills": [
+      "#b6c8df",
+      "#b6c8df",
+      "#b6c8df",
+      "#b6c8df",
+      "#ab3730",
+      "#ab3730",
+      "#ab3730"
+    ],
+    "outline": "#1f2464",
+    "ring": "#1f2464",
+    "backdrop": "#fff8ef"
+  }
+]
