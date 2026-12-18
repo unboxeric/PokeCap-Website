@@ -33,7 +33,7 @@ const SECTIONS: readonly { kind: MediaKind; heading: string; about: string }[] =
     kind: "product",
     heading: "Product photos",
     about:
-      "Sealed product and graded slab photos from src/data/product-examples.ts. Sealed: public domain, CC0, CC BY or CC BY-SA, credited. Graded: photos supplied by PokeCap, no source link needed.",
+      "Sealed product and graded slab photos from src/data/product-examples.ts, all supplied by PokeCap, so no source link is needed. A Wikimedia Commons photo added there (public domain, CC0, CC BY or CC BY-SA) is listed with its credit.",
   },
 ];
 

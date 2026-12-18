@@ -258,25 +258,25 @@
       "width": 3840,
       "height": 2160
     },
-    "/products/booster-bundles.webp": {
-      "bytes": 26212,
-      "width": 380,
-      "height": 390
+    "/products/booster-bundle-paldean-fates.webp": {
+      "bytes": 59104,
+      "width": 800,
+      "height": 800
     },
-    "/products/booster-display-box.webp": {
-      "bytes": 33762,
-      "width": 380,
-      "height": 445
+    "/products/booster-display-box-chaos-rising.webp": {
+      "bytes": 62360,
+      "width": 800,
+      "height": 800
     },
-    "/products/booster-packs.webp": {
-      "bytes": 32124,
-      "width": 440,
-      "height": 270
+    "/products/booster-packs-surging-sparks.webp": {
+      "bytes": 68556,
+      "width": 800,
+      "height": 800
     },
-    "/products/build-and-battle-boxes.webp": {
-      "bytes": 31076,
-      "width": 406,
-      "height": 305
+    "/products/build-and-battle-mega-evolution.webp": {
+      "bytes": 55300,
+      "width": 800,
+      "height": 800
     }
   },
   "usage": {
@@ -589,6 +589,7 @@
         "/",
         "/condition-guide",
         "/contact",
+        "/credits",
         "/faq",
         "/guides/card-show-tips",
         "/guides/graded-pokemon-cards",
