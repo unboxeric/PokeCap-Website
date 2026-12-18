@@ -1,0 +1,72 @@
+[
+  {
+    "key": "a-tidied",
+    "name": "Tidied",
+    "fills": [
+      "#a6f4fb",
+      "#82d7fe",
+      "#cdab72",
+      "#25b6d3",
+      "#cdab72",
+      "#a6f4fb",
+      "#019796"
+    ],
+    "outline": "#1f5c5c"
+  },
+  {
+    "key": "b-ramp-caramel",
+    "name": "Ramp with caramel accents",
+    "fills": [
+      "#a6f4fb",
+      "#6ed5e6",
+      "#cdab72",
+      "#25b6d3",
+      "#cdab72",
+      "#09a7b4",
+      "#019796"
+    ],
+    "outline": "#1f5c5c"
+  },
+  {
+    "key": "c-poke-cap",
+    "name": "Poke cool, Cap warm",
+    "fills": [
+      "#a6f4fb",
+      "#81e0ed",
+      "#5acbdf",
+      "#25b6d3",
+      "#dcc08f",
+      "#cdab72",
+      "#b5925a"
+    ],
+    "outline": "#1f5c5c"
+  },
+  {
+    "key": "d-all-cool",
+    "name": "All cool",
+    "fills": [
+      "#a6f4fb",
+      "#81e0ed",
+      "#5acbdf",
+      "#25b6d3",
+      "#12acbe",
+      "#03a2aa",
+      "#019796"
+    ],
+    "outline": "#1f5c5c"
+  },
+  {
+    "key": "e-cocoa-outline",
+    "name": "Ramp with a cocoa outline",
+    "fills": [
+      "#a6f4fb",
+      "#6ed5e6",
+      "#cdab72",
+      "#25b6d3",
+      "#cdab72",
+      "#09a7b4",
+      "#019796"
+    ],
+    "outline": "#7a4f3d"
+  }
+]
