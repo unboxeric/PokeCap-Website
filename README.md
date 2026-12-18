@@ -40,7 +40,7 @@ This is already done. For the record, and in case it ever needs redoing:
 
 ### Tidying up (you can do these whenever you like)
 
-1. **Delete the Cloudflare Worker "pokecap-website".** It is not needed: the site runs on Vercel. Cloudflare tries to build it on every change, so `wrangler.jsonc` and the `cloudflare/` folder exist only to make that build pass. In Cloudflare → Workers & Pages → `pokecap-website` → Settings → Delete. After that, ask for `wrangler.jsonc` and `cloudflare/` to be removed from the code.
+1. **Delete the Cloudflare Workers "pokecap-website" and "pokecap-websit".** They are not needed: the site runs on Vercel, and Cloudflare only holds the domain's DNS records (keep those). Both Workers are still connected to this code, so Cloudflare tries to build them on every change and the "Workers Builds" checks fail. The files they would have deployed (`wrangler.jsonc` and the `cloudflare/` folder) have been removed. For each one: Cloudflare → Workers & Pages → the Worker → Settings → Delete.
 2. **Delete three duplicate Vercel projects:** `pokecaps`, `pokecapi` and `pokecapss`. They are copies linked to the same code, so every change is built four times. For each one: Vercel → the project → Settings → Advanced → Delete Project. Keep `pokecap`.
 3. **Move to Vercel Pro.** Vercel's free Hobby plan is for personal, non-commercial use only. A business site should be on the Pro plan. Check Vercel's current terms and price, then upgrade under Vercel → Settings → Billing.
 
