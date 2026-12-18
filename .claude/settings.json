@@ -1,0 +1,35 @@
+{
+  "extraKnownMarketplaces": {
+    "superpowers-dev": {
+      "source": { "source": "github", "repo": "obra/superpowers" }
+    },
+    "ecc": {
+      "source": { "source": "github", "repo": "affaan-m/ECC" }
+    },
+    "thedotmack": {
+      "source": { "source": "github", "repo": "thedotmack/claude-mem" }
+    }
+  },
+  "enabledPlugins": {
+    "superpowers@superpowers-dev": false,
+    "ecc@ecc": false,
+    "claude-mem@thedotmack": false,
+    "cmem-pro@thedotmack": false
+  },
+  "env": {
+    "DO_NOT_TRACK": "1",
+    "SUPERPOWERS_DISABLE_TELEMETRY": "1",
+    "ECC_HOOKS_ENABLED": "false",
+    "ECC_HOOK_PROFILE": "minimal",
+    "CLAUDE_MEM_TELEMETRY": "0",
+    "CLAUDE_MEM_AUTO_UPDATE": "false",
+    "CLAUDE_MEM_REDACT_ENABLED": "true",
+    "CLAUDE_MEM_REDACT_GENERIC_ENABLED": "true",
+    "CLAUDE_MEM_MEDIA_CAPTURE_ENABLED": "false",
+    "CLAUDE_MEM_DELIVERABLES_ENABLED": "false",
+    "CLAUDE_MEM_FILE_READ_GATE_ENABLED": "false",
+    "CLAUDE_MEM_SKIP_BASH_PATTERNS": "(\\.env|printenv|\\benv\\b|supabase (secrets|status)|stripe (login|config)|vercel env)",
+    "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1",
+    "CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS": "1"
+  }
+}

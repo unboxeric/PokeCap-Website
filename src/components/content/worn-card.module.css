@@ -1,0 +1,208 @@
+/*
+ * Wear marks drawn over a generated card, for the condition guide.
+ * Everything is sized in cqw (a percentage of the card's own width), so the
+ * marks scale with the card. The marks are illustration only: the text beside
+ * each card says the same thing in words.
+ *
+ * data-wear on the card runs from 0 (clean) to 4 (damaged). Each level keeps
+ * the marks of the level before it and adds more.
+ */
+.card {
+  position: relative;
+  container-type: inline-size;
+  border-radius: var(--radius-card);
+  --nick: rgb(122 79 61 / 0.62); /* bare card stock showing through at the edge */
+  --scratch: rgb(255 255 255 / 0.82);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+
+/* One corner or edge nick: a soft dot at the given spot. */
+.card {
+  --nick-a: radial-gradient(circle at 2.6cqw 2.8cqw, var(--nick) 0 1.5cqw, transparent 2.2cqw);
+  --nick-b: radial-gradient(circle at calc(100% - 2.4cqw) calc(100% - 2.8cqw), var(--nick) 0 1.3cqw, transparent 2cqw);
+  --nick-c: radial-gradient(circle at calc(100% - 2.6cqw) 2.6cqw, var(--nick) 0 1.7cqw, transparent 2.5cqw);
+  --nick-d: radial-gradient(circle at 2.4cqw calc(100% - 2.6cqw), var(--nick) 0 1.9cqw, transparent 2.7cqw);
+  --nick-e: radial-gradient(ellipse 4cqw 1.2cqw at 38% 0.9cqw, var(--nick) 0 60%, transparent 100%);
+  --nick-f: radial-gradient(ellipse 1.2cqw 5cqw at calc(100% - 0.9cqw) 58%, var(--nick) 0 60%, transparent 100%);
+  --nick-g: radial-gradient(ellipse 6cqw 1.3cqw at 64% calc(100% - 0.9cqw), var(--nick) 0 60%, transparent 100%);
+  --nick-h: radial-gradient(ellipse 1.3cqw 7cqw at 0.9cqw 34%, var(--nick) 0 60%, transparent 100%);
+  --nick-i: radial-gradient(ellipse 9cqw 1.5cqw at 22% calc(100% - 1cqw), var(--nick) 0 60%, transparent 100%);
+  --nick-j: radial-gradient(ellipse 1.5cqw 9cqw at calc(100% - 1cqw) 22%, var(--nick) 0 60%, transparent 100%);
+  --nick-k: radial-gradient(ellipse 8cqw 1.5cqw at 72% 1cqw, var(--nick) 0 60%, transparent 100%);
+  --nick-l: radial-gradient(ellipse 1.5cqw 8cqw at 1cqw 74%, var(--nick) 0 60%, transparent 100%);
+
+  /* One scratch: a thin diagonal line inside its own small box. */
+  --scratch-up: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.35cqw),
+    var(--scratch) calc(50% - 0.35cqw) calc(50% + 0.35cqw),
+    transparent calc(50% + 0.35cqw)
+  );
+  --scratch-down: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 0.35cqw),
+    var(--scratch) calc(50% - 0.35cqw) calc(50% + 0.35cqw),
+    transparent calc(50% + 0.35cqw)
+  );
+}
+
+/* Lightly Played: two soft corners and a couple of faint scratches. */
+.card[data-wear="1"] .edges {
+  background-image: var(--nick-a), var(--nick-b);
+}
+.card[data-wear="1"] .scratches {
+  background-image: var(--scratch-up), var(--scratch-down);
+  background-size:
+    22cqw 9cqw,
+    14cqw 8cqw;
+  background-position:
+    24% 30%,
+    70% 52%;
+  opacity: 0.75;
+}
+
+/* Moderately Played: every corner, some edge wear, clear scratches, a light crease. */
+.card[data-wear="2"] .edges {
+  background-image:
+    var(--nick-a), var(--nick-b), var(--nick-c), var(--nick-d), var(--nick-e), var(--nick-f), var(--nick-g),
+    var(--nick-h);
+}
+.card[data-wear="2"] .scratches {
+  background-image: var(--scratch-up), var(--scratch-down), var(--scratch-up), var(--scratch-down);
+  background-size:
+    30cqw 12cqw,
+    20cqw 12cqw,
+    16cqw 10cqw,
+    26cqw 7cqw;
+  background-position:
+    20% 26%,
+    74% 48%,
+    60% 20%,
+    30% 58%;
+}
+.card[data-wear="2"] .crease {
+  background-image: linear-gradient(
+    45deg,
+    transparent 0 84%,
+    rgb(18 59 59 / 0.2) 84% 84.5%,
+    rgb(255 255 255 / 0.6) 84.5% 85.1%,
+    transparent 85.1%
+  );
+}
+
+/* Heavily Played: wear all the way round, heavy scratching, a grubby surface, clear creases. */
+.card[data-wear="3"] .edges,
+.card[data-wear="4"] .edges {
+  background-image:
+    var(--nick-a), var(--nick-b), var(--nick-c), var(--nick-d), var(--nick-e), var(--nick-f), var(--nick-g),
+    var(--nick-h), var(--nick-i), var(--nick-j), var(--nick-k), var(--nick-l);
+  box-shadow: inset 0 0 1.6cqw 0.5cqw var(--nick);
+}
+.card[data-wear="3"] .scratches,
+.card[data-wear="4"] .scratches {
+  background-image:
+    var(--scratch-up), var(--scratch-down), var(--scratch-up), var(--scratch-down), var(--scratch-up),
+    var(--scratch-down), radial-gradient(ellipse at center, rgb(255 255 255 / 0.5), transparent 70%);
+  background-size:
+    34cqw 13cqw,
+    24cqw 14cqw,
+    18cqw 12cqw,
+    30cqw 8cqw,
+    26cqw 18cqw,
+    14cqw 12cqw,
+    34cqw 22cqw;
+  background-position:
+    16% 22%,
+    78% 46%,
+    62% 16%,
+    26% 60%,
+    66% 34%,
+    38% 40%,
+    58% 44%;
+}
+.card[data-wear="3"] .crease,
+.card[data-wear="4"] .crease {
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 0 80%,
+      rgb(18 59 59 / 0.34) 80% 80.6%,
+      rgb(255 255 255 / 0.75) 80.6% 81.5%,
+      transparent 81.5%
+    ),
+    linear-gradient(
+      100deg,
+      transparent 0 33%,
+      rgb(18 59 59 / 0.26) 33% 33.5%,
+      rgb(255 255 255 / 0.65) 33.5% 34.2%,
+      transparent 34.2%
+    );
+}
+.card[data-wear="3"] .grime,
+.card[data-wear="4"] .grime {
+  background-image: linear-gradient(160deg, rgb(122 79 61 / 0.1), rgb(122 79 61 / 0.22));
+}
+
+/* Damaged: a torn edge, a missing corner, a water stain and a deep crease on top of everything above. */
+.card[data-wear="4"] {
+  clip-path: polygon(
+    11% 0,
+    100% 0,
+    100% 36%,
+    91% 39.5%,
+    96% 41%,
+    89% 44%,
+    100% 47%,
+    100% 100%,
+    0 100%,
+    0 8%,
+    5% 6.5%,
+    7% 3%
+  );
+}
+.card[data-wear="4"] .stain {
+  background-image:
+    radial-gradient(ellipse 30cqw 24cqw at 30% 66%, transparent 0 86%, rgb(122 79 61 / 0.5) 92%, transparent 100%),
+    radial-gradient(ellipse 30cqw 24cqw at 30% 66%, rgb(122 79 61 / 0.34), rgb(122 79 61 / 0.2) 80%, transparent 100%);
+}
+.card[data-wear="4"] .crease {
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 0 80%,
+      rgb(18 59 59 / 0.34) 80% 80.6%,
+      rgb(255 255 255 / 0.75) 80.6% 81.5%,
+      transparent 81.5%
+    ),
+    linear-gradient(
+      100deg,
+      transparent 0 33%,
+      rgb(18 59 59 / 0.26) 33% 33.5%,
+      rgb(255 255 255 / 0.65) 33.5% 34.2%,
+      transparent 34.2%
+    ),
+    linear-gradient(
+      172deg,
+      transparent 0 54%,
+      rgb(18 59 59 / 0.45) 54% 54.8%,
+      rgb(255 255 255 / 0.8) 54.8% 56%,
+      transparent 56%
+    );
+}
+
+/* Windows high-contrast mode drops background images, so the marks would vanish unevenly: hide them all. */
+@media (forced-colors: active) {
+  .layer {
+    display: none;
+  }
+  .card[data-wear="4"] {
+    clip-path: none;
+  }
+}

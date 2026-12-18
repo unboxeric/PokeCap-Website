@@ -1,0 +1,111 @@
+/*
+ * The fanned hand of cards in the home page hero.
+ *
+ * This is the page's one orchestrated motion moment: the cards are dealt in
+ * once (the "deal-in" keyframe from globals.css), then the foil glints across
+ * them once. Nothing loops. Each card's final position is also its resting
+ * transform, and every card is absolutely placed inside a box with a fixed
+ * shape, so the animation can never push other content around.
+ *
+ * People who ask for reduced motion get the finished hand straight away:
+ * see the last block in this file.
+ */
+.fan {
+  position: relative;
+  aspect-ratio: 100 / 68;
+}
+
+/* --fan-x, --fan-y, --fan-rotate and --deal-delay are set per card in card-fan.tsx. */
+.slot {
+  position: absolute;
+  top: 11%;
+  left: 35%;
+  width: 30%;
+  transform: translate3d(var(--fan-x), var(--fan-y), 0) rotate(var(--fan-rotate));
+  animation: var(--animate-deal-in);
+  animation-delay: var(--deal-delay);
+}
+
+/*
+ * Fans the hand wider as the page scrolls away (--spread goes from 0 to 1, set
+ * by HeroDepth on a parent). Its own layer, so it never fights the dealing
+ * animation on .slot or the hover lift on .lift. Under reduced motion
+ * --spread stays 0.
+ */
+.spread {
+  transform-origin: 50% 130%;
+  transform: translateX(calc(var(--fan-offset, 0) * var(--spread, 0) * 14%))
+    rotate(calc(var(--fan-offset, 0) * var(--spread, 0) * 5deg));
+}
+
+/* Moves a card without touching the dealing animation on .slot. */
+.lift {
+  border-radius: var(--radius-card);
+  transform: translate(var(--push, 0%), var(--rise, 0%));
+  transition: transform 0.32s var(--ease-settle);
+}
+
+/*
+ * Pointing at a card lifts it, like picking one from a hand, and its
+ * neighbours shuffle aside to show more of it. (The "neighbours make room"
+ * idea comes from the BounceCards component in React Bits; this is plain CSS
+ * and none of its code is used.) Mouse only: on a touch screen a hover would
+ * stick after a tap.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .slot:hover .lift {
+    --rise: -8%;
+  }
+  .slot:hover ~ .slot .lift {
+    --push: 14%;
+  }
+  .slot:has(~ .slot:hover) .lift {
+    --push: -14%;
+  }
+}
+
+/* A card face needs an edge to stand out against its neighbours. */
+.face {
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 2px var(--color-pine),
+    3px 5px 0 2px rgb(18 59 59 / 0.28);
+}
+
+/* Foil: visible at rest, with one sweep after the card lands. Scoped to
+   data-active="false" so the pointer takes over the moment it touches a card. */
+.slot :global(.holo[data-active="false"]) {
+  --foil-opacity: 0.55;
+  animation: glint 2.2s var(--ease-settle) both;
+  animation-delay: calc(var(--deal-delay) + 0.75s);
+}
+
+@keyframes glint {
+  from {
+    --mx: 0%;
+    --my: 8%;
+  }
+  to {
+    --mx: 64%;
+    --my: 40%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No dealing in and no glint: the finished hand is there from the first frame.
+     (Shortening the animations is not enough, because their start delays would
+     still make the cards appear one after another.) */
+  .slot {
+    animation: none;
+  }
+  .lift {
+    transform: none;
+    transition: none;
+  }
+  .slot :global(.holo[data-active="false"]) {
+    --foil-opacity: 0.3;
+    --mx: 64%;
+    --my: 40%;
+    animation: none;
+  }
+}

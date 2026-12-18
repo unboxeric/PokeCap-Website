@@ -1,0 +1,19 @@
+/*
+ * The banner slides up from the bottom edge once. It moves rather than fades,
+ * so the text is readable from the first frame. With "reduce motion" switched
+ * on it simply appears.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: consent-rise 0.5s var(--ease-settle) both;
+  }
+}
+
+@keyframes consent-rise {
+  from {
+    transform: translateY(calc(100% + 2rem));
+  }
+  to {
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,1624 @@
+@import "tailwindcss";
+
+/* The vendored skill docs contain example class names; keep them out of our CSS. */
+@source not "../../.claude";
+@source not "../../docs";
+
+/*
+ * PokeCap design tokens.
+ * Every colour below is sampled from (or derived from) the PokeCap logo:
+ * a sky-to-butter gradient, puffy aqua / caramel / teal letters and
+ * thick cocoa and pine outlines. Keep new colours inside this family.
+ */
+@theme {
+  /* Page backdrop (the logo's gradient) */
+  --color-sky: #d4eefb;
+  --color-mist: #e6f7f1;
+  --color-butter: #fff3bf;
+
+  /* Letter fills */
+  --color-aqua: #a6f4fb;
+  --color-bluebell: #82d7fe;
+  --color-lagoon: #25b6d3;
+  --color-teal: #019796;
+  --color-teal-deep: #017574;
+  --color-caramel: #cdab72;
+  --color-caramel-deep: #8a6a36;
+
+  /* Outlines and ink */
+  --color-pine: #1f5c5c;
+  --color-ink: #123b3b;
+  /* Dark enough for 4.5:1 on the dimmest spot of the page backdrop (about 5:1), not only on paper. */
+  --color-ink-soft: #2f5150;
+  --color-cocoa: #7a4f3d;
+
+  /* Surfaces */
+  --color-paper: #fffdf4;
+  --color-cream: #fff8dc;
+  --color-foam: #f1fbfd;
+
+  /* Feedback */
+  --color-berry: #b3324b;
+  --color-berry-soft: #fde4e8;
+  --color-leaf: #1c7a4c;
+  --color-leaf-soft: #dcf5e6;
+
+  --font-display: var(--font-dynapuff), "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+
+  --radius-cap: 999px;
+  --radius-sticker: 1.375rem;
+  --radius-card: 4.75% / 3.5%;
+
+  --shadow-sticker: 4px 5px 0 0 var(--color-pine);
+  --shadow-sticker-sm: 2px 3px 0 0 var(--color-pine);
+  --shadow-sticker-cocoa: 4px 5px 0 0 var(--color-cocoa);
+  --shadow-float: 0 18px 40px -18px rgb(18 59 59 / 0.45);
+
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-letter-pop: letter-pop 0.7s var(--ease-pop) both;
+  --animate-deal-in: deal-in 0.9s var(--ease-settle) both;
+  --animate-bob: bob 6s ease-in-out infinite;
+  --animate-ticker: ticker 38s linear infinite;
+  --animate-foil-idle: foil-idle 7s ease-in-out infinite;
+
+  @keyframes letter-pop {
+    0% {
+      opacity: 0;
+      transform: translateY(0.6em) scale(0.6) rotate(-8deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(var(--letter-tilt, 0deg));
+    }
+  }
+  @keyframes deal-in {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 40%, 0) rotate(0deg) scale(0.8);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(var(--fan-x, 0), var(--fan-y, 0), 0) rotate(var(--fan-rotate, 0deg)) scale(1);
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes foil-idle {
+    0%,
+    100% {
+      --mx: 30%;
+      --my: 25%;
+    }
+    50% {
+      --mx: 70%;
+      --my: 65%;
+    }
+  }
+}
+
+@property --mx {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --my {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --header-height: 4.5rem;
+    --outline-width: 2.5px;
+    accent-color: var(--color-teal);
+  }
+
+  html {
+    background-color: var(--color-mist);
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /*
+   * Sunrise light, mixed from the logo's own colours (no new palette):
+   * golden and peach from butter and caramel, coral from a little berry.
+   * The "dusk" colours are the old sky and mist about a tenth darker, so the
+   * warm light coming in from the top right has something to read against.
+   */
+  :root {
+    --sun-core: color-mix(in oklab, var(--color-cream) 70%, var(--color-paper));
+    --sun-gold: color-mix(in oklab, var(--color-butter) 72%, var(--color-caramel));
+    --sun-peach: color-mix(in oklab, color-mix(in oklab, var(--color-butter) 70%, var(--color-caramel)) 85%, var(--color-berry));
+    --sun-coral: color-mix(in oklab, var(--color-berry-soft) 78%, var(--color-berry) 22%);
+    --dusk-sky: color-mix(in oklab, var(--color-sky) 92%, var(--color-pine));
+    --dusk-mist: color-mix(in oklab, var(--color-mist) 92%, var(--color-pine));
+  }
+
+  /*
+   * The sunrise backdrop stays still while the page scrolls. It is its own
+   * fixed layer, which the browser moves for free; "background-attachment:
+   * fixed" would repaint the whole page on every frame of a scroll.
+   * <body> has the `isolate` class, so this sits behind everything in it,
+   * and below the light rays (.sunlight, z -1), which draw on top of it.
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -20;
+    pointer-events: none;
+    background:
+      /* A first blush of warmth. The sun itself is .sunlight, above it. */
+      radial-gradient(110% 85% at 92% 6%, color-mix(in oklab, var(--sun-peach) 60%, transparent) 0%, transparent 100%),
+      /* The cooler, slightly dimmer rest of the morning. */
+      radial-gradient(120% 90% at 0% 100%, color-mix(in oklab, var(--dusk-sky) 70%, transparent) 0%, transparent 70%),
+      linear-gradient(180deg, var(--dusk-sky) 0%, var(--dusk-mist) 100%);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--color-ink);
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 0.09em;
+  }
+
+  /* One focus treatment everywhere: a thick pine ring with a paper gap. */
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+
+  ::selection {
+    background: var(--color-bluebell);
+    color: var(--color-ink);
+  }
+
+  /* Tabular figures wherever money or counts line up. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* iOS zooms inputs below 16px; never go smaller. */
+  input,
+  textarea,
+  select {
+    font-size: max(1rem, 16px);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  /* Layout ---------------------------------------------------------------- */
+  .shell {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+
+  .prose-measure {
+    max-width: 68ch;
+  }
+
+  /* Type ------------------------------------------------------------------ */
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.75rem, 7.2vw + 0.5rem, 6.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+  }
+  .display-lg {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.1rem, 4vw + 0.75rem, 3.75rem);
+    line-height: 1;
+  }
+  .display-md {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 2vw + 0.9rem, 2.4rem);
+    line-height: 1.08;
+  }
+  .display-sm {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.2rem, 0.6vw + 1.05rem, 1.45rem);
+    line-height: 1.15;
+  }
+
+  /*
+   * Glass gloss on display headings. The text is painted with two background
+   * layers clipped to the letters:
+   *   1. a light band that sweeps across once when the heading scrolls into
+   *      view (AmbientLight plays it with the Web Animations API); at rest it sits off to the
+   *      right, so without JavaScript the heading simply has no sweep;
+   *   2. the gloss: the top of each line a little lighter than the text
+   *      colour, a thin bright edge, then the full colour. It repeats every
+   *      line (1lh), so wrapped headings shine on every line.
+   * Everything is mixed from currentColor, so a heading set in paper on a
+   * dark band still works. The lightest part (the top band) keeps at least
+   * 4.5:1 against the backdrop for ink headings.
+   * Child elements keep a solid fill: a child that is animated on its own
+   * layer (TextEffect words) would otherwise lose its clipped background and
+   * vanish.
+   */
+  :is(.display-xl, .display-lg, .display-md, .display-sm):not(.puff) {
+    background-image:
+      linear-gradient(
+        100deg,
+        transparent 0 42%,
+        color-mix(in oklab, currentColor 82%, var(--color-aqua)) 50%,
+        transparent 58% 100%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, currentColor 80%, var(--color-lagoon)) 0 40%,
+        color-mix(in oklab, currentColor 84%, var(--color-aqua)) 44%,
+        currentColor 52% 100%
+      );
+    background-size:
+      300% 100%,
+      100% 1lh;
+    background-position:
+      0% 0,
+      0 0;
+    background-repeat: no-repeat, repeat-y;
+    background-origin: content-box;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  :is(.display-xl, .display-lg, .display-md, .display-sm):not(.puff) * {
+    -webkit-text-fill-color: currentColor;
+  }
+  .lede {
+    font-size: clamp(1.1rem, 0.5vw + 1rem, 1.3rem);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    max-width: 58ch;
+  }
+
+  /* Puffy lettering: outlined, glossy, like the logo. Apply to a heading and
+     wrap each letter in <span class="puff-letter" style="--puff-fill: ..."> */
+  .puff {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.045em;
+  }
+  .puff-letter {
+    display: inline-block;
+    color: var(--puff-fill, var(--color-aqua));
+    -webkit-text-stroke: 0.11em var(--puff-stroke, var(--color-cocoa));
+    paint-order: stroke fill;
+    text-shadow: 0.03em 0.05em 0 var(--puff-stroke, var(--color-cocoa));
+    transform: rotate(var(--letter-tilt, 0deg));
+    position: relative;
+  }
+  /*
+   * Glass gloss on each puffy letter: a copy of the letter (PuffText puts it
+   * in data-letter) laid exactly over the fill, painted with a soft white
+   * reflection across its top half, a thin bright rim, and a light band that
+   * sweeps across once when the heading scrolls into view. The outline is
+   * untouched, so the letters keep their crisp cocoa and pine edges.
+   * The copy sits inside an aria-hidden span, so screen readers never hear it.
+   */
+  .puff-letter[data-letter]::after {
+    content: attr(data-letter);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: transparent;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+    background-image:
+      linear-gradient(
+        105deg,
+        transparent 0 40%,
+        color-mix(in oklab, var(--color-paper) 85%, transparent) 50%,
+        transparent 60% 100%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--color-paper) 30%, transparent) 0%,
+        color-mix(in oklab, var(--color-paper) 70%, transparent) 30%,
+        color-mix(in oklab, var(--color-paper) 18%, transparent) 46%,
+        transparent 54% 100%
+      );
+    background-size:
+      320% 100%,
+      100% 100%;
+    background-position:
+      0% 0,
+      0 0;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  /* Sticker surface: paper fill, thick outline, hard offset shadow. --------- */
+  .sticker {
+    background: var(--color-paper);
+    border: var(--outline-width) solid var(--color-pine);
+    border-radius: var(--radius-sticker);
+    box-shadow: var(--shadow-sticker);
+  }
+  .sticker-cocoa {
+    border-color: var(--color-cocoa);
+    box-shadow: var(--shadow-sticker-cocoa);
+  }
+  .sticker-flat {
+    box-shadow: none;
+  }
+
+  /*
+   * Liquid Glass accent: a see-through, softly blurred surface with a bright
+   * rim. Use it sparingly (the header bar, schedule cards, the hero badge) and
+   * pair it with .sticker, which keeps the outline and the offset shadow.
+   * Text on glass is always text-ink, so it stays readable over anything that
+   * scrolls underneath. The rim recipe and the refraction filter are adapted
+   * from Kokonut UI (MIT); see THIRD_PARTY_NOTICES.md.
+   *
+   * The glass is drawn by ::before (and ::after for the refraction), so the
+   * element itself must not set opacity, filter, a mask or a clip-path: any
+   * of those cuts the layers off from the page behind them.
+   */
+  .glass {
+    --glass-tint: rgb(255 255 255 / 0.6);
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    /* Without backdrop-filter (old browsers) the tint alone must carry the text. */
+    background-color: rgb(255 255 255 / 0.92);
+    background-image: linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.5),
+      rgb(255 255 255 / 0.08) 42%,
+      rgb(255 255 255 / 0.28)
+    );
+    box-shadow:
+      inset 2px 2px 1px -1px rgb(255 255 255 / 0.95),
+      inset -2px -2px 1px -1px rgb(255 255 255 / 0.6),
+      inset 0 0 12px 3px rgb(255 255 255 / 0.3),
+      inset 0 -12px 16px -12px rgb(1 151 150 / 0.2);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass::before {
+      background-color: var(--glass-tint);
+      -webkit-backdrop-filter: blur(10px) saturate(1.6);
+      backdrop-filter: blur(10px) saturate(1.6);
+    }
+  }
+  /* A clearer pane, for small decorative pieces that sit over the page backdrop only. */
+  .glass-clear {
+    --glass-tint: rgb(255 255 255 / 0.4);
+  }
+  /*
+   * .glass-refract used to bend what is behind the glass with an SVG filter.
+   * Browsers draw that filter on the processor, and with a moving page behind
+   * it the filter ran on every frame, so it was removed for speed. The class
+   * is kept so existing markup stays valid; it adds a slightly stronger rim.
+   */
+  .glass-refract::before {
+    box-shadow:
+      inset 2px 2px 1px -1px rgb(255 255 255 / 1),
+      inset -2px -2px 1px -1px rgb(255 255 255 / 0.75),
+      inset 0 0 14px 4px rgb(255 255 255 / 0.36),
+      inset 0 -12px 16px -12px rgb(1 151 150 / 0.24);
+  }
+
+  /* Cap button: the pill-shaped "cap" with a gloss streak. ------------------ */
+  .cap {
+    --cap-fill: var(--color-aqua);
+    --cap-ink: var(--color-ink);
+    --cap-edge: var(--color-pine);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0.6rem 1.4rem;
+    border: var(--outline-width) solid var(--cap-edge);
+    border-radius: var(--radius-cap);
+    background: var(--cap-fill);
+    color: var(--cap-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 4px 0 0 var(--cap-edge);
+    transition:
+      transform 0.14s var(--ease-settle),
+      box-shadow 0.14s var(--ease-settle),
+      filter 0.14s linear;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .cap::before {
+    /* gloss streak, as on the logo letters */
+    content: "";
+    position: absolute;
+    top: 0.32rem;
+    left: 0.85rem;
+    width: 1.15rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.75);
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
+  .cap:hover {
+    filter: brightness(1.04) saturate(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 0 var(--cap-edge);
+  }
+  .cap:active,
+  .cap[data-pressed="true"] {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 0 var(--cap-edge);
+  }
+  .cap:disabled,
+  .cap[aria-disabled="true"] {
+    cursor: not-allowed;
+    filter: grayscale(0.55) opacity(0.7);
+    transform: none;
+    box-shadow: 0 4px 0 0 var(--cap-edge);
+  }
+  .cap-lagoon {
+    --cap-fill: var(--color-lagoon);
+  }
+  .cap-teal {
+    --cap-fill: var(--color-teal-deep);
+    --cap-ink: #ffffff;
+  }
+  .cap-caramel {
+    --cap-fill: var(--color-caramel);
+    --cap-edge: var(--color-cocoa);
+  }
+  .cap-paper {
+    --cap-fill: var(--color-paper);
+  }
+  .cap-berry {
+    --cap-fill: var(--color-berry);
+    --cap-ink: #ffffff;
+    --cap-edge: #5e1424;
+  }
+  .cap-sm {
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    font-size: 0.94rem;
+  }
+  .cap-lg {
+    min-height: 3.5rem;
+    padding: 0.85rem 1.9rem;
+    font-size: 1.15rem;
+  }
+  .cap-icon {
+    width: 2.875rem;
+    padding: 0;
+  }
+  .cap-icon::before {
+    left: 0.6rem;
+    width: 0.8rem;
+  }
+
+  /* Quiet text link with a marker-style underline. ------------------------- */
+  .link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-lagoon);
+    text-decoration-thickness: 0.14em;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.15s linear;
+  }
+  .link:hover {
+    text-decoration-color: var(--color-ink);
+  }
+
+  /* Chips: condition grades, rarity, stock. -------------------------------- */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.14rem 0.6rem;
+    border: 2px solid var(--color-pine);
+    border-radius: var(--radius-cap);
+    background: var(--color-paper);
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .chip-aqua {
+    background: var(--color-aqua);
+  }
+  .chip-butter {
+    background: var(--color-butter);
+  }
+  .chip-caramel {
+    background: var(--color-caramel);
+    border-color: var(--color-cocoa);
+  }
+  .chip-leaf {
+    background: var(--color-leaf-soft);
+    border-color: var(--color-leaf);
+    color: #0f4f30;
+  }
+  .chip-berry {
+    background: var(--color-berry-soft);
+    border-color: var(--color-berry);
+    color: #7c1c30;
+  }
+
+  /* Form controls ---------------------------------------------------------- */
+  .field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .field-hint {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+    color: var(--color-ink-soft);
+  }
+  .field-error {
+    margin-top: 0.3rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--color-berry);
+  }
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.6rem 0.95rem;
+    border: var(--outline-width) solid var(--color-pine);
+    border-radius: 0.95rem;
+    background: var(--color-paper);
+    box-shadow: inset 0 2px 0 0 rgb(18 59 59 / 0.07);
+    transition:
+      border-color 0.12s linear,
+      box-shadow 0.12s linear;
+  }
+  .input::placeholder {
+    color: #5c7b7a;
+    opacity: 1;
+  }
+  .input:hover {
+    border-color: var(--color-ink);
+  }
+  .input:focus-visible {
+    /* Ink, not lagoon: lagoon is only about 2.4:1 on paper. */
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+    border-radius: 0.95rem;
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-berry);
+    background: #fff7f8;
+  }
+  textarea.input {
+    min-height: 8rem;
+    resize: vertical;
+  }
+  select.input {
+    appearance: none;
+    padding-right: 2.6rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23123b3b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+  }
+
+  /* Booster-pack crimp: the zig-zag edge of a sealed pack. ------------------ */
+  .crimp-top {
+    --crimp: 14px;
+    --crimp-teeth: conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 0 / calc(var(--crimp) * 2)
+      var(--crimp) repeat-x;
+    --crimp-body: linear-gradient(#000 0 0) 0 calc(var(--crimp) - 0.5px) / 100% calc(100% - var(--crimp) + 0.5px)
+      no-repeat;
+    -webkit-mask: var(--crimp-teeth), var(--crimp-body);
+    mask: var(--crimp-teeth), var(--crimp-body);
+    padding-top: var(--crimp);
+  }
+
+  /* Trading card ----------------------------------------------------------- */
+  .tcg-card {
+    position: relative;
+    aspect-ratio: 63 / 88;
+    border-radius: var(--radius-card);
+    isolation: isolate;
+  }
+
+  /*
+   * Holographic foil. Pointer position arrives as --mx / --my (0-100%).
+   *
+   * Three states, cheapest first, because a page can hold twenty of these:
+   * - At rest: a plain card. No layer of its own, no blending, no filter,
+   *   and both foil spans are display: none.
+   * - Idle and in view (data-idle + data-inview, set by HoloCard's shared
+   *   IntersectionObserver): a soft rainbow sheen glides across now and then.
+   *   It is a plain see-through gradient moved with transform, so the
+   *   compositor animates it without repainting anything.
+   * - Pointed at or keyboard-focused (data-active, or a focused child): the
+   *   full blended foil and glare, and the tilt. Only one card at a time.
+   */
+  .holo {
+    --mx: 50%;
+    --my: 50%;
+    --rx: 0deg;
+    --ry: 0deg;
+    --foil-opacity: 0;
+    position: relative;
+    /* The blended foil mixes with this card only, never with the page behind it. */
+    isolation: isolate;
+    /* Settles back to flat after a tilt; transform: none at rest means no 3D layer per card. */
+    transform: none;
+    transition: transform 0.45s var(--ease-settle);
+  }
+  .holo[data-active="true"] {
+    --foil-opacity: 1;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.08s linear;
+    /* Its own layer only while it is being tilted: a layer per card all the time costs memory. */
+    will-change: transform;
+  }
+  .holo-foil,
+  .holo-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    display: none;
+  }
+
+  /* The full foil: only on the card being pointed at or focused. */
+  .holo:is([data-active="true"], :has(:focus-visible)) > .holo-foil,
+  .holo:is([data-active="true"], :has(:focus-visible)) > .holo-glare {
+    display: block;
+    opacity: 1;
+    transition: opacity 0.35s linear;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  /* The colours are pre-darkened a touch, which used to be a filter. */
+  .holo:is([data-active="true"], :has(:focus-visible)) > .holo-foil {
+    background-image:
+      repeating-linear-gradient(
+        115deg,
+        rgb(235 105 158 / 0.55) 0%,
+        rgb(235 210 104 / 0.55) 9%,
+        rgb(100 235 196 / 0.55) 18%,
+        rgb(104 172 235 / 0.55) 27%,
+        rgb(184 122 240 / 0.55) 36%,
+        rgb(235 105 158 / 0.55) 45%
+      ),
+      repeating-linear-gradient(-28deg, rgb(255 255 255 / 0) 0 7px, rgb(255 255 255 / 0.22) 7px 9px);
+    background-size:
+      220% 220%,
+      100% 100%;
+    background-position:
+      var(--mx) var(--my),
+      0 0;
+    mix-blend-mode: color-dodge;
+  }
+  .holo:is([data-active="true"], :has(:focus-visible)) > .holo-glare {
+    background: radial-gradient(
+      farthest-corner circle at var(--mx) var(--my),
+      rgb(255 255 255 / 0.75) 0%,
+      rgb(255 255 255 / 0.25) 22%,
+      rgb(0 0 0 / 0.18) 90%
+    );
+    mix-blend-mode: overlay;
+  }
+
+  /* The idle sheen: a light-catching band, no blending, moved by the compositor. */
+  .holo[data-idle="true"][data-inview="true"]:not([data-active="true"], :has(:focus-visible)) > .holo-glare {
+    display: block;
+    overflow: hidden;
+  }
+  .holo[data-idle="true"][data-inview="true"]:not([data-active="true"], :has(:focus-visible)) > .holo-glare::before {
+    content: "";
+    position: absolute;
+    inset: -40% -100%;
+    background: linear-gradient(
+      105deg,
+      rgb(255 255 255 / 0) 38%,
+      rgb(255 150 196 / 0.2) 42%,
+      rgb(255 236 160 / 0.36) 45%,
+      rgb(255 255 255 / 0.6) 47.5%,
+      rgb(160 245 222 / 0.36) 50%,
+      rgb(160 200 255 / 0.22) 53%,
+      rgb(205 165 255 / 0.12) 56%,
+      rgb(255 255 255 / 0) 60%
+    );
+    /* Where the band rests when it does not move (reduced motion). */
+    transform: translateX(-6%);
+    animation: holo-sheen 7s var(--ease-settle) infinite;
+  }
+  @keyframes holo-sheen {
+    0% {
+      transform: translateX(-34%);
+    }
+    45%,
+    100% {
+      transform: translateX(34%);
+    }
+  }
+
+  /* Binder-pocket shine on product tiles */
+  .sleeve {
+    position: relative;
+  }
+  .sleeve::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      125deg,
+      rgb(255 255 255 / 0.5) 0%,
+      rgb(255 255 255 / 0) 22%,
+      rgb(255 255 255 / 0) 70%,
+      rgb(255 255 255 / 0.28) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    transition: top 0.15s var(--ease-settle);
+  }
+  .skip-link:focus-visible {
+    top: 1rem;
+  }
+  /* ------------------------------------------------------------------------
+   * Crafted details (header, footer, reading pages, 404). Everything here
+   * moves with transform or opacity only, runs once or on hover/focus, and is
+   * stilled by the reduced-motion rule at the end of this file.
+   * --------------------------------------------------------------------- */
+
+  /* Site header: floats a little higher, with a deeper shadow, once the page scrolls.
+     HeaderScrollWatch sets data-scrolled. The bar keeps its size (no scale), so nothing
+     shifts and every control in it stays 44px tall. */
+  .site-header-bar {
+    transition:
+      transform 0.45s var(--ease-settle),
+      box-shadow 0.45s var(--ease-settle);
+  }
+  .site-header[data-scrolled="true"] .site-header-bar {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-sticker), var(--shadow-float);
+  }
+  .site-header-logo {
+    transition: transform 0.35s var(--ease-pop);
+  }
+  .site-header-logo:hover,
+  .site-header-logo:focus-visible {
+    transform: rotate(-3deg) scale(1.05);
+  }
+  .nav-link {
+    display: inline-block;
+    transition:
+      background-color 0.2s ease,
+      transform 0.3s var(--ease-pop);
+  }
+  .nav-link:hover {
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+
+  /* Card backs: a teal back with a bottle cap in the middle and a fine dot weave. */
+  .card-back-face {
+    background:
+      radial-gradient(
+        circle at 50% 50%,
+        var(--color-caramel) 0 17%,
+        var(--color-pine) 17.5% 21%,
+        var(--color-butter) 21.5% 25%,
+        var(--color-pine) 25.5% 28%,
+        transparent 28.5%
+      ),
+      radial-gradient(circle, color-mix(in oklab, var(--color-aqua) 40%, transparent) 0 1.4px, transparent 1.9px) 0 0 /
+        8px 8px,
+      linear-gradient(160deg, var(--color-teal), var(--color-teal-deep));
+  }
+
+  /*
+   * The footer's booster-pack crimp. It looks like .crimp-top, but the teeth
+   * are painted in ink on a thin strip just above the footer instead of
+   * cutting the whole footer out with a mask. A mask on something that tall
+   * makes the browser draw the entire footer into a separate picture and
+   * stamp it out again on every scrolled frame; a painted strip costs nothing.
+   * The footer's margin keeps the teeth in the same place the padding did.
+   */
+  .footer-crimp {
+    --crimp: 14px;
+    margin-top: var(--crimp);
+  }
+  .footer-crimp::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    /* One pixel of overlap with the footer, so no hairline seam shows at any zoom. */
+    bottom: calc(100% - 1px);
+    height: calc(var(--crimp) + 1px);
+    pointer-events: none;
+    background:
+      conic-gradient(from -45deg at 50% 100%, var(--color-ink) 90deg, transparent 0) 0 0 / calc(var(--crimp) * 2)
+        var(--crimp) repeat-x,
+      linear-gradient(var(--color-ink) 0 0) 0 100% / 100% 1.5px no-repeat;
+  }
+
+  /* Footer: a faint pattern of little caps, like the inside of a binder cover. */
+  .card-back-pattern {
+    background-image:
+      radial-gradient(circle, color-mix(in oklab, var(--color-aqua) 6%, transparent) 0 5px, transparent 5.5px),
+      radial-gradient(circle, color-mix(in oklab, var(--color-caramel) 6%, transparent) 0 3px, transparent 3.5px);
+    background-size: 44px 44px;
+    background-position:
+      0 0,
+      22px 22px;
+  }
+  /* The global ink focus ring would vanish on the ink footer. */
+  .card-back-pattern :focus-visible {
+    outline-color: var(--color-aqua);
+  }
+  .footer-link {
+    transition: transform 0.3s var(--ease-pop);
+  }
+  .footer-link:hover,
+  .footer-link:focus-visible {
+    transform: translateX(4px);
+  }
+  .back-to-top {
+    box-shadow: 0 4px 0 0 var(--color-teal);
+    transition:
+      transform 0.3s var(--ease-pop),
+      box-shadow 0.3s var(--ease-pop);
+  }
+  .back-to-top:hover,
+  .back-to-top:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 0 0 var(--color-teal);
+  }
+  .back-to-top-arrow {
+    transition: transform 0.3s var(--ease-pop);
+  }
+  .back-to-top:hover .back-to-top-arrow {
+    transform: translateY(-2px);
+  }
+
+  /* Bottle cap badges: stuck on at a tilt, with a springy twist on hover. */
+  .cap-badge {
+    transform: rotate(var(--cap-tilt, -8deg));
+    transition: transform 0.45s var(--ease-pop);
+  }
+  .cap-badge:hover,
+  .group:hover .cap-badge,
+  .page-title:hover .cap-badge {
+    transform: rotate(calc(var(--cap-tilt, -8deg) + 16deg)) scale(1.07);
+  }
+  /* The title sticker pops on once as the page opens. */
+  .page-title-badge {
+    animation: cap-stick 0.7s var(--ease-pop) 0.25s both;
+  }
+
+  /* "Keep reading" tiles lift off the page like a sticker being peeled. */
+  .related-tile {
+    transition:
+      background-color 0.2s ease,
+      transform 0.35s var(--ease-pop),
+      box-shadow 0.35s var(--ease-pop);
+  }
+  .related-tile:hover,
+  .related-tile:focus-within {
+    transform: translate(-2px, -3px) rotate(-0.6deg);
+    box-shadow: var(--shadow-sticker);
+  }
+  .related-tile-arrow {
+    transition: transform 0.35s var(--ease-pop);
+  }
+  .related-tile:hover .related-tile-arrow,
+  .related-tile:focus-within .related-tile-arrow {
+    transform: translateX(4px);
+  }
+
+  /* Condition guide: each grade's card leans out of the row on hover or focus. */
+  .grade-tile-card {
+    transform-origin: 50% 90%;
+    transition: transform 0.4s var(--ease-pop);
+  }
+  .grade-tile:hover .grade-tile-card,
+  .grade-tile:focus-within .grade-tile-card {
+    transform: translateY(-6px) rotate(-3deg) scale(1.04);
+  }
+  .grade-tile:nth-child(even):hover .grade-tile-card,
+  .grade-tile:nth-child(even):focus-within .grade-tile-card {
+    transform: translateY(-6px) rotate(3deg) scale(1.04);
+  }
+
+  /* 404: the middle card arrives face down and turns over once. */
+  .lost-card-stage {
+    perspective: 700px;
+  }
+  .lost-card {
+    transform-style: preserve-3d;
+    animation: lost-card-turn 1.1s var(--ease-settle) 0.35s both;
+  }
+  .lost-card-face,
+  .lost-card-back {
+    backface-visibility: hidden;
+  }
+  .lost-card-back {
+    transform: rotateY(180deg);
+  }
+  .lost-peek {
+    transition: translate 0.45s var(--ease-pop);
+  }
+  .lost-binder:hover .lost-peek {
+    translate: 8px -12px;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Liquid Glass variants. Each one goes WITH .glass (the Glass component adds
+   * it for you), never on its own:
+   *
+   *   <Glass variant="panel">  .glass-panel  a surface for text: page headers, boxes, form frames
+   *   <Glass variant="tile">   .glass-tile   a panel that lifts under the pointer or keyboard focus
+   *   <Glass variant="chip">   .glass-chip   a small pill label (with .chip)
+   *   .cap-glass                             a see-through cap button (with .cap; see below)
+   *   .glass-strong                          a more frosted pane, over dark or busy backdrops
+   *   .glass-stage                           NOT glass: soft colour drawn behind a group of glass,
+   *                                          so the panes have something to show
+   *
+   * Speed rules: the blur never goes above the base 10px, nothing behind a
+   * pane animates, there is no glass on full-screen layers, and glass never
+   * sits inside glass (the inner pane would blur an already blurred copy).
+   * Contrast: text on every pane is text-ink (or ink-soft for quiet lines);
+   * the tints below keep ink at least 4.5:1 over the darkest colour a stage
+   * or the footer puts behind them.
+   * --------------------------------------------------------------------- */
+
+  /* The specular highlight: light catching the top-left curve of the pane and
+     a thin bright line along its top edge. Painted under the content. */
+  .glass-panel::after,
+  .glass-tile::after,
+  .glass-chip::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 6%, rgb(255 255 255 / 0.95) 22%, rgb(255 255 255 / 0.7) 58%, transparent 90%)
+        top / 100% 2px no-repeat,
+      radial-gradient(70% 90% at 0% 0%, rgb(255 255 255 / 0.55), transparent 62%) 0 0 / 100% 100% no-repeat;
+  }
+  .glass-panel {
+    --glass-tint: rgb(255 255 255 / 0.58);
+  }
+
+  /* Tiles: the pane lifts like a sticker being peeled, and the highlight
+     glides across. Transform and background-position only. */
+  .glass-tile {
+    --glass-tint: rgb(255 255 255 / 0.56);
+    transition:
+      transform 0.35s var(--ease-pop),
+      box-shadow 0.35s var(--ease-pop);
+  }
+  .glass-tile::after {
+    background:
+      linear-gradient(90deg, transparent 6%, rgb(255 255 255 / 0.95) 22%, rgb(255 255 255 / 0.7) 58%, transparent 90%)
+        top / 100% 2px no-repeat,
+      linear-gradient(
+          115deg,
+          transparent 35%,
+          rgb(255 255 255 / 0.5) 45%,
+          rgb(255 255 255 / 0.15) 52%,
+          transparent 60%
+        )
+        0 0 / 250% 100% no-repeat,
+      radial-gradient(70% 90% at 0% 0%, rgb(255 255 255 / 0.5), transparent 62%) 0 0 / 100% 100% no-repeat;
+    background-position:
+      top,
+      100% 0,
+      0 0;
+    transition: background-position 0.8s var(--ease-settle);
+  }
+  @media (hover: hover) {
+    .glass-tile:hover {
+      transform: translate(-2px, -4px) rotate(-0.5deg);
+      box-shadow:
+        6px 8px 0 0 var(--color-pine),
+        var(--shadow-float);
+    }
+    .glass-tile:hover::after {
+      background-position:
+        top,
+        0 0,
+        0 0;
+    }
+  }
+  .glass-tile:focus-within {
+    transform: translate(-2px, -4px);
+    box-shadow:
+      6px 8px 0 0 var(--color-pine),
+      0 0 0 6px color-mix(in oklab, var(--color-bluebell) 55%, transparent);
+  }
+  .glass-tile:focus-within::after {
+    background-position:
+      top,
+      0 0,
+      0 0;
+  }
+  /* A badge or icon inside a glass tile gives a springy twist as the tile lifts. */
+  .glass-tile-badge {
+    transition: transform 0.3s var(--ease-pop);
+  }
+  @media (hover: hover) {
+    .glass-tile:hover .glass-tile-badge {
+      transform: rotate(-10deg) scale(1.08);
+    }
+  }
+  .glass-tile:focus-within .glass-tile-badge {
+    transform: rotate(-10deg) scale(1.08);
+  }
+  /* Flat tiles (with .sticker-flat) keep no shadow at rest but still lift. */
+  .glass-tile.sticker-cocoa:hover,
+  .glass-tile.sticker-cocoa:focus-within {
+    box-shadow:
+      6px 8px 0 0 var(--color-cocoa),
+      var(--shadow-float);
+  }
+
+  /* Small pill labels. A lighter blur: there is little behind a chip to smooth. */
+  .glass-chip {
+    --glass-tint: rgb(255 255 255 / 0.55);
+  }
+  .glass-chip::before {
+    -webkit-backdrop-filter: blur(6px) saturate(1.6);
+    backdrop-filter: blur(6px) saturate(1.6);
+  }
+
+  /* A more frosted pane: the mobile menu sheet and the footer panels, where
+     what is behind is dark (the dimmed page, the ink footer). */
+  .glass-strong {
+    --glass-tint: rgb(255 255 255 / 0.8);
+  }
+
+  /*
+   * A see-through cap button, for a button that sits over colour but not on
+   * other glass. .cap draws its gloss streak with ::before, so this pane is
+   * the element's own background. It must not take the hover brightness
+   * filter of .cap (a filter stops the glass seeing the page).
+   */
+  .cap-glass {
+    --cap-fill: rgb(255 255 255 / 0.9);
+    box-shadow:
+      0 4px 0 0 var(--cap-edge),
+      inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.95),
+      inset 0 -8px 12px -8px rgb(1 151 150 / 0.22);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .cap-glass {
+      --cap-fill: rgb(255 255 255 / 0.55);
+      -webkit-backdrop-filter: blur(8px) saturate(1.6);
+      backdrop-filter: blur(8px) saturate(1.6);
+    }
+  }
+  .cap-glass:hover {
+    filter: none;
+    box-shadow:
+      0 5px 0 0 var(--cap-edge),
+      inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 1),
+      inset 0 -8px 12px -8px rgb(1 151 150 / 0.3);
+  }
+  .cap-glass:active,
+  .cap-glass[data-pressed="true"] {
+    box-shadow:
+      0 1px 0 0 var(--cap-edge),
+      inset 1.5px 1.5px 1px -0.5px rgb(255 255 255 / 0.95);
+  }
+
+  /* Keyboard focus on glass: the ink ring, with a soft bluebell glow around it
+     so it reads on a see-through surface. */
+  .glass :focus-visible,
+  .cap-glass:focus-visible {
+    box-shadow:
+      0 0 0 9px color-mix(in oklab, var(--color-bluebell) 50%, transparent),
+      0 0 22px 8px color-mix(in oklab, var(--color-aqua) 55%, transparent);
+  }
+  .glass .cap:focus-visible {
+    box-shadow:
+      0 4px 0 0 var(--cap-edge),
+      0 0 0 9px color-mix(in oklab, var(--color-bluebell) 50%, transparent),
+      0 0 22px 8px color-mix(in oklab, var(--color-aqua) 55%, transparent);
+  }
+  /* The footer sets an aqua ring for its ink background; on its glass panels, ink reads better. */
+  .card-back-pattern .glass :focus-visible {
+    outline-color: var(--color-ink);
+  }
+
+  /*
+   * Soft colour behind a group of glass. Three blurred-looking blobs drawn as
+   * radial gradients (no filter, nothing animated), bleeding a little above
+   * and below the group but never sideways, so narrow screens get no
+   * sideways scrolling. Pick a mood with -warm or -cool.
+   */
+  .glass-stage {
+    --stage-a: var(--color-aqua);
+    --stage-b: var(--color-butter);
+    --stage-c: var(--color-bluebell);
+    position: relative;
+    isolation: isolate;
+  }
+  .glass-stage::before {
+    content: "";
+    position: absolute;
+    inset: -2.5rem 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--stage-a) 85%, transparent), transparent) -6% 8% /
+        min(26rem, 70%) min(20rem, 60%) no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--stage-b) 95%, transparent), transparent) 96% 28% /
+        min(30rem, 75%) min(22rem, 65%) no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--stage-c) 70%, transparent), transparent) 40% 100% /
+        min(28rem, 70%) min(18rem, 55%) no-repeat;
+  }
+  .glass-stage-warm {
+    --stage-a: var(--color-butter);
+    --stage-b: var(--color-caramel);
+    --stage-c: var(--color-aqua);
+  }
+  .glass-stage-cool {
+    --stage-a: var(--color-bluebell);
+    --stage-b: var(--color-aqua);
+    --stage-c: var(--color-lagoon);
+  }
+
+  /* Glass page details ---------------------------------------------------- */
+
+  /* "On this page": a little cap dot before each jump link fills in under the pointer. */
+  .toc-link::before {
+    content: "";
+    flex: none;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.6rem;
+    border: 2px solid var(--color-pine);
+    border-radius: 999px;
+    background: var(--color-paper);
+    transition:
+      transform 0.3s var(--ease-pop),
+      background-color 0.2s linear;
+  }
+  .toc-link:hover::before,
+  .toc-link:focus-visible::before {
+    background: var(--color-lagoon);
+    transform: scale(1.3);
+  }
+
+  /* FAQ: the open question's row is a touch brighter, like light pooling in the pane. */
+  .faq-row[data-state="open"] {
+    background: linear-gradient(to right, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.3));
+  }
+
+  /*
+   * The footer's glass panels. Everything behind them is still (the ink, the
+   * faint caps and the glows below, which are already soft), so a live
+   * backdrop blur would only redraw the same picture on every scrolled frame,
+   * and over two large panels that was most of the footer's cost. The tint
+   * over that still background gives nearly the same pane; the rim and
+   * highlight stay. The colour the live filter used to add comes from the
+   * glow below instead.
+   */
+  .footer-panel.glass::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* The footer's ink band glows with soft colour behind its glass panels.
+     It covers only the part with the panels, clear of the white legal lines.
+     The glow is richer than it looks around the panels would need: the glass
+     used to saturate what was behind it, and without that the panels turned
+     grey. A still filter on a still element is drawn once, not every frame. */
+  .footer-glow {
+    filter: saturate(1.6);
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--color-lagoon) 90%, transparent), transparent) 0% 100% /
+        min(40rem, 90%) 26rem no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--color-caramel) 80%, transparent), transparent) 100% 0% /
+        min(36rem, 80%) 22rem no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--color-aqua) 70%, transparent), transparent) 42% 10% /
+        min(30rem, 70%) 16rem no-repeat;
+  }
+
+  /* Under reduced motion the panes stay put; the glow still marks keyboard focus. */
+  @media (prefers-reduced-motion: reduce) {
+    .glass-tile:hover,
+    .glass-tile:focus-within,
+    .glass-tile:hover .glass-tile-badge,
+    .glass-tile:focus-within .glass-tile-badge {
+      transform: none;
+    }
+  }
+}
+
+@layer utilities {
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Scrolling is the browser's own (see src/components/providers/smooth-scroll.tsx). */
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-top: 6rem;
+}
+
+/* Respect the reader's motion setting everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .holo {
+    transform: none !important;
+  }
+  /* The sheen stays put, a still highlight. */
+  .holo-glare::before {
+    animation: none !important;
+  }
+}
+
+/* Readers who ask for less transparency or more contrast get a solid surface. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass::before {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .glass-panel::after,
+  .glass-tile::after,
+  .glass-chip::after {
+    display: none;
+  }
+  .cap-glass {
+    --cap-fill: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .faq-row[data-state="open"] {
+    background: var(--color-foam);
+  }
+}
+
+/* Windows high-contrast: keep outlines meaningful. */
+@media (forced-colors: active) {
+  .cap,
+  .sticker,
+  .chip,
+  .input {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+  .holo-foil,
+  .holo-glare,
+  .glass::before {
+    display: none;
+  }
+  .glass-panel::after,
+  .glass-tile::after,
+  .glass-chip::after,
+  .glass-stage::before,
+  .footer-glow,
+  .footer-crimp::before {
+    display: none;
+  }
+  .cap-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Keyframes for the crafted details above. */
+@keyframes cap-stick {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-40deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lost-card-turn {
+  from {
+    transform: rotateY(180deg) translateY(-12px);
+  }
+  65% {
+    transform: rotateY(-14deg) translateY(-4px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/*
+ * Sunrise light and glass gloss --------------------------------------------
+ * The pieces for the warm morning light (AmbientLight, mounted once in the
+ * root layout), the glossy logo (Logo) and the heading sweep (above, with
+ * .display-* and .puff-letter).
+ */
+
+/*
+ * Sunlight: one fixed layer of very faint light rays fanning out from the
+ * sun in the top right corner. It sits above the backdrop but below every
+ * bit of content, takes no pointer events, and only
+ * ever moves by transform (a slow sway of a few degrees), so the compositor
+ * handles it and scrolling never pays for it. The rays are a conic gradient
+ * centred on the corner, faded out with distance by a radial mask.
+ */
+.sunlight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background:
+    /* The sun itself, just off the top right corner. */
+    radial-gradient(55% 48% at 97% 0%, var(--sun-core) 0%, color-mix(in oklab, var(--sun-core) 80%, transparent) 22%, color-mix(in oklab, var(--sun-gold) 60%, transparent) 50%, transparent 100%),
+    /* Its coral and peach halo. */
+    radial-gradient(70% 60% at 100% 0%, color-mix(in oklab, var(--sun-coral) 42%, transparent) 0%, transparent 100%),
+    radial-gradient(105% 80% at 94% 4%, color-mix(in oklab, var(--sun-peach) 55%, transparent) 0%, transparent 100%),
+    /* Golden light falling down and across to the left, fading before the bottom. */
+    linear-gradient(212deg, color-mix(in oklab, var(--sun-gold) 40%, transparent) 0%, transparent 55%);
+}
+.sunlight-rays {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 110vmax;
+  height: 110vmax;
+  transform-origin: 100% 0;
+  background: conic-gradient(
+    from 180deg at 100% 0%,
+    transparent 0deg 8deg,
+    color-mix(in oklab, var(--sun-core) 55%, transparent) 12deg,
+    transparent 17deg 24deg,
+    color-mix(in oklab, var(--sun-gold) 50%, transparent) 27deg,
+    transparent 31deg 38deg,
+    color-mix(in oklab, var(--sun-core) 60%, transparent) 44deg,
+    transparent 52deg 58deg,
+    color-mix(in oklab, var(--sun-peach) 45%, transparent) 62deg,
+    transparent 66deg 72deg,
+    color-mix(in oklab, var(--sun-core) 45%, transparent) 77deg,
+    transparent 84deg 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 100% 0%, #000 0%, rgb(0 0 0 / 0.5) 38%, transparent 72%);
+  mask-image: radial-gradient(circle at 100% 0%, #000 0%, rgb(0 0 0 / 0.5) 38%, transparent 72%);
+  /* Soft, still light: real sunlight barely shows its rays, and a still layer costs nothing while scrolling. */
+  opacity: 0.22;
+  filter: blur(18px);
+}
+@keyframes sun-sway {
+  from {
+    transform: rotate(-2.5deg);
+    opacity: 0.45;
+  }
+  to {
+    transform: rotate(3deg);
+    opacity: 0.6;
+  }
+}
+
+/*
+ * Glossy glass logo. Logo wraps the wordmark image in .logo-gloss and lays
+ * two decorative pieces over it, both cut to the letters with a mask made
+ * from the wordmark itself (--logo-mask), so the shine never spills onto the
+ * header around it:
+ *   .logo-gloss-rim    a soft reflection along the top edge of the letters
+ *   .logo-gloss-shine  a bright band that sweeps across once on load, and
+ *                      again on hover or keyboard focus of the link around it
+ * and .logo-gloss-drop, a faint upside-down copy underneath, like the logo
+ * standing on a glossy surface. Only transform and opacity ever animate.
+ */
+.logo-gloss {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+.logo-gloss > img {
+  display: block;
+}
+.logo-gloss-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: var(--logo-mask) center / 100% 100% no-repeat;
+  mask: var(--logo-mask) center / 100% 100% no-repeat;
+}
+.logo-gloss-rim {
+  position: absolute;
+  inset: 0 0 45% 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-paper) 70%, transparent) 0%,
+    color-mix(in oklab, var(--color-paper) 25%, transparent) 45%,
+    transparent 100%
+  );
+}
+.logo-gloss-shine {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(
+    100deg,
+    transparent 15%,
+    color-mix(in oklab, var(--color-paper) 85%, transparent) 50%,
+    transparent 85%
+  );
+  transform: translateX(-130%) skewX(-18deg);
+  animation: logo-shine-load 1.3s var(--ease-settle) 0.5s both;
+}
+:is(a, button):is(:hover, :focus-visible) .logo-gloss-shine {
+  animation: logo-shine-again 0.95s var(--ease-settle) both;
+}
+@keyframes logo-shine-load {
+  from {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(300%) skewX(-18deg);
+  }
+}
+/* The same sweep under a second name, so changing the name restarts it. */
+@keyframes logo-shine-again {
+  from {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(300%) skewX(-18deg);
+  }
+}
+.logo-gloss-drop {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 0;
+  right: 0;
+  height: 42%;
+  pointer-events: none;
+  background: var(--logo-mask) center bottom / 100% calc(100% / 0.42) no-repeat;
+  transform: scaleY(-1);
+  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.9), transparent 75%);
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 0.9), transparent 75%);
+  opacity: 0.16;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The rays hold still; the logo keeps a still highlight across its middle. */
+  .sunlight-rays {
+    animation: none !important;
+    transform: none;
+  }
+  .logo-gloss-shine,
+  :is(a, button):is(:hover, :focus-visible) .logo-gloss-shine {
+    animation: none !important;
+    transform: translateX(95%) skewX(-18deg);
+    opacity: 0.55;
+  }
+}
+
+@media (forced-colors: active) {
+  .sunlight,
+  .logo-gloss-glass,
+  .logo-gloss-drop,
+  .puff-letter[data-letter]::after {
+    display: none;
+  }
+  :is(.display-xl, .display-lg, .display-md, .display-sm):not(.puff) {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}

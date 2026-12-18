@@ -1,0 +1,15 @@
+/*
+ * Liquid Glass over nothing but the soft chapter colour.
+ *
+ * Blurring a soft gradient gives back the same soft gradient, so on these
+ * panes the blur would cost a lot (it is redrawn on every frame while the
+ * page scrolls) and show nothing. They keep everything else that makes them
+ * glass: the see-through tint, the bright rim and the streak of light. Glass
+ * with real detail behind it (the card photos in the "We pay by" band, the
+ * photo in "Local, and in person", the badge over the hero cards) keeps its
+ * blur.
+ */
+.pane::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

@@ -1,0 +1,14 @@
+{
+  // Cloudflare is connected to this repository and runs "npx wrangler deploy"
+  // on every push. The website itself is hosted on Vercel, not on Cloudflare,
+  // so there is nothing for Cloudflare to build. This file gives it one small
+  // thing to deploy instead (see cloudflare/redirect-worker.js), so its build
+  // passes and anyone who reaches the Cloudflare Worker is sent to the site.
+  //
+  // The lasting fix is in README.md under "Connecting pokecap.ca": point the
+  // domain's DNS at Vercel and disconnect this Worker. After that this file
+  // and the cloudflare/ folder can be deleted.
+  "name": "pokecap-website",
+  "main": "cloudflare/redirect-worker.js",
+  "compatibility_date": "2026-12-01"
+}

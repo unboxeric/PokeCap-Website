@@ -1,0 +1,21 @@
+NOTE (written for the PokeCap repository; this is not upstream text)
+
+Source: https://github.com/vercel-labs/agent-skills, commit 18e8440.
+
+The upstream repository does not ship a LICENSE file. Its README.md ends with:
+
+    ## License
+
+    MIT
+
+Three of the four skills vendored from it (react-best-practices,
+composition-patterns, react-view-transitions) also declare `license: MIT` in
+their SKILL.md frontmatter. web-design-guidelines carries no licence field of
+its own and is covered only by the README statement above. Its bundled
+references/command.md is a pinned copy of
+https://github.com/vercel-labs/web-interface-guidelines at commit
+434b7f91364665f2f733b310ec54809bf8f37937; that repository's licence was not
+checked in the audit.
+
+Because no licence text or copyright line is published upstream, none is
+reproduced here. If Vercel adds a LICENSE file, copy it over this note.

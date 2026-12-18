@@ -1,0 +1,24 @@
+/*
+ * The glass badge that floats over the hand of cards in the hero.
+ *
+ * It arrives after the cards have been dealt. Only `transform` is animated:
+ * a Liquid Glass element must never be faded in with opacity, because the
+ * glass cannot see the page behind it while it is partly transparent. Growing
+ * from nothing does the same job.
+ */
+.badge {
+  transform: rotate(-2deg);
+  animation: badge-in 0.6s var(--ease-pop) 1.15s backwards;
+}
+
+@keyframes badge-in {
+  from {
+    transform: translateY(70%) rotate(-9deg) scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    animation: none;
+  }
+}

@@ -1,0 +1,86 @@
+/*
+ * The closing block of the home page, shaped like a sealed booster pack.
+ *
+ * On phones the pack stands upright, so its crimped (zig-zag) ends are at the
+ * top and bottom. From tablet width up it lies on its side and the crimps move
+ * to the left and right. The shape is cut with a CSS mask, the same way as the
+ * .crimp-top class in globals.css.
+ */
+.pack {
+  --crimp: 12px;
+  /* A mask cannot carry a border, so the outline and the hard sticker shadow are drawn with stacked drop-shadows. */
+  filter: drop-shadow(2px 0 0 var(--color-cocoa)) drop-shadow(-2px 0 0 var(--color-cocoa))
+    drop-shadow(0 2px 0 var(--color-cocoa)) drop-shadow(0 -2px 0 var(--color-cocoa))
+    drop-shadow(4px 5px 0 var(--color-cocoa));
+}
+
+.wrapper {
+  --teeth-size: calc(var(--crimp) * 2) var(--crimp);
+  position: relative;
+  padding-block: calc(var(--crimp) + 0.9rem);
+  background:
+    linear-gradient(
+      115deg,
+      rgb(255 255 255 / 0.42) 0%,
+      rgb(255 255 255 / 0) 30%,
+      rgb(255 255 255 / 0) 72%,
+      rgb(255 255 255 / 0.2) 100%
+    ),
+    var(--color-caramel);
+  -webkit-mask:
+    conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) 0 0 / var(--teeth-size) repeat-x,
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 100% / var(--teeth-size) repeat-x,
+    linear-gradient(#000 0 0) 0 50% / 100% calc(100% - var(--crimp) * 2 + 1px) no-repeat;
+  mask:
+    conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) 0 0 / var(--teeth-size) repeat-x,
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 100% / var(--teeth-size) repeat-x,
+    linear-gradient(#000 0 0) 0 50% / 100% calc(100% - var(--crimp) * 2 + 1px) no-repeat;
+}
+
+/* The pressed, ridged strip just inside each crimp. */
+.seal {
+  height: 0.7rem;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-cocoa) 50%, transparent) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+@media (min-width: 48rem) {
+  .wrapper {
+    --teeth-size: var(--crimp) calc(var(--crimp) * 2);
+    display: flex;
+    padding-block: 0;
+    padding-inline: calc(var(--crimp) + 0.9rem);
+    -webkit-mask:
+      conic-gradient(from 45deg at 0 50%, #000 90deg, transparent 0) 0 0 / var(--teeth-size) repeat-y,
+      conic-gradient(from -135deg at 100% 50%, #000 90deg, transparent 0) 100% 0 / var(--teeth-size) repeat-y,
+      linear-gradient(#000 0 0) 50% 0 / calc(100% - var(--crimp) * 2 + 1px) 100% no-repeat;
+    mask:
+      conic-gradient(from 45deg at 0 50%, #000 90deg, transparent 0) 0 0 / var(--teeth-size) repeat-y,
+      conic-gradient(from -135deg at 100% 50%, #000 90deg, transparent 0) 100% 0 / var(--teeth-size) repeat-y,
+      linear-gradient(#000 0 0) 50% 0 / calc(100% - var(--crimp) * 2 + 1px) 100% no-repeat;
+  }
+  .seal {
+    width: 0.7rem;
+    height: auto;
+    flex: none;
+    background: repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-cocoa) 50%, transparent) 0 2px,
+      transparent 2px 6px
+    );
+  }
+}
+
+@media (forced-colors: active) {
+  .pack {
+    filter: none;
+  }
+  .wrapper {
+    -webkit-mask: none;
+    mask: none;
+    border: 2px solid CanvasText;
+  }
+}

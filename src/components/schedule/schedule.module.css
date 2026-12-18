@@ -1,0 +1,27 @@
+/*
+ * The schedule cards press into place, one after another, when the page opens.
+ *
+ * Only `transform` is animated, never opacity: a Liquid Glass card cannot see
+ * the page behind it while it (or anything it sits in) is partly transparent.
+ * People who ask for reduced motion get the cards already in place (see the
+ * prefers-reduced-motion rule in globals.css, and the one below).
+ */
+.settle {
+  animation: settle 0.55s var(--ease-pop) both;
+  animation-delay: calc(260ms + var(--settle-order, 0) * 90ms);
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(14px) scale(0.955);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settle {
+    animation: none;
+  }
+}
