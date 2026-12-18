@@ -62,7 +62,8 @@ function rebuild(img, label, models, keep, pocket = null) {
       // A counter: keep its pale backdrop, recolour only the outline mixed into its rim.
       const p = lab[i];
       const s = Math.max(0, Math.min(1, (pocket.B[0] - 0.02 - p[0]) / (pocket.B[0] - 0.02 - pocket.O[0])));
-      if (s > 0) { const c = rgb(mix(pocket.B, pocket.On, s)); out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2]; }
+      const base = pocket.Bn ?? pocket.B;
+      if (s > 0 || pocket.Bn) { const c = rgb(mix(base, pocket.On, s)); out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2]; }
       continue;
     }
     if (keep[i] || label[i] < 0) continue;
@@ -73,7 +74,7 @@ function rebuild(img, label, models, keep, pocket = null) {
     // faint paper texture of very pale letters does not turn into speckles.
     const dz = 0.035;
     if (p[0] > m.B[0] + dz) q = mix(m.Bn, WHITE, Math.min(1, (1.6 * (p[0] - m.B[0] - dz)) / (0.995 - m.B[0] - dz)));
-    else if (p[0] < m.B[0] - dz) q = mix(m.Bn, m.On, Math.min(1.3, (m.B[0] - dz - p[0]) / (m.B[0] - dz - m.O[0])));
+    else if (p[0] < m.B[0] - dz) q = mix(m.Bn, m.On, Math.min(1, (m.B[0] - dz - p[0]) / (0.8 * (m.B[0] - dz - m.O[0])))); // the outline's own texture flattens to one even colour
     else q = m.Bn;
     const c = rgb(q);
     out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2];
@@ -146,7 +147,7 @@ export async function recolorWordmark(file, palette, outFile) {
   const models = B.map((b, k) => ({ B: b, O: O[k], Bn: oklab(hex2(palette.fills[k])), On: oklab(hex2(palette.outline)) }));
   const pocketPx = [];
   for (let i = 0; i < img.W * img.H; i++) if (keep[i] && img.lab[i][0] > 0.8) pocketPx.push(img.lab[i]);
-  const pocket = { B: med3(pocketPx), O: med3(O), On: oklab(hex2(palette.outline)) };
+  const pocket = { B: med3(pocketPx), O: med3(O), On: oklab(hex2(palette.outline)), Bn: palette.backdrop ? oklab(hex2(palette.backdrop)) : null };
   const out = rebuild(img, label, models, keep, pocket);
   await sharp(out, { raw: { width: img.W, height: img.H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(outFile);
   return { B, O };
@@ -186,5 +187,16 @@ export async function recolorIcon(file, palette, outFile) {
   const keep = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) keep[i] = pmask[i] ? 0 : 1;
   const out = rebuild(img, label, models, keep);
+  if (palette.backdrop) {
+    // Ring and backdrop: read each pixel as a mix of backdrop and ring by lightness.
+    const bgL = 0.93, ringL = 0.33;
+    const Bk = oklab(hex2(palette.backdrop)), Rg = oklab(hex2(palette.ring ?? palette.outline));
+    for (let i = 0; i < W * H; i++) {
+      if (pmask[i] || data[i * 4 + 3] === 0) continue;
+      const t = Math.max(0, Math.min(1, (bgL - lab[i][0]) / (bgL - ringL)));
+      const c = rgb(mix(Bk, Rg, t));
+      out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2];
+    }
+  }
   await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(outFile);
 }
