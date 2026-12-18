@@ -80,22 +80,15 @@ describe("the terms", () => {
   it("describe the product photos the way src/data/product-examples.ts records them", () => {
     const trademarks = blocksToPlainText(section(termsSections, "trademarks").blocks);
 
-    // Sealed product: Wikimedia Commons photos, each credited with its licence.
-    const sealed = productExamples.filter((example) => example.kind === "sealed");
-    expect(sealed.length).toBeGreaterThan(0);
-    for (const example of sealed) {
-      expect(isCommonsCredit(example.credit), example.id).toBe(true);
-      if (isCommonsCredit(example.credit)) {
-        expect(example.credit.sourceUrl.startsWith("https://commons.wikimedia.org/"), example.id).toBe(true);
-      }
+    // Sealed product and graded cards: the owner's own photos, with no licence to name.
+    for (const kind of ["sealed", "graded"] as const) {
+      const examples = productExamples.filter((example) => example.kind === kind);
+      expect(examples.length, kind).toBeGreaterThan(0);
+      for (const example of examples) expect(isCommonsCredit(example.credit), example.id).toBe(false);
+      for (const example of examples) expect(example.credit.kind, example.id).toBe("owner");
     }
-    expect(trademarks).toContain("Photographs of sealed products come from Wikimedia Commons");
-
-    // Graded cards: the owner's own photos, with no licence to name.
-    const graded = productExamples.filter((example) => example.kind === "graded");
-    expect(graded.length).toBeGreaterThan(0);
-    for (const example of graded) expect(example.credit.kind, example.id).toBe("owner");
-    expect(trademarks).toContain(`Photographs of graded cards were supplied by ${facts.name}.`);
+    expect(trademarks).toContain(`Photographs of sealed products and of graded cards were supplied by ${facts.name}`);
+    expect(trademarks).not.toMatch(/Wikimedia Commons/);
     expect(trademarks).not.toMatch(/graded cards come from people who share them/);
   });
 

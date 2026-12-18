@@ -91,10 +91,11 @@ const productSources: readonly { credit: CommonsCredit; examples: readonly Commo
   ).values(),
 ].map((examples) => ({ credit: examples[0]!.credit, examples }));
 
-/** True when some graded examples are photos the owner supplied. */
-const hasSuppliedGradedPhotos = productExamples.some(
-  (example) => example.kind === "graded" && example.credit.kind === "owner",
-);
+/** True when some examples of this kind are photos the owner supplied. */
+const hasSuppliedPhotos = (kind: ProductExample["kind"]) =>
+  productExamples.some((example) => example.kind === kind && example.credit.kind === "owner");
+const hasSuppliedSealedPhotos = hasSuppliedPhotos("sealed");
+const hasSuppliedGradedPhotos = hasSuppliedPhotos("graded");
 
 /** The single cards drawn on the site that use a real card photo. */
 const showcaseCardPhotos = showcaseCards.filter((card) => card.category === "singles" && card.photo);
@@ -141,46 +142,57 @@ export default function CreditsPage() {
 
       <ContentSection id="products" title="Sealed product and graded cards">
         <p>
-          The photos of sealed boxes and packs come from Wikimedia Commons, shared under the licences below. They are
-          examples of the kinds of thing we buy, not our stock: nothing in them is for sale here.
+          The photos of sealed product and graded cards are examples of the kinds of thing we buy, not our stock:
+          nothing in them is for sale here.
         </p>
-        <ul className="flex flex-col gap-3">
-          {productSources.map(({ credit, examples }) => {
-            const href = safeSourceUrl(credit.sourceUrl);
-            const licenceHref = credit.licenceUrl ? safeSourceUrl(credit.licenceUrl) : null;
-            const cropped = examples.some((example) => example.credit.cropped);
-            return (
-              <li key={credit.sourceUrl}>
-                {href ? (
-                  <a
-                    className="link inline-flex min-h-11 items-center [overflow-wrap:anywhere]"
-                    href={href}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {credit.fileTitle}, by {credit.author}
-                    <span className="visually-hidden"> (opens in a new tab)</span>
-                  </a>
-                ) : (
-                  `${credit.fileTitle}, by ${credit.author}`
-                )}
-                <span className="block text-ink-soft">
-                  Licence:{" "}
-                  {licenceHref ? (
-                    <a className="link" href={licenceHref} rel="noopener noreferrer" target="_blank">
-                      {credit.licence}
-                      <span className="visually-hidden"> (opens in a new tab)</span>
-                    </a>
-                  ) : (
-                    credit.licence
-                  )}
-                  . Shown as: {examples.map((example) => example.title.toLowerCase()).join(", ")}
-                  {cropped ? ", each cropped from the photo" : ""}.
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        {productSources.length > 0 ? (
+          <>
+            <p>These photos come from Wikimedia Commons, shared under the licences below.</p>
+            <ul className="flex flex-col gap-3">
+              {productSources.map(({ credit, examples }) => {
+                const href = safeSourceUrl(credit.sourceUrl);
+                const licenceHref = credit.licenceUrl ? safeSourceUrl(credit.licenceUrl) : null;
+                const cropped = examples.some((example) => example.credit.cropped);
+                return (
+                  <li key={credit.sourceUrl}>
+                    {href ? (
+                      <a
+                        className="link inline-flex min-h-11 items-center [overflow-wrap:anywhere]"
+                        href={href}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {credit.fileTitle}, by {credit.author}
+                        <span className="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                    ) : (
+                      `${credit.fileTitle}, by ${credit.author}`
+                    )}
+                    <span className="block text-ink-soft">
+                      Licence:{" "}
+                      {licenceHref ? (
+                        <a className="link" href={licenceHref} rel="noopener noreferrer" target="_blank">
+                          {credit.licence}
+                          <span className="visually-hidden"> (opens in a new tab)</span>
+                        </a>
+                      ) : (
+                        credit.licence
+                      )}
+                      . Shown as: {examples.map((example) => example.title.toLowerCase()).join(", ")}
+                      {cropped ? ", each cropped from the photo" : ""}.
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : null}
+        {hasSuppliedSealedPhotos ? (
+          <p>
+            The photos of sealed boxes and packs were supplied by {siteConfig.name}. The packaging and its artwork are ©
+            The Pokémon Company, Nintendo, Creatures and GAME FREAK.
+          </p>
+        ) : null}
         {hasSuppliedGradedPhotos ? (
           <p>
             The photos of graded cards in their cases were supplied by {siteConfig.name}. They show cards as examples,

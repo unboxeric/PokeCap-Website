@@ -13,11 +13,12 @@
  *  - "owner": photos the owner supplied, like the card photos in public/cards.
  *    There is no photographer, licence or link to record, so none is invented:
  *    they show no credit line, and /credits says in one line that PokeCap
- *    supplied them. The graded examples live in public/cards/graded/.
+ *    supplied them. The sealed examples live in public/products/ (square
+ *    800 by 800 WebP product shots on white), the graded ones in
+ *    public/cards/graded/.
  *
- * Several sealed examples are cropped from the same photo of a shelf of
- * boxes and packs; `cropped: true` marks them, because a CC BY-SA licence
- * asks us to say when a photo was changed.
+ * A Commons photo that was cut out of a larger one is marked `cropped: true`,
+ * because a CC BY-SA licence asks us to say when a photo was changed.
  */
 
 /** A photo from Wikimedia Commons, credited as its licence asks. */
@@ -64,58 +65,49 @@ export function isCommonsCredit(credit: ProductCredit): credit is CommonsCredit 
   return credit.kind === "commons";
 }
 
-/** "Pokemon cards and sets.jpg" by Fernando Martello: a shop shelf of sealed boxes and packs. */
-const shelfCredit = {
-  kind: "commons",
-  author: "Fernando Martello",
-  licence: "CC BY-SA 4.0",
-  licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
-  sourceUrl: "https://commons.wikimedia.org/wiki/File:Pokemon_cards_and_sets.jpg",
-  fileTitle: "Pokemon cards and sets.jpg",
-} as const satisfies CommonsCredit;
-
 const suppliedByPokeCap = { kind: "owner" } as const satisfies OwnerCredit;
 
 export const productExamples: readonly ProductExample[] = [
+  // Sealed product, from product photos the owner supplied.
   {
     id: "booster-packs",
     kind: "sealed",
     title: "Booster packs",
-    src: "/products/booster-packs.webp",
-    width: 440,
-    height: 270,
-    alt: "Three sealed Pokémon booster packs standing side by side, printed in Spanish.",
-    credit: { ...shelfCredit, cropped: true },
+    src: "/products/booster-packs-surging-sparks.webp",
+    width: 800,
+    height: 800,
+    alt: "Six sealed Pokémon booster packs from Scarlet & Violet Surging Sparks, fanned out in a row.",
+    credit: suppliedByPokeCap,
   },
   {
     id: "booster-bundles",
     kind: "sealed",
     title: "Booster bundles",
-    src: "/products/booster-bundles.webp",
-    width: 380,
-    height: 390,
-    alt: "Two sealed Pokémon booster bundle boxes, one in English and one in Spanish, each holding six packs.",
-    credit: { ...shelfCredit, cropped: true },
+    src: "/products/booster-bundle-paldean-fates.webp",
+    width: 800,
+    height: 800,
+    alt: "A sealed Pokémon Scarlet & Violet Paldean Fates booster bundle box, which holds six booster packs.",
+    credit: suppliedByPokeCap,
   },
   {
     id: "build-and-battle-boxes",
     kind: "sealed",
     title: "Build and battle boxes",
-    src: "/products/build-and-battle-boxes.webp",
-    width: 406,
-    height: 305,
-    alt: "Two sealed Pokémon Build & Battle boxes side by side.",
-    credit: { ...shelfCredit, cropped: true },
+    src: "/products/build-and-battle-mega-evolution.webp",
+    width: 800,
+    height: 800,
+    alt: "A sealed Pokémon Mega Evolution Build & Battle box.",
+    credit: suppliedByPokeCap,
   },
   {
     id: "booster-display-box",
     kind: "sealed",
     title: "Display box of packs",
-    src: "/products/booster-display-box.webp",
-    width: 380,
-    height: 445,
-    alt: "An open shop display box full of sealed Pokémon booster packs.",
-    credit: { ...shelfCredit, cropped: true },
+    src: "/products/booster-display-box-chaos-rising.webp",
+    width: 800,
+    height: 800,
+    alt: "A sealed Pokémon Mega Evolution Chaos Rising display box, full of booster packs.",
+    credit: suppliedByPokeCap,
   },
   // Graded cards in PSA cases, from photos the owner supplied. The alt text
   // reads the label as printed: year, card, number, and the grade.

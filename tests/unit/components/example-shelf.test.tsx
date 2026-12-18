@@ -2,14 +2,11 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import SellPage from "@/app/sell/page";
 import { ExampleShelf } from "@/components/cards/example-shelf";
-import { gradedPhotos, isCommonsCredit, sealedPhotos } from "@/data/product-examples";
+import { gradedPhotos, sealedPhotos } from "@/data/product-examples";
 
 // The sell form on /sell needs a server to send anything; these tests only look at the page.
 vi.mock("@/lib/forms/actions", () => ({ submitSellRequest: vi.fn(), submitContact: vi.fn() }));
 vi.mock("@/lib/analytics/track", () => ({ track: vi.fn() }));
-
-/** The one photo the sealed examples are cropped from (CC BY-SA, which asks for a visible credit). */
-const sealedCredit = sealedPhotos.map((example) => example.credit).find(isCommonsCredit);
 
 /** "/cards/x.webp" from a next/image address such as "/_next/image?url=%2Fcards%2Fx.webp&w=640&q=75". */
 function fileOf(src: string | null): string {
@@ -18,20 +15,16 @@ function fileOf(src: string | null): string {
 }
 
 describe("ExampleShelf", () => {
-  it("shows every sealed photo, with the photographer's credit line right under them", () => {
-    render(<ExampleShelf />);
+  it("shows every sealed photo the owner supplied, titled, with no credit line", () => {
+    const { container } = render(<ExampleShelf />);
 
     const sealed = screen.getByRole("list", { name: "Sealed product, for example" });
     for (const example of sealedPhotos) {
       expect(within(sealed).getByRole("img", { name: example.alt })).toBeInTheDocument();
+      expect(within(sealed).getByText(example.title)).toBeInTheDocument();
     }
-    expect(sealedCredit).toBeDefined();
-    const credit = screen.getByRole("link", { name: /^Photo: Fernando Martello, CC BY-SA 4\.0 \(cropped\)/ });
-    expect(credit).toHaveAttribute("href", sealedCredit?.sourceUrl);
-    // The credit comes straight after the sealed photos, before the graded ones.
-    const graded = screen.getByRole("list", { name: "Examples of graded cards" });
-    expect(sealed.compareDocumentPosition(credit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(credit.compareDocumentPosition(graded) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container).not.toHaveTextContent(/Photo:/);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("shows every graded photo the owner supplied, with no credit line of its own", () => {
@@ -61,17 +54,14 @@ describe("ExampleShelf", () => {
 });
 
 describe("/sell, examples of what we buy", () => {
-  it("shows the real sealed and graded photos under the heading, with the sealed photos' credit", () => {
+  it("shows the real sealed and graded photos under the heading, with no credit line", () => {
     render(<SellPage />);
 
     const section = screen.getByRole("region", { name: "Examples of what we buy" });
     for (const example of [...sealedPhotos, ...gradedPhotos]) {
       expect(within(section).getByRole("img", { name: example.alt })).toBeInTheDocument();
     }
-    expect(within(section).getByRole("link", { name: /^Photo: Fernando Martello/ })).toHaveAttribute(
-      "href",
-      sealedCredit?.sourceUrl,
-    );
+    expect(section).not.toHaveTextContent(/Photo:/);
     expect(section).toHaveTextContent("Nothing here is for sale, and none of it has a price.");
   });
 

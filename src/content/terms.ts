@@ -202,9 +202,9 @@ export const termsSections: readonly ContentSection[] = [
       ),
       // Keep this in step with src/data/product-examples.ts and the /credits page.
       p(
-        "Photographs of sealed products come from Wikimedia Commons, where people share them under a free licence. Each one is credited, with its licence, next to the photo and on the ",
+        `Photographs of sealed products and of graded cards were supplied by ${facts.name}, and are listed on the `,
         link("photo credits page", "/credits"),
-        `. Photographs of graded cards were supplied by ${facts.name}. All of them show the kind of item we mean, not an item we have for sale.`,
+        ". The products and packaging in them are the property of the companies named above. All of them show the kind of item we mean, not an item we have for sale.",
       ),
     ],
   },

@@ -33,9 +33,9 @@ export const tilt =
  * of graded cards, one row each. Shown under that heading on the home page
  * (src/components/home/what-we-buy.tsx) and on /sell.
  *
- * The sealed photos are crops of one CC BY-SA photo, so their credit line
- * stays right under them (the licence asks for it). The graded photos are
- * the owner's own and carry no credit line. They are examples, never stock
+ * Both rows are photos the owner supplied (square product shots of sealed
+ * product, and graded slabs), so neither carries a credit line; if a Commons
+ * photo is ever added, ProductCredits shows its credit under the row. They are examples, never stock
  * and never priced, and the images load lazily, as the shelf sits low on
  * both pages.
  *
@@ -61,7 +61,7 @@ export function ExampleShelf({ className }: { className?: string }) {
         >
           {sealedPhotos.map((example) => (
             <li key={example.id}>
-              <ProductPhoto example={example} aspect="aspect-[5/4]" showCredit={false} />
+              <ProductPhoto example={example} aspect="aspect-square" showCredit={false} />
             </li>
           ))}
         </ul>
