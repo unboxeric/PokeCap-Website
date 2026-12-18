@@ -1525,10 +1525,9 @@ html {
 
 /*
  * Glossy glass logo. Logo wraps the wordmark image in .logo-gloss and lays
- * two decorative pieces over it, both cut to the letters with a mask made
- * from the wordmark itself (--logo-mask), so the shine never spills onto the
- * header around it:
- *   .logo-gloss-rim    a soft reflection along the top edge of the letters
+ * a decorative piece over it, cut to the letters with a mask made from the
+ * wordmark itself (--logo-mask), so the shine never spills onto the header
+ * around it:
  *   .logo-gloss-shine  a bright band that sweeps across once on load, and
  *                      again on hover or keyboard focus of the link around it
  * and .logo-gloss-drop, a faint upside-down copy underneath, like the logo
@@ -1549,16 +1548,6 @@ html {
   pointer-events: none;
   -webkit-mask: var(--logo-mask) center / 100% 100% no-repeat;
   mask: var(--logo-mask) center / 100% 100% no-repeat;
-}
-.logo-gloss-rim {
-  position: absolute;
-  inset: 0 0 45% 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--color-paper) 70%, transparent) 0%,
-    color-mix(in oklab, var(--color-paper) 25%, transparent) 45%,
-    transparent 100%
-  );
 }
 .logo-gloss-shine {
   position: absolute;
@@ -1610,7 +1599,10 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The rays hold still; the logo keeps a still highlight across its middle. */
+  /*
+   * The rays hold still, and the logo shows no shine at all: a still band
+   * parked across the middle read as a white glare over the letters.
+   */
   .sunlight-rays {
     animation: none !important;
     transform: none;
@@ -1618,8 +1610,7 @@ html {
   .logo-gloss-shine,
   :is(a, button):is(:hover, :focus-visible) .logo-gloss-shine {
     animation: none !important;
-    transform: translateX(95%) skewX(-18deg);
-    opacity: 0.55;
+    opacity: 0;
   }
 }
 
