@@ -58,15 +58,29 @@ describe("product examples", () => {
     }
   });
 
-  it("keeps a full Commons credit on every sealed photo", () => {
-    expect(sealedPhotos.length).toBeGreaterThan(0);
+  it("uses the owner's four square sealed product photos, one of each kind of product", () => {
+    expect(sealedPhotos.map((example) => example.id)).toEqual([
+      "booster-packs",
+      "booster-bundles",
+      "build-and-battle-boxes",
+      "booster-display-box",
+    ]);
     for (const example of sealedPhotos) {
+      expect(example.src, example.id).toMatch(/^\/products\/[a-z0-9-]+\.webp$/);
+      expect([example.width, example.height], example.id).toEqual([800, 800]);
+      // Supplied by the owner: no photographer, licence or link is invented for them.
+      expect(example.credit, example.id).toEqual({ kind: "owner" });
+      expect(example.alt, example.id).toMatch(/\bsealed\b/i);
+    }
+  });
+
+  it("keeps a full credit on any Commons photo", () => {
+    for (const example of productExamples) {
       const { credit } = example;
-      expect(isCommonsCredit(credit), example.id).toBe(true);
       if (!isCommonsCredit(credit)) continue;
-      expect(credit.author).toBeTruthy();
-      expect(credit.licence).toBeTruthy();
-      expect(credit.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
+      expect(credit.author, example.id).toBeTruthy();
+      expect(credit.licence, example.id).toBeTruthy();
+      expect(credit.sourceUrl, example.id).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
     }
   });
 });

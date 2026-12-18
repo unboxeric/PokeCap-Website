@@ -38,9 +38,9 @@ export default function SealedProductGuide() {
 
 /**
  * Real photos of sealed product (src/data/product-examples.ts), as examples
- * of what we buy: never stock, never priced. They are cropped from one
- * CC BY-SA photo, so the credit line stays right under them, as the licence
- * asks. The extra space on top keeps the table's shadow off the photos.
+ * of what we buy: never stock, never priced. They are product shots the owner
+ * supplied, so they carry no credit line (ProductCredits shows one only for a
+ * Commons photo). The extra space on top keeps the table's shadow off the photos.
  */
 function SealedPhotos() {
   return (
@@ -52,7 +52,7 @@ function SealedPhotos() {
       >
         {sealedPhotos.map((example) => (
           <li key={example.id}>
-            <ProductPhoto example={example} aspect="aspect-[5/4]" showCredit={false} />
+            <ProductPhoto example={example} aspect="aspect-square" showCredit={false} />
           </li>
         ))}
       </ul>

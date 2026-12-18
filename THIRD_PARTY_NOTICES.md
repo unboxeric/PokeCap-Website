@@ -63,9 +63,9 @@ The owner should replace these scans with their own photos of cards they have ha
 
 ## Sealed product and graded card photos
 
-The photos of sealed packs and boxes and of a graded card in its case, in `public/products/`, come from [Wikimedia Commons](https://commons.wikimedia.org). Each one's photographer, licence and Commons page is recorded in `src/data/product-examples.ts`, shown in a credit line next to the photo, and listed on `/credits`.
+The photos of sealed packs and boxes (`public/products/`) and of graded cards in their cases (`public/cards/graded/`) were supplied by the owner and are recorded in `src/data/product-examples.ts`; no free licence or photographer credit applies to them.
 
-- The four sealed product examples are cropped from one photo, "Pokemon cards and sets.jpg" by Fernando Martello, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). The credits say they were cropped, as that licence asks.
+- The four sealed product examples are product shots of Pokémon TCG packaging. The packaging and its artwork are © The Pokémon Company, Nintendo, Creatures and GAME FREAK; they are shown only as examples of the kinds of product PokeCap buys, never as stock for sale.
 - The graded card examples are photos of graded slabs supplied by the owner (`public/cards/graded/`); no third-party licence applies.
 
 The graded cases drawn around the owner's card photos (`src/components/cards/graded-slab.tsx`) are our own drawings and copy no grading company's design.
