@@ -62,7 +62,7 @@ it("covers every guide in the registry", () => {
 });
 
 describe("GuidePhoto", () => {
-  const photo = pagePhotos.guides!;
+  const photo = pagePhotos["card-show-tips"]!;
 
   it("is a plain block, not an empty figure, when it has no caption", () => {
     const { container } = render(<GuidePhoto photo={photo} />);
@@ -95,7 +95,7 @@ describe("GuideArt", () => {
   });
 });
 
-describe.each(PAGES)("%s", (_path, Page) => {
+describe.each(PAGES)("%s", (path, Page) => {
   it("has no figure without a caption", () => {
     const { container } = render(<Page />);
     for (const figure of container.querySelectorAll("figure")) {
@@ -112,8 +112,38 @@ describe.each(PAGES)("%s", (_path, Page) => {
   it("shows no photo twice", () => {
     const { container } = render(<Page />);
     const files = [...container.querySelectorAll("img")].map(imageFile);
-    expect(files.length).toBeGreaterThan(0);
+    // The hub shows a drawn infographic instead of a photo, so it may have none.
+    if (path !== "/guides") expect(files.length).toBeGreaterThan(0);
     expect(files.filter((file, index) => files.indexOf(file) !== index)).toEqual([]);
+  });
+});
+
+describe("the guides hub's infographic", () => {
+  it("lists the five steps in order, each linked to the guide that covers it", () => {
+    render(<GuidesHub />);
+    const section = screen.getByRole("region", { name: "Found some cards? The whole path on one page" });
+    const steps = within(section).getAllByRole("listitem");
+    expect(steps).toHaveLength(5);
+    expect(steps.map((step) => within(step).getByRole("heading", { level: 3 }).textContent)).toEqual([
+      "Step 1: Handle with care",
+      "Step 2: Find the set and number",
+      "Step 3: Check the condition",
+      "Step 4: Sleeve, then toploader",
+      "Step 5: Choose what comes next",
+    ]);
+    expect(steps.map((step) => within(step).getByRole("link").getAttribute("href"))).toEqual([
+      "/guides/old-pokemon-cards",
+      "/guides/identify-a-pokemon-card",
+      "/condition-guide",
+      "/guides/store-and-ship-pokemon-cards",
+      "/guides/where-to-sell-pokemon-cards",
+    ]);
+  });
+
+  it("keeps its drawings away from screen readers", () => {
+    render(<GuidesHub />);
+    const section = screen.getByRole("region", { name: "Found some cards? The whole path on one page" });
+    for (const svg of section.querySelectorAll("svg")) expect(svg.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 });
 

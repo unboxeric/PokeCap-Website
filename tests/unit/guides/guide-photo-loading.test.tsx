@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { render } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
-import GuidesHub from "@/app/guides/page";
 import CardShowTips from "@/app/guides/card-show-tips/page";
 import GradedCards from "@/app/guides/graded-pokemon-cards/page";
 import IdentifyACard from "@/app/guides/identify-a-pokemon-card/page";
@@ -58,7 +57,7 @@ function expectStraightAway(img: HTMLImageElement) {
 }
 
 describe("GuidePhoto", () => {
-  const photo = pagePhotos.guides!;
+  const photo = pagePhotos["card-show-tips"]!;
 
   it("loads lazily, sized for a reading column, by default", () => {
     const img = onlyImage(render(<GuidePhoto photo={photo} />).container);
@@ -132,11 +131,10 @@ describe("GuideCardRow", () => {
 });
 
 /**
- * The hub and every guide, as [key in pagePhotos, page, the photo's sizes].
- * The hub has no "On this page" column, so its photo spans the page.
+ * Every guide, as [key in pagePhotos, page, the photo's sizes]. The hub
+ * (/guides) shows a drawn infographic instead of a photo, so it is not here.
  */
 const PAGES: [string, ComponentType, string][] = [
-  ["guides", GuidesHub, FULL_WIDTH_PHOTO_SIZES],
   ["card-show-tips", CardShowTips, COLUMN_SIZES],
   ["graded-pokemon-cards", GradedCards, COLUMN_SIZES],
   ["identify-a-pokemon-card", IdentifyACard, COLUMN_SIZES],

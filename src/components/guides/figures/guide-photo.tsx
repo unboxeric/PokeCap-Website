@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const COLUMN_PHOTO_SIZES = "(min-width: 64rem) 48rem, 100vw";
 
 /**
- * Across the whole page, as on /sell, /schedule, /contact and /guides. The page
+ * Across the whole page, as on /sell, /schedule and /contact. The page
  * (.shell in globals.css) is at most 76rem wide with up to 2.5rem of padding
  * on each side, so the photo is at most 71rem, or about 92% of a narrower screen.
  */

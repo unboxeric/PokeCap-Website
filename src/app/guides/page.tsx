@@ -11,7 +11,7 @@ import { guideGroups, guidePath, guidesIn, type GuideGroup } from "@/content/gui
 import { publicEnv } from "@/lib/env";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { itemListJsonLd } from "@/lib/seo/structured-data";
-import { FULL_WIDTH_PHOTO_SIZES, PagePhoto } from "@/components/guides/figures/guide-photo";
+import { CollectionPathFigure } from "@/components/guides/figures/collection-path-figure";
 
 export const metadata = pageMetadata({
   title: "Pokémon card guides for collectors and sellers",
@@ -122,8 +122,8 @@ export default function GuidesPage() {
           {groupIndex < groups.length - 1 ? <ActionDivider className="mt-6" /> : null}
         </ContentSection>
       ))}
-      {/* No "On this page" column here, so the photo spans the page. It sits low, so it stays lazy. */}
-      <PagePhoto page="guides" sizes={FULL_WIDTH_PHOTO_SIZES} />
+      {/* No "On this page" column here, so the infographic spans the page: the five steps, each linked to its guide. */}
+      <CollectionPathFigure />
       <SellPanel />
       <JsonLd data={itemListJsonLd("Pokémon card guides", listed, publicEnv.siteUrl)} />
     </ContentPage>

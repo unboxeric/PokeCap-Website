@@ -425,27 +425,6 @@ export const photos: readonly Photo[] = [
     "colour": "rgb(147 154 159)"
   },
   {
-    "id": "crystal-beach-clouds",
-    "src": "/media/photos/crystal-beach-clouds.webp",
-    "width": 3840,
-    "height": 2891,
-    "alt": "A sandy beach curves toward the sea under rippled white clouds, with green coastal trees.",
-    "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAwAgCdASoQAAwAA4BaJYgCdAEPWck7e6P2oAD+3rPa5OK9O5E7SAd/8qvrBURJr7vexV2iC2wrpnovfAUB2YY9nL2iAAAA",
-    "credit": {
-      "title": "Crystal Beach 3",
-      "author": "Syced",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Crystal_Beach_3.jpg",
-      "licence": "CC0"
-    },
-    "tags": [
-      "beach",
-      "ocean",
-      "island",
-      "sky"
-    ],
-    "colour": "rgb(141 145 146)"
-  },
-  {
     "id": "jacques-cartier-river",
     "src": "/media/photos/jacques-cartier-river.webp",
     "width": 3840,
@@ -545,7 +524,6 @@ export const pagePhotos: Record<string, string> = {
   privacy: "palm-coast",
   terms: "lake-ontario-blue-dawn",
   credits: "fern-stream",
-  guides: "crystal-beach-clouds",
   "card-show-tips": "lake-ontario-driftwood",
   "graded-pokemon-cards": "oldman-lake-morning",
   "identify-a-pokemon-card": "misty-pine-forest",
