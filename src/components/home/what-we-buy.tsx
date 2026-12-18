@@ -122,7 +122,7 @@ export function WhatWeBuy() {
           {[0, 1, 2].map((hole) => (
             <span
               key={hole}
-              className="size-5 rounded-full border-[length:var(--outline-width)] border-pine bg-sky shadow-[inset_2px_2px_0_rgb(18_59_59/0.18)]"
+              className="size-5 rounded-full border-[length:var(--outline-width)] border-pine bg-sky shadow-[inset_2px_2px_0_rgb(4_40_71/0.18)]"
             />
           ))}
         </div>

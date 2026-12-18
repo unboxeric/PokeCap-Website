@@ -86,7 +86,7 @@ export function InstagramPanel({ className }: { className?: string }) {
             <HomeSheen />
             <div className="flex items-center gap-4 md:flex-col md:items-center">
               <Logo width={190} className="max-sm:w-[150px]" />
-              <CapBadge tone="berry" size="md" tilt={-10}>
+              <CapBadge tone="aqua" size="md" tilt={-10}>
                 <InstagramLogoIcon weight="duotone" />
               </CapBadge>
             </div>

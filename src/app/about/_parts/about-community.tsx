@@ -47,7 +47,7 @@ export function AboutCommunity() {
         // .glass-stage paints soft colour behind the pane so the glass has something to show.
         <div className="glass-stage glass-stage-cool">
           <Glass variant="panel" className="group relative flex flex-col items-start gap-4 p-6 sm:p-8">
-            <CapBadge tone="berry" size="lg" tilt={-8} className="-mt-14 sm:-mt-16">
+            <CapBadge tone="butter" size="lg" tilt={-8} className="-mt-14 sm:-mt-16">
               <InstagramLogoIcon weight="duotone" />
             </CapBadge>
             <h3 className="display-sm">Follow along on Instagram</h3>

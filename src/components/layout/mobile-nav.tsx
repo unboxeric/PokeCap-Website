@@ -41,7 +41,7 @@ export function MobileNav() {
           The sheet is a frosted glass pane. The pane itself does not scroll (its glass layer would
           scroll away with the links); the inner panel does, so a long menu at large zoom still works.
         */}
-        <Dialog.Content className="glass glass-panel glass-strong fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col overflow-hidden border-l-[3px] border-pine text-ink shadow-[-8px_0_0_0_rgb(18_59_59/0.12)] data-[state=closed]:translate-x-full data-[state=open]:translate-x-0 motion-safe:transition-transform motion-safe:duration-300">
+        <Dialog.Content className="glass glass-panel glass-strong fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col overflow-hidden border-l-[3px] border-pine text-ink shadow-[-8px_0_0_0_rgb(4_40_71/0.12)] data-[state=closed]:translate-x-full data-[state=open]:translate-x-0 motion-safe:transition-transform motion-safe:duration-300">
           <div data-lenis-prevent className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-5">
             <div className="flex items-center justify-between gap-4">
               <Dialog.Title className="visually-hidden">Menu</Dialog.Title>

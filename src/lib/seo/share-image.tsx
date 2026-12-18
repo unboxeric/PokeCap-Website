@@ -27,14 +27,15 @@ export const SHARE_IMAGE_TYPE = "image/png";
  * image cannot read CSS variables). If a token changes there, change it here.
  */
 const COLOR = {
-  sky: "#d4eefb",
-  mist: "#e6f7f1",
-  butter: "#fff3bf",
-  paper: "#fffdf4",
-  pine: "#1f5c5c",
-  ink: "#123b3b",
-  inkSoft: "#2f5150",
-  teal: "#017574",
+  sky: "#e6f1fa",
+  mist: "#e1f4e9",
+  butter: "#eff3cc",
+  paper: "#f8fcff",
+  pine: "#0b3a62",
+  ink: "#042847",
+  inkSoft: "#2d4a67",
+  // --color-teal-deep (a denim blue now; the name is historical): 6.6:1 on paper.
+  teal: "#275e90",
 } as const;
 
 /*
