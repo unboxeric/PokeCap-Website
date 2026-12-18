@@ -1,0 +1,44 @@
+[
+  {
+    "key": "1-classic",
+    "name": "Classic, refined",
+    "note": "Today's logo redrawn cleanly: same bubble letters, colour order, cocoa-to-pine outlines and upward tilt, with even outlines and matching gloss streaks.",
+    "font": "bagel",
+    "aspect": 3.36
+  },
+  {
+    "key": "2-headings",
+    "name": "Matches the headings",
+    "note": "Drawn in DynaPuff, the font the site's headings and buttons already use, so the logo and the PuffText titles read as one family.",
+    "font": "dynapuff",
+    "aspect": 3.621
+  },
+  {
+    "key": "3-sticker",
+    "name": "Die-cut sticker",
+    "note": "The letters on a paper sticker with a pine edge and the same hard offset shadow as the site's .sticker panels. Holds up on photos and busy backgrounds.",
+    "font": "dynapuff",
+    "aspect": 3.175
+  },
+  {
+    "key": "4-jelly",
+    "name": "Glossy jelly",
+    "note": "Each letter shades from a light top to a deeper base, with a crisp ink outline and glassy highlights. The most polished, and closest to the site's Liquid Glass panels.",
+    "font": "bagel",
+    "aspect": 3.934
+  },
+  {
+    "key": "5-two-tone",
+    "name": "Poke + Cap two-tone",
+    "note": "Calmer and the easiest to read small: Poke in bluebell, Cap in caramel, one ink outline and a hard shadow. Keeps the puffy feel with fewer colours.",
+    "font": "fredoka",
+    "aspect": 3.813
+  },
+  {
+    "key": "6-cap-lockup",
+    "name": "Bottle cap lockup",
+    "note": "The app icon's bottle cap (21 flutes, like the BottleCap on the site) placed before the wordmark. A little wider, so it reads smaller in a tight header.",
+    "font": "dynapuff",
+    "aspect": 4.315
+  }
+]
