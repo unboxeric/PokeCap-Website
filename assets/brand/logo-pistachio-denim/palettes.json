@@ -1,0 +1,82 @@
+[
+  {
+    "key": "1-denim-pistachio",
+    "name": "Denim and pistachio",
+    "fills": [
+      "#5798d7",
+      "#b9c255",
+      "#5798d7",
+      "#b9c255",
+      "#5798d7",
+      "#b9c255",
+      "#5798d7"
+    ],
+    "outline": "#0b3a62",
+    "ring": "#0b3a62",
+    "backdrop": "#e6f1fa"
+  },
+  {
+    "key": "2-poke-cap",
+    "name": "Poke denim, Cap pistachio",
+    "fills": [
+      "#5798d7",
+      "#5798d7",
+      "#5798d7",
+      "#5798d7",
+      "#b9c255",
+      "#b9c255",
+      "#b9c255"
+    ],
+    "outline": "#0b3a62",
+    "ring": "#0b3a62",
+    "backdrop": "#e6f1fa"
+  },
+  {
+    "key": "3-denim-ramp",
+    "name": "Denim ramp, pistachio accents",
+    "fills": [
+      "#c9e0f3",
+      "#acceed",
+      "#b9c255",
+      "#8fbce6",
+      "#b9c255",
+      "#73aade",
+      "#5798d7"
+    ],
+    "outline": "#0b3a62",
+    "ring": "#0b3a62",
+    "backdrop": "#e6f1fa"
+  },
+  {
+    "key": "4-three-colour",
+    "name": "Frost, pistachio, denim",
+    "fills": [
+      "#e6f1fa",
+      "#b9c255",
+      "#5798d7",
+      "#e6f1fa",
+      "#b9c255",
+      "#5798d7",
+      "#e6f1fa"
+    ],
+    "outline": "#0b3a62",
+    "ring": "#0b3a62",
+    "backdrop": "#e6f1fa"
+  },
+  {
+    "key": "5-pistachio-poke",
+    "name": "Poke pistachio, Cap denim",
+    "fills": [
+      "#b9c255",
+      "#b9c255",
+      "#b9c255",
+      "#b9c255",
+      "#5798d7",
+      "#5798d7",
+      "#5798d7"
+    ],
+    "outline": "#0b3a62",
+    "ring": "#0b3a62",
+    "backdrop": "#e6f1fa"
+  }
+]
