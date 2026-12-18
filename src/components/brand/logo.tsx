@@ -23,10 +23,12 @@ interface LogoProps {
 /**
  * The PokeCap wordmark, cut from the owner's logo artwork, with a glossy glass
  * finish: a shine that sweeps across once on load and again on hover or
- * keyboard focus, and a faint mirror image underneath. (There is no white
- * reflection over the top of the letters: it washed out the logo's colours.) All of it is CSS (.logo-gloss in globals.css), cut
- * to the letters with the wordmark itself as a mask, and purely decorative:
- * the image's alt text is the only thing a screen reader hears.
+ * keyboard focus, and a faint mirror image underneath. Nothing white is left
+ * sitting over the letters (no reflection along the top, and no still shine
+ * for people who ask for reduced motion): it washed out the logo's colours.
+ * All of it is CSS (.logo-gloss in globals.css), cut to the letters with the
+ * wordmark itself as a mask, and purely decorative: the image's alt text is
+ * the only thing a screen reader hears.
  */
 export function Logo({ width = 148, eager = false, priority = false, className }: LogoProps) {
   const height = Math.round((width * wordmark.height) / wordmark.width);

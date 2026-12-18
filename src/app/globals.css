@@ -1599,7 +1599,10 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The rays hold still; the logo keeps a still highlight across its middle. */
+  /*
+   * The rays hold still, and the logo shows no shine at all: a still band
+   * parked across the middle read as a white glare over the letters.
+   */
   .sunlight-rays {
     animation: none !important;
     transform: none;
@@ -1607,8 +1610,7 @@ html {
   .logo-gloss-shine,
   :is(a, button):is(:hover, :focus-visible) .logo-gloss-shine {
     animation: none !important;
-    transform: translateX(95%) skewX(-18deg);
-    opacity: 0.55;
+    opacity: 0;
   }
 }
 
