@@ -17,6 +17,11 @@ interface LogoProps {
    * biggest thing on the first screen (the page's largest paint).
    */
   priority?: boolean;
+  /**
+   * The soft white reflection along the top of the letters. Off in the
+   * header, where it read as a white glare over the small logo.
+   */
+  topGlare?: boolean;
   className?: string;
 }
 
@@ -28,7 +33,7 @@ interface LogoProps {
  * to the letters with the wordmark itself as a mask, and purely decorative:
  * the image's alt text is the only thing a screen reader hears.
  */
-export function Logo({ width = 148, eager = false, priority = false, className }: LogoProps) {
+export function Logo({ width = 148, eager = false, priority = false, topGlare = true, className }: LogoProps) {
   const height = Math.round((width * wordmark.height) / wordmark.width);
   // The original wordmark file (34 KB, fetched once and cached for every logo on the site).
   const style = { "--logo-mask": `url("${wordmark.src}")` } as CSSProperties;
@@ -46,7 +51,7 @@ export function Logo({ width = 148, eager = false, priority = false, className }
         draggable={false}
       />
       <span aria-hidden="true" className="logo-gloss-glass">
-        <span className="logo-gloss-rim" />
+        {topGlare ? <span className="logo-gloss-rim" /> : null}
         <span className="logo-gloss-shine" />
       </span>
       <span aria-hidden="true" className="logo-gloss-drop" />
