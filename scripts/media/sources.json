@@ -28,15 +28,6 @@
       "originalHeight": 3648
     },
     {
-      "id": "tall-waterfall",
-      "commonsTitle": "File:Charming forest waterfall (Unsplash).jpg",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Charming_forest_waterfall_(Unsplash).jpg",
-      "author": "Nathan Anderson nathananderson",
-      "licence": "CC0",
-      "originalWidth": 6016,
-      "originalHeight": 4016
-    },
-    {
       "id": "quebec-autumn-hillside",
       "commonsTitle": "File:Autumn forest near Avenue du Bourg-Royal, Quebec City.jpg",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Autumn_forest_near_Avenue_du_Bourg-Royal%2C_Quebec_City.jpg",
@@ -107,15 +98,6 @@
       "licence": "CC0",
       "originalWidth": 6000,
       "originalHeight": 4000
-    },
-    {
-      "id": "inle-lake-sunrise",
-      "commonsTitle": "File:Sunrise at Inle Lake.JPG",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunrise_at_Inle_Lake.JPG",
-      "author": "mydaydream89",
-      "licence": "CC0",
-      "originalWidth": 5184,
-      "originalHeight": 3456
     },
     {
       "id": "lake-ontario-blue-dawn",
@@ -215,6 +197,15 @@
       "licence": "CC0",
       "originalWidth": 5760,
       "originalHeight": 3840
+    },
+    {
+      "id": "parliament-hill-twilight",
+      "commonsTitle": "File:Parliament Hill, Ottawa and another beautiful morning!.jpg",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parliament_Hill%2C_Ottawa_and_another_beautiful_morning%21.jpg",
+      "author": "Asif A. Ali",
+      "licence": "Public domain",
+      "originalWidth": 8402,
+      "originalHeight": 3751
     }
   ],
   "videos": []

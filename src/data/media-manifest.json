@@ -172,11 +172,6 @@
       "width": 3840,
       "height": 2560
     },
-    "/media/photos/inle-lake-sunrise.webp": {
-      "bytes": 335782,
-      "width": 3840,
-      "height": 2560
-    },
     "/media/photos/jacques-cartier-river.webp": {
       "bytes": 2769224,
       "width": 3840,
@@ -222,6 +217,11 @@
       "width": 3840,
       "height": 2560
     },
+    "/media/photos/parliament-hill-twilight.webp": {
+      "bytes": 185598,
+      "width": 2160,
+      "height": 1620
+    },
     "/media/photos/quebec-autumn-hillside.webp": {
       "bytes": 2068354,
       "width": 3840,
@@ -236,11 +236,6 @@
       "bytes": 2025888,
       "width": 3840,
       "height": 2880
-    },
-    "/media/photos/tall-waterfall.webp": {
-      "bytes": 2210454,
-      "width": 3840,
-      "height": 2563
     },
     "/media/photos/tropical-bay-leaves.webp": {
       "bytes": 977626,
@@ -414,7 +409,6 @@
         "/guides/where-to-sell-pokemon-cards"
       ],
       "fighting": ["/", "/condition-guide", "/faq"],
-      "forest": ["/"],
       "gengar-ex-firered-leafgreen": [
         "/condition-guide",
         "/guides/card-show-tips",
@@ -531,7 +525,6 @@
         "/sell",
         "/terms"
       ],
-      "lake": ["/"],
       "latias-ex-chinese-paradise-dragona": [
         "/faq",
         "/guides/japanese-pokemon-cards",
@@ -545,7 +538,6 @@
         "/guides/store-and-ship-pokemon-cards"
       ],
       "lugia-aquapolis": ["/guides/valuable-pokemon-cards"],
-      "mountain": ["/"],
       "old-pokemon-cards": [
         "/",
         "/about",
@@ -583,6 +575,7 @@
         "/guides/valuable-pokemon-cards",
         "/guides/where-to-sell-pokemon-cards"
       ],
+      "raichu-bulbasaur-deck-japanese-psa-10": ["/"],
       "rayquaza-gold-star": ["/guides/old-pokemon-cards", "/guides/valuable-pokemon-cards"],
       "regice-gold-star": ["/faq", "/guides/card-show-tips", "/guides/old-pokemon-cards"],
       "sealed": [
@@ -692,7 +685,6 @@
         "/sell",
         "/terms"
       ],
-      "tall-waterfall": ["/"],
       "title": [
         "/",
         "/about",
@@ -757,7 +749,6 @@
         "/guides/old-pokemon-cards",
         "/guides/store-and-ship-pokemon-cards"
       ],
-      "waterfall": ["/"],
       "waterfall-drift": ["/about"],
       "where-to-sell-pokemon-cards": [
         "/",

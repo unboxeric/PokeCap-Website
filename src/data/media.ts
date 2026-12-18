@@ -107,23 +107,6 @@ export const photos: readonly Photo[] = [
     colour: "rgb(8 8 8)",
   },
   {
-    id: "tall-waterfall",
-    src: "/media/photos/tall-waterfall.webp",
-    width: 3840,
-    height: 2563,
-    alt: "A tall waterfall pours down a cliff into a pool beside a bright green slope.",
-    blurDataURL:
-      "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAwAgCdASoQAAsAA4BaJZgCdAECwOG1XcGAQAD8NrETSjmmOzjxCsuIEZTd8lAy8Lzo9TcVXXZO5QakxLno+2O9TSJSDvq2wT7NoJN9Dbii09jWAyJapH6/UwzLqu/2b/oRrdtIAAA=",
-    credit: {
-      title: "Charming forest waterfall (Unsplash)",
-      author: "Nathan Anderson nathananderson",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:Charming_forest_waterfall_(Unsplash).jpg",
-      licence: "CC0",
-    },
-    tags: ["waterfall", "forest", "mountain"],
-    colour: "rgb(8 8 8)",
-  },
-  {
     "id": "quebec-autumn-hillside",
     "src": "/media/photos/quebec-autumn-hillside.webp",
     "width": 3840,
@@ -283,26 +266,6 @@ export const photos: readonly Photo[] = [
       "autumn"
     ],
     "colour": "rgb(148 103 61)"
-  },
-  {
-    "id": "inle-lake-sunrise",
-    "src": "/media/photos/inle-lake-sunrise.webp",
-    "width": 3840,
-    "height": 2560,
-    "alt": "The sun rises over a misty lake behind two stilt houses.",
-    "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoQAAsAA4BaJbACdAEPEKN0aQYAAPzTxX746Po6cVy+1YIP9jj5ThedxXjRgDW7OV1/jhJXybAndsa4zOB8RRsuWdEJoQAA",
-    "credit": {
-      "title": "Sunrise at Inle Lake",
-      "author": "mydaydream89",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunrise_at_Inle_Lake.JPG",
-      "licence": "CC0"
-    },
-    "tags": [
-      "lake",
-      "sunrise",
-      "sky"
-    ],
-    "colour": "rgb(144 119 90)"
   },
   {
     "id": "lake-ontario-blue-dawn",
@@ -525,6 +488,27 @@ export const photos: readonly Photo[] = [
     ],
     "colour": "rgb(157 158 158)"
   },
+  {
+    id: "parliament-hill-twilight",
+    src: "/media/photos/parliament-hill-twilight.webp",
+    width: 2160,
+    height: 1620,
+    alt: "Parliament Hill in Ottawa lit up at twilight, above dark trees and the Ottawa River under an orange and blue sky.",
+    blurDataURL:
+      "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoQAAwAA4BaJZgCdGuAAalMPMGAAPx//bWGTgHpETFIlh9Z5QuIpQ3Lwp+aWvO9lCa6A8eA4q1Z0bgJ+F5JdTntwY2YAA==",
+    // Cropped from a wider photo to the Parliament buildings, leaving out the
+    // photographer's name stamped in the corner. Commons' largest download is
+    // 3840 pixels wide, so after the crop this one is 2160: plenty for the
+    // home page's "Local, and in person" photo, which is never drawn wider than about 600.
+    credit: {
+      title: "Parliament Hill, Ottawa and another beautiful morning!",
+      author: "Asif A. Ali",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Parliament_Hill%2C_Ottawa_and_another_beautiful_morning%21.jpg",
+      licence: "Public domain",
+    },
+    tags: ["river", "sky", "sunrise"],
+    colour: "rgb(94 96 106)",
+  },
 ];
 
 /**
@@ -534,7 +518,7 @@ export const photos: readonly Photo[] = [
  * unknown id, so a typo fails the build.
  */
 export const pagePhotos: Record<string, string> = {
-  home: "inle-lake-sunrise",
+  home: "parliament-hill-twilight",
   about: "tropical-bay-leaves",
   sell: "orange-sunrise-reflection",
   buy: "coral-shore-bay",
